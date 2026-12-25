@@ -23,11 +23,12 @@ function greeting(host,p){
   const a=-22.22*Math.PI/180
   near(side<0?'西广场进站口':'东广场进站口',7247+side*217*Math.cos(a),3169-side*217*Math.sin(a),300,'进站口就在前面，慢走！')
  }
- if(places.groups.get('wuhou')?.visible&&!best){
-  near('汉昭烈庙大门',-1573.96,1409.24,95,'红墙中间这道门，就是汉昭烈庙的大门。')
-  near('锦里南门',-1515,1400.53,85,'看那排红灯笼，锦里南门就在这儿。')
-  near('刘备殿',-1568.82,1299.96,47,'走到大殿跟前，记得抬头看看匾额。')
-  near('诸葛亮殿',-1566.14,1243.48,57,'到诸葛亮殿了，屋脊上的双龙看见没？')
+ if((host.lantern||places.groups.get('wuhou')?.visible)&&!best){
+  const x=host.lantern?1467:0,z=host.lantern?-1442:0
+  near('汉昭烈庙大门',x-1573.96,z+1409.24,95,'红墙中间这道门，就是汉昭烈庙的大门。')
+  near('锦里南门',x-1515,z+1400.53,85,'看那排红灯笼，锦里南门就在这儿。')
+  near('刘备殿',x-1568.82,z+1299.96,47,'走到大殿跟前，记得抬头看看匾额。')
+  near('诸葛亮殿',x-1566.14,z+1243.48,57,'到诸葛亮殿了，屋脊上的双龙看见没？')
  }
  if(places.groups.get('ifsmall')?.visible&&p.route.kind==='plaza')
   near('爬墙熊猫',1422.1,268.4,146,'抬头看，熊猫在外墙上。')
@@ -54,6 +55,7 @@ export class Walkers {
   host.streets.walkers=this
   this._enabled=enabled
   this.people=[]
+  this.viewPoint=new Vector3()
   this.elapsed=0
   this.nextGreeting=0
  }
@@ -88,14 +90,15 @@ export class Walkers {
    if(r>2.74||r<.52)continue
    const dot=(dx*ux+dz*uz)/r,rank=r+(1-dot)*3
    if(dot<.774||rank>=score)continue
-   const point=new Vector3(person.x,person.y+1.39*person.scale,person.z)
-   const ndc=point.clone().project(this.host.camera)
+   const point=person.marker??=new Vector3(person.x,person.y+1.39*person.scale,person.z)
+   const ndc=this.viewPoint.copy(point).project(this.host.camera)
    if(ndc.z<0||ndc.z>1||Math.abs(ndc.x)>.79||Math.abs(ndc.y)>.74)continue
    // Keep walls, railings and vehicles between two people meaningful.
    let clear=true
    for(let a=.2/r;a<.94;a+=.155/r){
     const px=x+a*dx,pz=z+a*dz,y=foot.floor+a*(person.y-foot.floor)
-    if(!foot.cache.clear(px,pz,y,.126)||foot.objects.overlaps(px,pz,y+.44,y+1.77,.13)){
+    if(!foot.cache.clear(px,pz,y,.126)||foot.objects.overlaps(px,pz,y+.44,y+1.77,.13)||
+       this.host.streets.traffic?.overlaps(px,pz,y,.12)){
      clear=false;break
     }
    }

@@ -27,8 +27,9 @@ export function footways(host,x,z,y,r){
    put(place+'-'+name+'-'+t,key,line.map(([u,v])=>[X+c*u-s*(v+t),-N-s*u-c*(v+t),height]),.58)
   })
  }
- if(places.groups.get('wuhou')?.visible){
-  const way=frame('wuhou',-1573.96,-1409.24,-Math.atan(.047)/radians,'shrine')
+ if(host.lantern||places.groups.get('wuhou')?.visible){
+  const X=host.lantern?-106.96:-1573.96,N=host.lantern?32.76:-1409.24
+  const way=frame('wuhou',X,N,-Math.atan(.047)/radians,'shrine')
   way('plaza',[[-26,-8.4],[-14,-10.2],[-6,-11.8],[10,-10],[24,-7.4],[31,-4.8],[42,.1],[50,1.77]],[-.78,.72])
   way('first',[[-1.15,5.6],[-1.15,52.4]],[0])
   way('garden',[[.63,5.7],[.63,53.2]],[0])
@@ -36,10 +37,11 @@ export function footways(host,x,z,y,r){
   way('courtyard',[[-.93,68.2],[-.93,102.56]],[0])
   way('hall',[[.73,68.2],[.73,102.56]],[0])
   way('colonnade',[[-16.41,100.3],[16.61,100.3]],[0])
-  const lane=frame('wuhou',-1573.96,-1409.24,-Math.atan(.047)/radians,'jinli')
+  const lane=frame('wuhou',X,N,-Math.atan(.047)/radians,'jinli')
   const walk=[[62.06,5.24],[58.488,11.465],[54.69,17.21],[54.127,27.69],[53.94,58.58],[53.44,101.24]]
   for(const d of [-.86,.91])lane('lantern'+d,walk.map(([u,v])=>[u+d,v+d*(v<18?.58:0)]),[0])
  }
+ if(host.lantern)return {paths,roads}
  if(places.groups.get('kuanzhai')?.visible){
   const way=frame('kuanzhai',-1000.23848,652.37948,-27.4,'alley')
   alleys.forEach((poly,i)=>way(i,poly,i===0?[-1.14,1.22]:[-.82,.87]))

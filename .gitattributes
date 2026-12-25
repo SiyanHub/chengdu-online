@@ -6,3 +6,8 @@
 *.webp binary
 *.jpg binary
 *.cmd text eol=crlf
+
+*.br binary
+*.hdr binary
+*.jpeg binary
+

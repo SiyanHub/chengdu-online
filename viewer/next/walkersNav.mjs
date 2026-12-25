@@ -79,6 +79,7 @@ function* collect(grid,meshes,covered){
 
 function elevation(host,kind,x,z,h){
  if(h!==null)return h
+ if(host.lantern)return .176
  const ground=host.ht(x,-z)+.176
  if(kind!=='station')return ground
  // Same raised forecourt and blend as east_square.forecourt_height.
@@ -150,7 +151,7 @@ export function* survey(host,x,z,y,range){
  const meshes=worldMeshes(host.tiles,host.streets,host.sport,x,z,range+2)
  yield* collect(grid,meshes,covered)
  result.faces=grid.count
- const solid=result.objects=new Obstacles(host,x,z,range+3)
+ const solid=new Obstacles(host,x,z,range+3)
  yield
  yield* certify(host,grid,solid,roads,samples,routes)
  return result

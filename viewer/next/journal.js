@@ -155,7 +155,7 @@ export class Journal{
  }
  clear(){
   this.guide?.remove();this.guide=null
-  this.active=null;this.focus=false;this.nextShot=false
+  this.active=null;this.focus=false;this.nextShot=false;this.wish=false;this.recording=null
   this.finished=false;this.last=''
   this.card.hidden=true
   $('sightFrame').hidden=true
@@ -274,36 +274,45 @@ export class Journal{
   const h=this.host
   const [x,n,lift]=this.active.focus
   const p=new Vector3(x,h.ht(x,n)+lift,-n).project(h.camera)
-  let ok=Math.abs(p.x)<.66&&Math.abs(p.y)<.58&&p.z<1&&p.z>0&&dist<=this.active.range&&!this.play.drive.active&&!this.play.life.active
+  const ok=Math.abs(p.x)<.66&&Math.abs(p.y)<.58&&p.z<1&&p.z>0&&dist<=this.active.range&&!this.play.drive.active&&!this.play.life.active
   const dark=document.body.dataset.hour==='night'
   const refining=h.photoReady===false
-  if(refining)ok=false
+  if(!ok||!dark)this.wish=false
   const box=$('sightFrame')
   if(this.focus!==!!(ok&&dark))this.play.last=0
   this.focus=!!(ok&&dark)
   box.hidden=!!(this.play.drive.active||this.play.life.active)
   box.classList.toggle('locked',this.focus)
   document.body.classList.toggle('framing',!box.hidden)
-  if(refining){
-   this.paint('准备夜景','正在载入灯光和桥面细节',.4)
+  if(refining&&this.focus){
+   this.paint(this.wish?'已按下快门':'准备夜景',this.wish?'灯光就绪后自动拍摄，转开视角可取消':'正在载入灯光和桥面细节',this.wish?.65:.4)
    return
+  }
+  if(this.wish&&this.focus){
+   this.wish=false;this.nextShot=true;this.play.last=0;h.wake()
   }
   this.paint(this.focus?'拍下'+this.active.title:dark?'让桥拱入镜':'先切到夜景',this.focus?'取景就绪':dist>this.active.range?'回到江边取景点':'转动视角，对准廊桥',this.focus?.8:0)
  }
  probe(){
-  if(this.active?.id==='photo'&&this.focus&&!this.nextShot&&!this.finished)return {priority:true,label:'拍照',title:this.active.place,distance:0}
+  if(this.active?.id==='photo'&&this.focus&&!this.nextShot&&!this.finished&&!this.recording){
+   const label=this.wish?'取消拍摄':this.host.photoReady===false?'灯亮后拍照':'拍照'
+   return {priority:true,label,title:this.active.place,distance:0}
+  }
  }
  use(){
   if(!this.probe())return
-  this.nextShot=true
+  if(this.host.photoReady===false)this.wish=!this.wish
+  else this.nextShot=true
   this.host.wake()
  }
  captureFrame(){
   if(!this.nextShot)return
   if(!this.focus||this.active?.id!=='photo'){this.nextShot=false;this.play.last=0;return}
   this.nextShot=false
-  const mark=this.active,card=this.card
+  const mark=this.active,card=this.card,id=this.recording={}
   this.host.canvas.toBlob(blob=>{
+   if(this.recording!==id)return
+   this.recording=null;this.play.last=0
    if(this.active!==mark||this.finished||card.hidden)return
    if(!blob){this.host.flash('没有拍到画面，再试一次');return}
    const a=$('tripSave')

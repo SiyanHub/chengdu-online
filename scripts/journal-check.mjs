@@ -21,6 +21,10 @@ try{
  }
  const wait=async()=>{
   await check(()=>window.cityQA?.foot.active&&!cityQA.foot.pending,93000)
+  if(await p.evaluate(()=>cityQA.play.trip.active?.id==='photo'&&!cityQA.play.host.photoReady)){
+   console.log('waiting for full rendering before saving photograph')
+   await check(()=>cityQA.play.host.photoReady,92000)
+  }
   await check(()=>cityQA.play.action,8000)
   await pause(250)
   const x=await p.evaluate(()=>[cityQA.play.trip.active?.id,cityQA.foot.coords,cityQA.play.probe()?.title,cityQA.tiles.errors])

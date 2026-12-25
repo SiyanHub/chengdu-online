@@ -35,3 +35,11 @@
 **/.env*
 **/.DS_Store
 **/*credentials*
+
+**/*.wasm
+**/*.pdb
+**/*.exe
+/scripts/*-preview*
+/scripts/*.jpg
+/scripts/*.png
+

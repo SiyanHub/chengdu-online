@@ -11,6 +11,7 @@ export class Play{
  constructor(host){
   this.host=host
   this.foot=host.foot
+  this.rail=host.rail
   host.emit=(type,meta)=>this.emit(type,meta)
   this.events=[]
   this.drive=new Driving(host)
@@ -50,7 +51,7 @@ export class Play{
  }
  syncStreet(){
   const id=this.trip.active?.id
-  const on=this.foot.active&&!document.body.classList.contains('clean')&&id!=='photo'&&id!=='drive'&&$('streets')?.checked!==false
+  const on=this.foot.active&&!this.rail?.active&&!document.body.classList.contains('clean')&&id!=='photo'&&id!=='drive'&&$('streets')?.checked!==false
   const traffic=on&&this.activity.traffic,walkers=on&&this.activity.walkers
   if(this.traffic.enabled!==traffic){
    this.traffic.enabled=traffic
@@ -58,7 +59,7 @@ export class Play{
   }
   if(this.walkers.enabled!==walkers)this.walkers.enabled=walkers
  }
- get capture(){return !!(this.drive.active||this.life.capture)}
+ get capture(){return !!(this.drive.active||this.life.capture||this.rail?.capture)}
  emit(type,meta){
   if(type!=='drive'){
    this.events.push({type,...meta})
@@ -68,7 +69,7 @@ export class Play{
   this.last=0
  }
  call(){
-  if(!this.foot.active||this.foot.pending||this.drive.active)return
+  if(!this.foot.active||this.foot.pending||this.drive.active||this.rail?.active)return
   if(this.life.active)this.life.exit()
   this.host.dismiss()
   this.drive.call()
@@ -79,6 +80,9 @@ export class Play{
   if(!f.active||f.pending)return null
   if(d.active)return {owner:d,...d.probe()}
   if(l.active)return {owner:l,...l.probe()}
+  const train=this.rail?.probe()
+  if(train)return {owner:this.rail,...train}
+  if(this.rail?.active)return null
   const candidates=[]
   const spec=this.trip?.probe()
   if(spec){
@@ -105,6 +109,7 @@ export class Play{
   if(!this.foot.active||this.foot.pending||disabled())return
   const a=this.probe()
   if(!a){
+   if(this.rail?.active)return
    this.host.flash('走近车门、长椅、茶座或篮筐再试。按 V 可以叫车',2900)
    return
   }
@@ -121,7 +126,7 @@ export class Play{
   document.body.classList.toggle('onCourt',this.life.mode==='court')
   const show=!!(a&&free())
   this.button.hidden=!show
-  $('bringCar').hidden=!!this.life.active
+  $('bringCar').hidden=!!(this.life.active||this.rail?.active)
   if(!show){this.marker.hidden=true;return}
   const id=a.label+'-'+a.title
   if(id!==this.activeType){
@@ -145,7 +150,8 @@ export class Play{
   if(this.trip.openNow)return true
   if(!this.foot.active||this.foot.pending)return false
   const d=this.drive
-  if(d.active)d.tick(dt)
+  if(this.rail?.active)this.rail.tick(dt)
+  else if(d.active)d.tick(dt)
   else this.life.tick(dt)
   this.syncStreet()
   if(this.traffic.enabled)this.traffic.tick(dt,d)
@@ -156,11 +162,12 @@ export class Play{
    this.last=now
    this.update()
   }else if(this.foot.drag||this.foot.keys.size)this.project()
-  return d.active||this.life.active
+  return d.active||this.life.active||this.rail?.active
  }
  escape(){
   if(!this.foot.active||!free())return false
-  if(this.drive.active)this.drive.exit()
+  if(this.rail?.active)this.rail.exit()
+  else if(this.drive.active)this.drive.exit()
   else if(this.life.active)this.life.exit()
   else return false
   this.update()
@@ -169,6 +176,7 @@ export class Play{
  reset(){
   this.walkers.reset()
   this.traffic.clear()
+  if(this.rail?.active)this.rail.exit()
   this.trip?.clear()
   if(this.drive.active)this.drive.exit()
   this.life.exit()

@@ -26,7 +26,10 @@ fn spawn()->Result<(),Box<dyn std::error::Error>>{
   let point=geo::inverse(x["x"].as_f64().unwrap_or(0.),x["n"].as_f64().unwrap_or(0.),ORIGIN);
   x["wgs84"]=serde_json::json!(point);println!("{x}");return Ok(())
  }
- let port=match value("--port"){Some(s)=>s.parse()?,None=>18761};
+ let pocket=std::fs::read(root.join("city/v2/summary.json")).ok()
+  .and_then(|bytes|serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+  .is_some_and(|v|v["edition"]=="jinli");
+ let port=match value("--port"){Some(s)=>s.parse()?,None=>if pocket{18821}else{18761}};
  let rt=tokio::runtime::Builder::new_multi_thread().worker_threads(4).enable_all().build()?;
  let server=rt.block_on(Server::open(&root,port))?;
  let url=server.home.clone();
@@ -36,7 +39,7 @@ fn spawn()->Result<(),Box<dyn std::error::Error>>{
   let check=args.iter().any(|s|s=="--self-test");
   let spot=value("--spot").and_then(|s|s.parse::<usize>().ok()).unwrap_or_default();
   let background=rt.spawn(server.run());
-  if let Err(err)=desktop::run(&root,url.clone(),check,spot){
+  if let Err(err)=desktop::run(&root,url.clone(),check,spot,pocket){
    if check{return Err(err)}
    eprintln!("WebView2 · {err}");
    open::that_detached(&url)?;

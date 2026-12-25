@@ -42,9 +42,11 @@ const timer=setInterval(()=>{
  const gl=q.renderer.getContext();
  const ext=gl.getExtension('WEBGL_debug_renderer_info');
  report.graphics=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
- if(engine!=='rust-201'||!core.walls||!core.packets||q.report.errors.length||gl.isContextLost()||q.report.triangles<8500)report.ok=false;
+ const pocket=q.edition==='jinli';
+ const invalid=pocket?(!core.dem||q.report.places!==2):(!core.walls||!core.packets)
+ if(engine!=='rust-201'||invalid||q.report.errors.length||gl.isContextLost()||q.report.triangles<8500)report.ok=false;
  if(step===0){
-  step=1;q.visit(69,0);q.atlasUI.setTime('day');return
+  step=1;q.visit(pocket?7:69,0);q.atlasUI.setTime('day');return
  }
  if(step===1){
   step=2;
@@ -55,7 +57,7 @@ const timer=setInterval(()=>{
 },480)
 "#;
 
-pub fn run(root:&Path,home:String,check:bool,scene:usize)->Result<(),Box<dyn std::error::Error>>{
+pub fn run(root:&Path,home:String,check:bool,scene:usize,pocket:bool)->Result<(),Box<dyn std::error::Error>>{
  let dir=std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir).join("ChengduOnline").join("Profile");
  std::fs::create_dir_all(&dir)?;
  let mut context=WebContext::new(Some(dir));
@@ -64,7 +66,7 @@ pub fn run(root:&Path,home:String,check:bool,scene:usize)->Result<(),Box<dyn std
  let rgba=include_bytes!(concat!(env!("OUT_DIR"),"/seal.rgba"));
  let size=if check{(1280.,772.)}else{(1412.,881.)};
  let window=WindowBuilder::new()
-  .with_title("成都 Online   ·   三维城市模型")
+  .with_title(if pocket{"成都 Online   ·   灯下锦里"}else{"成都 Online   ·   三维城市模型"})
   .with_theme(Some(Theme::Dark))
   .with_min_inner_size(LogicalSize::new(386.,440.))
   .with_inner_size(LogicalSize::new(size.0,size.1))
@@ -97,6 +99,7 @@ pub fn run(root:&Path,home:String,check:bool,scene:usize)->Result<(),Box<dyn std
  }
  let view=builder.build(&window)?;
  let report_file=root.join("checks/v2/desktop.json");
+ if check{std::fs::create_dir_all(root.join("checks/v2"))?;}
  let deadline=Instant::now()+Duration::from_secs(112);
  events.run(move|event,_,flow|{
   let _keep_alive=(&view,&context);

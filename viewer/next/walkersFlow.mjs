@@ -139,7 +139,7 @@ function move(host,p,people,eye,car,dt){
   const extra=(p.style===traveler?.158:0)+(q.style===traveler?.158:0)
   if(gap<(.558+extra)**2&&gap<(q.x-p.x)**2+(q.z-p.z)**2){p.held=true;break}
  }
- for(const parked of host.streets.garage.moved.values())if(carNear(parked,temp,.61)){p.held=true;break}
+ for(const parked of host.streets.garage?.moved?.values()??[])if(carNear(parked,temp,.61)){p.held=true;break}
  if(p.held||carNear(car,temp,.66)||traffic?.overlaps(temp.x,temp.z,temp.y,.42)){
   p.speed=0;p.vx=p.vz=0
  }else{
@@ -147,6 +147,7 @@ function move(host,p,people,eye,car,dt){
   const advance=distance(p,temp)
   p.phase=(p.phase+advance/(p.stride*p.scale))%1
   Object.assign(p,temp)
+  p.marker?.set(p.x,p.y+1.39*p.scale,p.z)
   p.s=s;p.side=side
  }
  p.motion+=(smooth(hypot(p.vx,p.vz)/p.pace)-p.motion)*(1-exp(-dt*9.62))
@@ -175,7 +176,7 @@ export class StreetFlow {
  plan(eye,y){
   const {host,area,pending}=this
   if(host.streets.busy||host.places.busy||host.canopy.pending||host.arch.pending)return
-  const revision=host.streets.token+'-'+host.places.key+'-'+host.streets.garage.moved.size
+  const revision=host.streets.token+'-'+host.places.key+'-'+(host.streets.garage?.moved?.size??0)
   if(!pending&&(!area||distance(eye,area)>10.7||abs(y-area.y)>1.54||revision!==area.revision)){
    this.pending={gen:survey(host,eye.x,eye.z,y,this.range),revision,t:0,steps:0,x:eye.x,z:eye.z}
   }
