@@ -21,6 +21,7 @@ const down=basic+`
 const fragmentShader=basic+`
  uniform sampler2D zTex,glow,fineGlow,history,picked;
  uniform float highlight;
+ uniform int taps;
  uniform float sampleIndex,collect;
  uniform vec2 clip,principal;
  uniform float focal,exposure,amount;
@@ -68,8 +69,8 @@ const fragmentShader=basic+`
   float radius=clamp(-c.z*.014+2.15,2.15,22.);
   float cap=clamp(focal*radius/max(1.,-c.z),4.,63.);
   float total=0.;
-  for(int i=0;i<15;i++){
-   float s=(float(i)+.65)/15.;
+  for(int i=0;i<taps;i++){
+   float s=(float(i)+.65)/float(taps);
    vec2 tap=p+floor(d*(1.5+cap*s*s)+.5)*px;
    vec3 delta=pos(tap)-c;
    float v2=dot(delta,delta)+.000001;
@@ -77,7 +78,7 @@ const fragmentShader=basic+`
    total+=max(0.,dot(n,delta)*inversesqrt(v2)-.11)*scale;
    d=mat2(-.7373689,.6754903,-.6754903,-.7373689)*d;
   }
-  return 1.-clamp(total*(.158*amount),0.,.62)*(1.-smoothstep(850.,3600.,-c.z));
+  return 1.-clamp(total*(.158*amount)*(15./float(taps)),0.,.62)*(1.-smoothstep(850.,3600.,-c.z));
  }
  vec3 grade(vec3 c){
   c=max(c,vec3(0.))*exposure;
@@ -118,7 +119,7 @@ const present=basic+`
   #include <colorspace_fragment>
  }`;
 export class Composer{
- get settled(){return !this.enabled||this.done>=this.budget}
+ get settled(){return !this.enabled||!this.moving&&this.done>=this.budget}
  progress(time){
   if(this.settled||time<this.since+125)return;
   this.render(this.done++);
@@ -132,6 +133,11 @@ export class Composer{
   this.size=new T.Vector2();
   const newRT=()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false});
   this.sceneRT=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:true,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),samples:low?0:Math.min(4,renderer.capabilities.maxSamples)});
+  // Separate storage keeps MSAA and subpixel sampling for stationary views.
+  this.quick=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:true,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
+  this.fast=!params.has('fixedQuality')
+  this.moving=false;this.shadowAge=-Infinity;this.shadowAt=new T.Vector3()
+  this.maxPixels=low?1230000:2270000
   this.pickScene=new T.Scene();
   this.mask=new T.WebGLRenderTarget(1,1,{depthBuffer:true,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),format:T.RedFormat,type:T.UnsignedByteType});
   this.done=0;this.since=0;
@@ -141,21 +147,29 @@ export class Composer{
   this.bright=newRT();this.wide=newRT();this.blur=newRT();
   const uniforms={px:{value:new T.Vector2()},uGold:env.uGold,uNight:env.uNight,image:{value:this.sceneRT.texture}};
   this.bm=make({uniforms:{...uniforms,first:{value:1}},fragmentShader:down});
-  this.out=make({uniforms:{...uniforms,highlight:{value:0},picked:{value:null},image:{value:this.sceneRT.texture},zTex:{value:this.sceneRT.depthTexture},glow:{value:this.blur.texture},fineGlow:{value:this.bright.texture},principal:{value:new T.Vector2(.5,.5)},clip:{value:new T.Vector2()},focal:{value:0},exposure:{value:1},history:{value:null},collect:{value:0},sampleIndex:{value:0},amount:{value:params.has('noao')?0:1}},fragmentShader});
+  this.out=make({uniforms:{...uniforms,taps:{value:15},highlight:{value:0},picked:{value:null},image:{value:this.sceneRT.texture},zTex:{value:this.sceneRT.depthTexture},glow:{value:this.blur.texture},fineGlow:{value:this.bright.texture},principal:{value:new T.Vector2(.5,.5)},clip:{value:new T.Vector2()},focal:{value:0},exposure:{value:1},history:{value:null},collect:{value:0},sampleIndex:{value:0},amount:{value:params.has('noao')?0:1}},fragmentShader});
   this.quad=new T.Mesh(new T.PlaneGeometry(2,2),this.out);this.quad.frustumCulled=false;this.scene2.add(this.quad);
   renderer.info.autoReset=false;
  }
- render(idx=-1){
+ render(idx=-1,motion=false){
   const r=this.renderer,c=this.camera;
   if(!this.enabled){r.render(this.scene,c);return}
   r.getDrawingBufferSize(this.size);
-  const w=this.size.x,h=this.size.y,rt=this.sceneRT;
-  if(w!==rt.width||h!==rt.height){
-   rt.setSize(w,h);this.bright.setSize(Math.max(1,w>>2),Math.max(1,h>>2));this.wide.setSize(Math.max(1,w>>3),Math.max(1,h>>3));this.blur.setSize(Math.max(1,w>>4),Math.max(1,h>>4))
-  }
+  this.moving=!!(this.fast&&motion&&idx===-1)
+  const rt=this.moving?this.quick:this.sceneRT
+  const k=this.moving?Math.min(1,Math.sqrt(this.maxPixels/(this.size.x*this.size.y))):1
+  const w=Math.max(1,Math.round(this.size.x*k)),h=Math.max(1,Math.round(this.size.y*k))
+  if(w!==rt.width||h!==rt.height)rt.setSize(w,h)
+  this.bright.setSize(Math.max(1,w>>2),Math.max(1,h>>2))
+  this.wide.setSize(Math.max(1,w>>3),Math.max(1,h>>3))
+  this.blur.setSize(Math.max(1,w>>4),Math.max(1,h>>4))
+  this.out.uniforms.image.value=rt.texture;this.out.uniforms.zTex.value=rt.depthTexture
+  this.out.uniforms.taps.value=this.moving?9:15
   const tmp=r.shadowMap.autoUpdate;
   if(idx===-1){
    this.since=performance.now();this.done=0;
+   if(this.moving&&this.since-this.shadowAge<32&&c.position.distanceToSquared(this.shadowAt)<3.24)r.shadowMap.autoUpdate=false
+   else {this.shadowAge=this.since;this.shadowAt.copy(c.position)}
    this.budget=w*h>9e6?0:w*h>4.6e6?Math.min(this.count,4):this.count;
   }else{
    const [x,y]=pattern[idx],e=c.projectionMatrix.elements;
@@ -174,7 +188,7 @@ export class Composer{
     r.setRenderTarget(this.mask);r.clear();r.render(this.pickScene,c)
    }
   }
-  finally{if(idx!==-1){c.updateProjectionMatrix();r.shadowMap.autoUpdate=tmp}}
+  finally{if(idx!==-1)c.updateProjectionMatrix();r.shadowMap.autoUpdate=tmp}
   this.quad.material=this.bm;
   for(const [src,dest] of [[rt,this.bright],[this.bright,this.wide],[this.wide,this.blur]]){
    this.bm.uniforms.image.value=src.texture;this.bm.uniforms.first.value=src===rt?1:0;

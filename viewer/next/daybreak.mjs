@@ -83,7 +83,10 @@ export class EarlyFrames{
   world.traverseVisible(o=>{
    if(!o.isMesh||o.renderOrder===-999)return
    const a=o.material
-   // Cutout foliage, shop glyphs and decals depend on specialised shaders.
+   // Use the orchard atlas and the real leaf cutouts even in preview.
+   // Rendering these through a flat, opaque override produces green cards.
+   if(a?.isMeshLambertMaterial&&a.alphaTest>0&&a.map&&o.isInstancedMesh)return
+   // Shop glyphs and decals depend on specialised shaders.
    if(!a||Array.isArray(a)||a.alphaTest>0||a.transparent||a.isShaderMaterial||o.isInstancedMesh&&o.geometry.hasAttribute('species')){
     o.visible=false;hidden.push(o);return
    }

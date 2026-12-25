@@ -296,7 +296,7 @@ export function warmLandmarks(renderer,camera,scene,pass){
   return renderer.compileAsync(sample,camera,scene).catch(err=>console.warn('地标着色器将在首次展示时加载',err))
  }finally{renderer.setRenderTarget(old)}
 }
-function install(m){
+export function install(m){
  const mat=m.material;
  const ix=Math.round(m.position.x/4096),iz=Math.round(m.position.z/4096);
  mat.district=ix+'_'+(-iz);mat.blockMap={uCentre:{value:new T.Vector3(ix*4096,0,iz*4096)},uHasField:{value:0},uField:{value:null}};

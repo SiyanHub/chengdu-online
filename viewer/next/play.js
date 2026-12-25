@@ -1,3 +1,5 @@
+import {Traffic} from './traffic.mjs'
+import {Walkers} from './walkers.mjs'
 import {Journal} from './journal.js'
 import {Driving} from './drive.js'
 import {StreetLife} from './life.js'
@@ -24,6 +26,37 @@ export class Play{
   })
   this.marker=$('usable')
   this.trip=new Journal(this)
+  this.walkers=new Walkers(host,{enabled:false})
+  this.traffic=new Traffic(host)
+  this.activity={traffic:true,walkers:true}
+  const p=new URLSearchParams(location.search)
+  for(const name of ['traffic','walkers']){
+   const checkbox=$(name),key='cd.motion.'+name
+   let value=matchMedia('(prefers-reduced-motion: reduce)').matches?'0':'1'
+   try{value=localStorage.getItem(key)??value}catch{}
+   if(p.has('qa'))value='0'
+   if(p.has(name))value=p.get(name)
+   this.activity[name]=value!=='0'
+   if(!checkbox)continue
+   checkbox.checked=this.activity[name]
+   checkbox.addEventListener('change',()=>{
+    this.activity[name]=checkbox.checked
+    try{localStorage.setItem(key,checkbox.checked?'1':'0')}catch{}
+    this.syncStreet()
+    host.wake()
+   })
+  }
+  this.syncStreet()
+ }
+ syncStreet(){
+  const id=this.trip.active?.id
+  const on=this.foot.active&&!document.body.classList.contains('clean')&&id!=='photo'&&id!=='drive'&&$('streets')?.checked!==false
+  const traffic=on&&this.activity.traffic,walkers=on&&this.activity.walkers
+  if(this.traffic.enabled!==traffic){
+   this.traffic.enabled=traffic
+   if(!traffic)this.traffic.clear()
+  }
+  if(this.walkers.enabled!==walkers)this.walkers.enabled=walkers
  }
  get capture(){return !!(this.drive.active||this.life.capture)}
  emit(type,meta){
@@ -55,7 +88,10 @@ export class Play{
   const a=d.probe(),b=l.probe()
   if(a)candidates.push({owner:d,...a})
   if(b)candidates.push({owner:l,...b})
-  if(!candidates.length)return null
+  if(!candidates.length){
+   const greeting=this.walkers.probe()
+   return greeting?{owner:this.walkers,...greeting}:null
+  }
   if(candidates.length===1)return candidates[0]
   const rate=action=>{
    const p=action.point
@@ -111,6 +147,9 @@ export class Play{
   const d=this.drive
   if(d.active)d.tick(dt)
   else this.life.tick(dt)
+  this.syncStreet()
+  if(this.traffic.enabled)this.traffic.tick(dt,d)
+  if(this.walkers.enabled)this.walkers.tick(dt,d)
   this.trip.tick(dt)
   const now=performance.now()
   if(now-this.last>=84||d.active!==document.body.classList.contains('driving')||this.life.active!==document.body.classList.contains('interacting')){
@@ -128,6 +167,8 @@ export class Play{
   return true
  }
  reset(){
+  this.walkers.reset()
+  this.traffic.clear()
   this.trip?.clear()
   if(this.drive.active)this.drive.exit()
   this.life.exit()

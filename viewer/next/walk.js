@@ -385,7 +385,7 @@ export class Walking {
   const take=(u,v)=>{
    const x=me.x+u,z=me.z+v
    const h=this.cache.tryAt(x,z,this.floor,this.mask)
-   if(h===null||this.objects.overlaps(x,z,h+.32,h+1.83))return false
+   if(h===null||this.objects.overlaps(x,z,h+.32,h+1.83)||this.streets?.traffic?.overlaps(x,z,h,.228))return false
    this.floor=h;me.x=x;me.z=z
    this.distance+=Math.hypot(u,v)
    return true

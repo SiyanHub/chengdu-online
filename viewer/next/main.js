@@ -714,6 +714,7 @@ async function main(){
  })
  const host={camera,aim,scene,renderer,canvas,foot,tiles,streets,arch,canopy,sport,grounds,places,keys,ht,wake,flash,icon,engine:cityEngine,ctr,
   setTime:atlasUI.setTime,
+  get photoReady(){return preview.finished&&!places.busy&&!tiles.busy},
   cancel(){landingTool.stop();hide();resetSelection();stopRuler();keys.clear();ctr.stop();anim=null;$('search').blur()},
   travel(pose,name){
     for(const id of ['streets','yards','windows','houses']){
@@ -730,7 +731,14 @@ async function main(){
     foot.start([x,n,yaw,4,undefined,67])
   }}
  play=new Play(host)
- let t0=0;
+ let t0=0,lastMove=-1000
+ const seenAt=new T.Vector3(),facing=new T.Quaternion()
+ function changing(t){
+  const moving=camera.position.distanceToSquared(seenAt)>.0000001||1-Math.abs(facing.dot(camera.quaternion))>1e-10
+  facing.copy(camera.quaternion);seenAt.copy(camera.position)
+  if(moving&&(anim||isUser||foot.active||ctr.engaged))lastMove=t
+  return (t-lastMove<122||play.traffic?.moving)&&!play.trip.nextShot&&!document.body.classList.contains('clean')
+ }
  function animate(t){
   requestAnimationFrame(animate);const dt=clamp((t-t0)/1000,.0001,.092);t0=t;
   if(foot.active){if(!play?.tick(dt))foot.tick(dt)}
@@ -750,6 +758,7 @@ async function main(){
    ctr.tick(dt)
    if(dirty&&!ctr.busy)ctr.update()
   }
+  if(pass.moving&&t-lastMove>=122&&!play.traffic?.moving)dirty=true
   if(!dirty){
    if(preview.finished&&!isUser&&!loading&&!tiles.busy&&!tiles.jobs.length&&!arch.pending&&!canopy.pending&&!streets.busy&&!grounds.busy&&!sport.busy&&!places.busy)pass.progress(t);
    return;
@@ -787,7 +796,7 @@ async function main(){
   light(aim,d,$('shadows').checked)
   if(preview.finished){
    water.update(aim,d,!anim&&mode==='normal'&&!params.has('dry'))
-   draw()
+   draw(changing(t))
    play.trip.captureFrame()
   }else preview.paint()
   pins(d);inset(d);precincts.project(camera,!!anim);

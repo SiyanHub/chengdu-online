@@ -41,7 +41,7 @@ try{
  }
  await p.goto(app+'?qa&play=drive&route=0&aa=2',{waitUntil:'domcontentloaded'})
  await wait()
- assert.equal(await p.evaluate(()=>cityQA.play.probe().key),'0_-1:52440')
+ assert.equal(await p.evaluate(()=>cityQA.play.probe().key),await p.evaluate(()=>cityQA.edition==='jinli'?'0_0:0':'0_-1:52440'))
  const before=await p.evaluate(()=>[cityQA.foot.yaw,cityQA.foot.up,...cityQA.foot.eye.toArray()])
  if(!mobile){
   await p.mouse.move(680,375)
@@ -76,19 +76,20 @@ try{
   const result=await p.evaluate(()=>{
    const p=cityQA.play,d=p.drive,t=p.trip,c=d.car,{keys,streets,aim,camera}=d.host
    const finish=t.guide.plan.points.at(-1),side=t.guide.plan.turn,dt=1/60
-   const target=side<0?-1.6133:1.557
+   const local=cityQA.edition==='jinli'
+   const target=local?side*Math.PI/2:side<0?-1.6133:1.557
    let turning=false,straight=false,next=18,max=0
    for(let i=0;i<4050&&!t.finished;i++){
     keys.clear()
     if((side?(-finish[1]-c.z)*side:finish[0]-c.x)<.82)keys.add('Space')
     else if(c.speed<3.66)keys.add('KeyW')
-    if(c.x>=-562.32&&side)turning=true
+    if(c.x>=(local?24.45:-562.32)&&side)turning=true
     if(turning){
      if(side*(target-c.t)<.065)straight=true
      if(!straight)keys.add(side<0?'KeyA':'KeyD')
      else{
       const z=c.z+side*8
-      const x=-557.74+(side<0?.04254:.0147)*(z-3091.61)
+      const x=local?29:-557.74+(side<0?.04254:.0147)*(z-3091.61)
       const delta=Math.atan2(z-c.z,x-c.x)-c.t
       if(Math.abs(delta)>.017)keys.add(delta<0?'KeyA':'KeyD')
      }

@@ -4,7 +4,12 @@ import {cityEngine} from './engine.mjs'
 const {max,min,hypot,sin,cos,atan2}=Math
 const clamp=T.MathUtils.clamp
 const $=id=>document.getElementById(id)
-export const originKey='0_-1:52440'
+export let originKey='0_-1:52440'
+export function setRoutes(key,options){
+ if(typeof key!=='string'||options.length!==3||options.some(o=>o.points.length<3))throw Error('无效的路线')
+ originKey=key
+ rides.splice(0,rides.length,...options)
+}
 const start=[-586.876,-3095.15,6.5]
 export const rides=[
  {title:'玉林东路',name:'直行停靠',turn:0,points:[start,[-571,-3094.7,6.5],[-551,-3094.1,6.8],[-532,-3093.6,6.2]]},

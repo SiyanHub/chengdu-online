@@ -2,7 +2,7 @@ import {Vector3} from 'three'
 import {journeys} from './journeys.mjs'
 import {Guidance,rides,metres,originKey} from './ride.mjs'
 const $=id=>document.getElementById(id)
-const storeName='chengdu.journal.v1'
+const storeName=document.documentElement.dataset.album||'chengdu.journal.v1'
 const routeIndex=r=>[0,1,2].includes(Number(r))?Number(r):0
 const distance=(j,x,n)=>Math.hypot(j.pose[0]-x,j.pose[1]-n)
 const ready=()=>!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select,[contenteditable=true]')
@@ -99,10 +99,10 @@ export class Journal{
  }
  routes(){
   const h=this.host
-  $('journalName').textContent='玉林兜风'
+  $('journalName').textContent=journeys[0].title
   $('bookLead').textContent='跟随路面箭头，在终点停稳一秒'
   $('bookCounter').innerHTML='<strong>'+rides.filter((r,i)=>this.stamps['drive'+i]).length+'</strong> / 3'
-  this.panel.innerHTML='<div class="routeDetail"><div class="driveArt"><img src="'+image(journeys[0])+'" alt="玉林街边"><button data-back-book>'+icons(h,'left')+'全部游记</button></div><div id="driveRoutes">'+rides.map((r,i)=>{
+  this.panel.innerHTML='<div class="routeDetail"><div class="driveArt"><img src="'+image(journeys[0])+'" alt="'+journeys[0].place+'"><button data-back-book>'+icons(h,'left')+'全部游记</button></div><div id="driveRoutes">'+rides.map((r,i)=>{
    const record=this.stamps['drive'+i]
    const best=Number.isFinite(record?.seconds)?'个人最佳 '+Number(record.seconds).toFixed(1)+' 秒':r.name
    return '<button class="routeRow" data-route="'+i+'"><span class="routeBadge">'+(record?'✓':count(i+1))+'</span><span class="driveDesc"><strong>'+r.title+'</strong><small>'+best+'</small></span><b>'+metres(r)+' m</b>'+icons(h,'right')+'</button>'
@@ -218,7 +218,7 @@ export class Journal{
   const mode=this.play.life.mode
   if(j.id==='tea'){
    if(type==='sit'&&mode==='tea')this.paint('等茶香飘起来','稍坐片刻',.32)
-   if(type==='tea')this.complete('东城根上街 · 一杯盖碗茶')
+   if(type==='tea')this.complete(j.place+' · 一杯盖碗茶')
   }
   if(j.id==='hoop'&&type==='shoot'){
    this.attempts++
@@ -228,7 +228,7 @@ export class Journal{
   if(j.id==='lamp'&&type==='lamp'){
    const at=[info.x,info.n]
    if(!info.on){this.lamp=at;this.paint('重新点亮这盏灯','同一个开关',.5)}
-   else if(this.lamp&&Math.hypot(at[0]-this.lamp[0],at[1]-this.lamp[1])<.23)this.complete('总府路 · 路灯已点亮')
+   else if(this.lamp&&Math.hypot(at[0]-this.lamp[0],at[1]-this.lamp[1])<.23)this.complete(j.place+' · 路灯已点亮')
   }
   if(j.id==='bench'&&type==='sit'&&mode==='sit'&&this.play.life.item.title==='公交候车亭'){
    this.delay=.001
@@ -246,7 +246,7 @@ export class Journal{
      this.complete(Math.round(g.driven)+' m · '+g.seconds.toFixed(1)+' 秒',{seconds:g.seconds,driven:g.driven})
     }else this.paint(g.hint,g.desc,g.meter)
    }else if(d.active){
-    this.paint('换到起点的车','点重试返回玉林东路',0)
+    this.paint('换到起点的车','点重试返回'+j.place,0)
     $('roadPin').hidden=true
    }else if(!this.guide)this.paint('上车出发',rides[this.route].name+' · '+metres(rides[this.route])+' m',0)
    return
@@ -257,8 +257,8 @@ export class Journal{
   if(j.id==='bench'){
    if(this.delay&&l.active&&!l.rising&&l.mode==='sit'){
     this.delay+=dt
-    this.paint('坐一会儿','在春熙路等下一班车',Math.min(1,this.delay/3.25))
-    if(this.delay>=3.25)this.complete('春熙路 · 候车亭小憩')
+    this.paint('坐一会儿','在'+j.place+'等下一班车',Math.min(1,this.delay/3.25))
+    if(this.delay>=3.25)this.complete(j.place+' · 候车亭小憩')
    }else{this.delay=0;this.paint(j.hint,j.desc,0)}
   }
   if(j.id==='tea'){
@@ -272,19 +272,26 @@ export class Journal{
  }
  frame(dist){
   const h=this.host
-  const p=new Vector3(1926.35,h.ht(1926.35,-1732.16)+6.5,1732.16).project(h.camera)
+  const [x,n,lift]=this.active.focus
+  const p=new Vector3(x,h.ht(x,n)+lift,-n).project(h.camera)
   let ok=Math.abs(p.x)<.66&&Math.abs(p.y)<.58&&p.z<1&&p.z>0&&dist<=this.active.range&&!this.play.drive.active&&!this.play.life.active
   const dark=document.body.dataset.hour==='night'
+  const refining=h.photoReady===false
+  if(refining)ok=false
   const box=$('sightFrame')
   if(this.focus!==!!(ok&&dark))this.play.last=0
   this.focus=!!(ok&&dark)
   box.hidden=!!(this.play.drive.active||this.play.life.active)
   box.classList.toggle('locked',this.focus)
   document.body.classList.toggle('framing',!box.hidden)
-  this.paint(this.focus?'拍下锦江夜色':dark?'让桥拱入镜':'先切到夜景',this.focus?'取景就绪':dist>this.active.range?'回到江边取景点':'转动视角，对准廊桥',this.focus?.8:0)
+  if(refining){
+   this.paint('准备夜景','正在载入灯光和桥面细节',.4)
+   return
+  }
+  this.paint(this.focus?'拍下'+this.active.title:dark?'让桥拱入镜':'先切到夜景',this.focus?'取景就绪':dist>this.active.range?'回到江边取景点':'转动视角，对准廊桥',this.focus?.8:0)
  }
  probe(){
-  if(this.active?.id==='photo'&&this.focus&&!this.nextShot&&!this.finished)return {priority:true,label:'拍照',title:'安顺廊桥',distance:0}
+  if(this.active?.id==='photo'&&this.focus&&!this.nextShot&&!this.finished)return {priority:true,label:'拍照',title:this.active.place,distance:0}
  }
  use(){
   if(!this.probe())return
@@ -292,7 +299,8 @@ export class Journal{
   this.host.wake()
  }
  captureFrame(){
-  if(!this.nextShot||!this.focus||this.active?.id!=='photo')return
+  if(!this.nextShot)return
+  if(!this.focus||this.active?.id!=='photo'){this.nextShot=false;this.play.last=0;return}
   this.nextShot=false
   const mark=this.active,card=this.card
   this.host.canvas.toBlob(blob=>{
@@ -301,10 +309,10 @@ export class Journal{
    const a=$('tripSave')
    this.preview=URL.createObjectURL(blob)
    a.href=this.preview
-   a.download='成都游记-安顺廊桥.jpg'
+   a.download='成都游记-'+mark.place+'.jpg'
    $('tripImage').src=this.preview
    a.hidden=false
-   this.complete('安顺廊桥 · 点击照片保存')
+   this.complete(mark.place+' · 点击照片保存')
   },'image/jpeg',.968)
  }
 }

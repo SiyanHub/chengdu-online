@@ -60,6 +60,7 @@ export class DriveWorld{
   }
  }
  clearBody(car){
+  if(this.host.streets?.traffic?.intersects(car))return false
   const {x,z,y,u,v,a,b,height,pitch,roll}=car
   const sx=a*abs(u)+b*abs(v),sz=a*abs(v)+b*abs(u)
   const obs=this.objects.cells
@@ -138,11 +139,11 @@ export class DriveWorld{
    const r=distance*side,f=station*car.lengthScale
    const a=x+u*f-v*r,b=z+v*f+u*r,h=y+car.pitch*f+car.roll*r
    const p=this.grid.floor(a,b,h-.58,h+.28,true,this.mask)
-   if(!p||!this.grid.clear(a,b,p.y)||this.objects.overlaps(a,b,p.y+.32,p.y+1.86,.265))continue
+   if(!p||!this.grid.clear(a,b,p.y)||this.objects.overlaps(a,b,p.y+.32,p.y+1.86,.265)||this.host.streets?.traffic?.overlaps(a,b,p.y,.43))continue
    let safe=true
    for(let t=car.b+.1;t<distance-.08;t+=.23){
     const dx=x+u*f-v*side*t,dz=z+v*f+u*side*t
-    if(!this.grid.clear(dx,dz,h,.137)||this.objects.overlaps(dx,dz,h+.34,h+1.64,.134)){safe=false;break}
+    if(!this.grid.clear(dx,dz,h,.137)||this.objects.overlaps(dx,dz,h+.34,h+1.64,.134)||this.host.streets?.traffic?.overlaps(dx,dz,h,.19)){safe=false;break}
    }
    if(safe)return {x:a,y:p.y,z:b}
   }

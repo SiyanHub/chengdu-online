@@ -8,6 +8,7 @@ pub mod parcel;
 pub mod paving;
 pub mod flight;
 pub mod drive;
+pub mod traffic;
 pub mod ride;
 #[cfg(target_arch="wasm32")]
 mod web;

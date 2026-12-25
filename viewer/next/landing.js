@@ -54,9 +54,9 @@ export class LandingTool{
  deck(h,raw){
   const obj=h.object,d=obj.userData.place
   if(d?.use!=='bridge')return
-  const ans=d.oid==='w842690147'
+  const ans=d.arcade||d.oid==='w842690147'
   if(!ans&&d.oid!=='w1149685190')return
-  const theta=ans?Math.acos(.2975):.88018628418365
+  const theta=d.arcade?Math.PI/2:ans?Math.acos(.2975):.88018628418365
   const c=Math.cos(theta),s=Math.sin(theta),origin=obj.position
   const a=h.point.x-origin.x,b=origin.z-h.point.z
   const half=ans?38.73:33.5

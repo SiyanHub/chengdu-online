@@ -12,5 +12,5 @@ export const journeys=[
  {id:'bench',mark:'歇',title:'歇一哈',place:'春熙路',icon:'bench',hour:'gold',
  pose:[1377.2,-238.2,300,-17,.04,66],hint:'找个位置坐下',desc:'在候车亭歇一会儿',range:9},
  {id:'photo',mark:'影',title:'锦江夜色',place:'安顺廊桥',icon:'photo',hour:'night',
- pose:[1984.445,-1711.188,253.9,7,.26,66],hint:'拍下安顺廊桥',desc:'让桥拱落在取景框中',range:28}
+ focus:[1926.35,-1732.16,6.5],pose:[1984.445,-1711.188,253.9,7,.26,66],hint:'拍下安顺廊桥',desc:'让桥拱落在取景框中',range:28}
 ]

@@ -155,6 +155,7 @@ export class Streets{
   const garage=this.garage;garage.begin(cam.x,cam.z)
   const f=this.lamps,v=this.fleet;f.begin();v.reset();
   this.streetLife?.beginFrame(cam)
+  this.traffic?.beginSignals()
   const spots=[],exclusions=[];
   for(const area of this.tiles.places.groups.values())if(area.visible)for(const obj of area.children){
    const entry=obj.userData.place?.roadspace;
@@ -187,6 +188,7 @@ export class Streets{
    if(kind<=3){
     const id=kind===1?key+':'+i:null
     if(id&&garage.hidden(id))continue
+    if(this.traffic?.reserved(b,i,x,y,z))continue
     if(!v.add(x,y,z,angle,kind,u,n<=2&&d<610,0,0,d<62&&(x-cam.x)**2+(z-cam.z)**2<37**2))continue
     if(id)garage.observe(id,x,y,z,angle,u)
     spots.push([x,y,z,6.47,10,kind===1?5.08:7.73,angle])
@@ -194,6 +196,7 @@ export class Streets{
    else if(f.p+20<f.limit){
     const first=f.p
     prop(x,y,z,angle,kind,u,b[i+6],b[i+7],n<6?1:0,f.box,this.ramp)
+    if(kind===11&&f.p-first>=10)this.traffic?.signal(angle,first)
     this.streetLife?.place(x,y,z,angle,kind,first,f.p)
    }
   }

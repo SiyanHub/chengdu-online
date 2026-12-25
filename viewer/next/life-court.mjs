@@ -8,6 +8,7 @@ const ring=packed(0xf15012),bracket=packed(0xc8421f)
 const cached=new WeakMap()
 const nets=new WeakMap()
 export function hoops(mesh){
+ if(mesh.userData.hoops)return mesh.userData.hoops
  const g=mesh.geometry
  if(cached.has(g))return cached.get(g)
  const result=[],p=g.attributes.position,c=g.attributes.color

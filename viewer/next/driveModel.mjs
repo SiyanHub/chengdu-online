@@ -257,6 +257,7 @@ export function curbModel(kind,parked,count){
  }
  const mat=enamel(white,new T.Vector3(parked?0:.34,0,0),true)
  const obj=new T.InstancedMesh(mergeGeometries(pieces),mat,count)
+ obj.geometry.userData.wheelStart=pieces[0].getAttribute('position').count
  obj.name='街边 · '+(kind===8?'SUV':'轿车')
  obj.instanceMatrix.setUsage(T.DynamicDrawUsage)
  obj.count=0;obj.visible=false;obj.frustumCulled=false;obj.castShadow=obj.receiveShadow=true

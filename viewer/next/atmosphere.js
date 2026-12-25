@@ -110,6 +110,6 @@ export function initScene(host,wake){
   camera.updateProjectionMatrix();sky.position.copy(camera.position);sky.scale.setScalar(camera.far*.4);
   scene.fog.density=dist>22500?0:1/Math.max(phase.mist,dist*4.2);
  }
- const draw=()=>{lightTick(env.uNight.value+env.uGold.value*.081);pass.render()};
+ const draw=(motion=false)=>{lightTick(env.uNight.value+env.uGold.value*.081);pass.render(-1,motion)};
  return {renderer,scene,camera,light,setTime,draw,pass}
 }
