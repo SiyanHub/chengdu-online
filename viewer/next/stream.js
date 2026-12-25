@@ -26,8 +26,10 @@ export class Tiles{
   }
  }
  async background(){
-  if(this.bg)return;
-  this.bg=await readGLB('/city/v2/panorama.glb');
+  if(this.bg||this.farPending)return;
+  this.farPending=true
+  try{this.bg=await readGLB('/city/v2/panorama.glb')}
+  finally{this.farPending=false}
   for(const mesh of this.bg.children){
    const key=mesh.name.slice(2);this.coarse[key]=mesh;
    mesh.visible=!this.tiles.get(key)?.land;

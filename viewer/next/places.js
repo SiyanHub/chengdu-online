@@ -12,6 +12,7 @@ import {rooms,handmade} from './domestic.js';
 import {screens,towerLight} from './screens.js';
 import ceilingGroups from './gates.json';
 const refs=[
+ ['kuanzhai',-1172,703,975],
  ['wuhou',-1568,-1315,1360],
  ['east',7247,-3169,1500],
  ['garden2',7691.77436,-6910.68594,921],
@@ -78,6 +79,35 @@ const surfaces=data+noise+envGLSL+poolGLSL+rayfield+screens+rooms+lakeGLSL+`
   float close=1.-smoothstep(85.,980.,dt);
   float tex=grain2(planeUV*3.5)*.10+grain2(planeUV*1.1)*.147+grain2(planeUV*.23)*.084;
   vec3 surf=vec3(.83+tex);
+  // All glass, metal and interior materials share one height-field ray.
+  // Inlining the march in every material branch made driver compilation dominate startup.
+  vec3 district=vec3(0.);
+  if((kind>5.5&&kind<6.5)||(kind>7.5&&kind<8.5)||(kind>10.5&&kind<11.5)||(kind>12.5&&kind<13.5)||
+     (kind>16.5&&kind<19.5)||abs(kind-24.)<.46||abs(kind-33.)<.5||(kind>35.5&&kind<37.5)||
+     (kind>51.5&&kind<52.5)||(kind>55.5&&kind<56.5)){
+    vec3 ray=bounce,fromP=p;
+    if(kind<6.5||abs(kind-13.)<.5){
+     vec2 panel=floor(planeUV*vec2(.627,.309));
+     float diff=hash21(panel);
+     ray=normalize(ray+vec3(.001*(diff-.5),.011*(grain2(panel*1.2)-.5),.003*diff));
+    }else if(kind<8.5){
+     bounce+=.026*vec3(grain2(planeUV*vec2(.5,2.1)),grain2(planeUV*3.8),grain2(planeUV*vec2(6.3,14.)));
+     ray=bounce;
+    }else if(abs(kind-33.)<.5){
+     vec3 tv=p-vec3(2752.59,-7.0323,-543.03);
+     float shift=hash21(floor(vec2(atan(tv.z,tv.x)*11.459,tv.y/4.52)));
+     ray=normalize(ray+vec3(.006*shift,.01*shift,0.));
+    }else if(abs(kind-36.)<.5){
+     float diff=hash21(floor(planeUV*vec2(.612,.318)));
+     ray=normalize(ray+vec3(.004*(diff-.5),.009*(diff-.5),0.));
+    }else if(abs(kind-37.)<.5){
+     vec2 geo=mat2(-.0279216,-.99961,-.99961,.0279216)*(p.xz-vec2(-294.,9799.));
+     vec2 g=vec2((an.x>an.z?geo.x:geo.y)/1.429,(p.y+17.58776-34.026)/3.939);
+     ray=normalize(ray+vec3(.002,.009,.004)*(hash21(floor(g)+.91)-.5));
+     fromP+=vec3(n.x,0.,n.z)*34.;
+    }
+    district=reflectDistrict(fromP,fromP-uCentre,ray,1.,close);
+  }
   float refl=0.,glint=0.;
   vec2 grainUV=planeUV*vec2(.969,.972);
   vec2 sd=max(fwidth(grainUV),vec2(.0001));
@@ -105,17 +135,15 @@ const surfaces=data+noise+envGLSL+poolGLSL+rayfield+screens+rooms+lakeGLSL+`
    float fres=pow(1.-clamp(dot(-eye,n),0.,1.),3.);
    vec2 panel=floor(planeUV*vec2(.627,.309));
    float diff=hash21(panel);
-   vec3 r=normalize(bounce+vec3(.001*(diff-.5),.011*(grain2(panel*1.2)-.5),.003*diff));
-   vec3 sky=reflectDistrict(p,p-uCentre,r,.314+.213*fres,close);
+   vec3 sky=district*(.314+.213*fres);
    vec3 tint=mix(vec3(.744,.811,.882),normalize(max(vec3(.006),neutral))*1.35,.54);
    placeLum+=sky*tint*(.863+.165*diff);
    surf*=.462+.185*diff;
   }
   else if(kind>6.5&&kind<7.5){surf*=.783+.323*grain2(planeUV*9.)+.14*grain2(planeUV*.443);}
   else if(kind>7.5&&kind<8.5){
-   bounce+=.026*vec3(grain2(planeUV*vec2(.5,2.1)),grain2(planeUV*3.8),grain2(planeUV*vec2(6.3,14.)));
    refl=.075;glint=.56;
-   placeLum+=reflectDistrict(p,p-uCentre,bounce,.273,close)*vec3(.73,.813,.875);
+   placeLum+=district*.273*vec3(.73,.813,.875);
   }else if(kind>8.5&&kind<9.5){refl=.074;glint=.352;}
   else if(kind>9.5&&kind<10.5)placeLum+=vLight.rgb*vLight.rgb*.96;
   else if(kind>10.5&&kind<11.5){
@@ -125,7 +153,7 @@ const surfaces=data+noise+envGLSL+poolGLSL+rayfield+screens+rooms+lakeGLSL+`
    float weft=.165+fade.x*(stripes(uv.x,.083,aa.x)-.165);
    float warp=.114+fade.y*(stripes(uv.y,.057,aa.y)-.114);
    vec3 opaline=vec3(.69,.488,.317);
-   vec3 tower=reflectDistrict(p,p-uCentre,bounce,.232,close);
+   vec3 tower=district*.232;
    float wires=dot(vec2(weft,warp),vec2(.754,.53));
    c=mix(c*.81,opaline*.76,wires);refl=.039;glint=.295;
    placeLum+=tower*vec3(.76,.787,.826)*(.71-.54*wires);
@@ -178,7 +206,7 @@ const surfaces=data+noise+envGLSL+poolGLSL+rayfield+screens+rooms+lakeGLSL+`
   }
   if(kind>51.5&&kind<52.5){
     // Lacquered timber lattice with dark glazing behind the arcade.
-    vec3 sky=reflectDistrict(p,p-uCentre,bounce,.301,close);
+    vec3 sky=district*.301;
     placeLum+=sky*(.112+.177*pow(1.-clamp(-dot(n,eye),0.,1.),2.));
     surf*=vec3(.72,.86,.94);
     glint=.21;
@@ -205,7 +233,7 @@ const surfaces=data+noise+envGLSL+poolGLSL+rayfield+screens+rooms+lakeGLSL+`
    }else{
     float grille=.041*hash21(floor(local*.32));
     surf*=vec3(.792+grille);
-    placeLum+=reflectDistrict(p,p-uCentre,bounce,.374,close)*vec3(.199,.286,.315);
+    placeLum+=district*.374*vec3(.199,.286,.315);
     glint=.365;refl=.063;
    }
   }

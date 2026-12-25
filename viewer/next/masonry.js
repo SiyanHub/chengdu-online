@@ -4,8 +4,7 @@ export const masonry=`
   if(kind>35.5&&kind<36.5){
    float fres=pow(1.-max(0.,dot(-eye,n)),3.);
    float diff=hash21(floor(planeUV*vec2(.612,.318)));
-   vec3 r=normalize(bounce+vec3(.004*(diff-.5),.009*(diff-.5),0.));
-   vec3 sky=reflectDistrict(p,p-uCentre,r,.292+.216*fres,close);
+   vec3 sky=district*(.292+.216*fres);
    placeLum+=sky*vec3(.856,.703,.854)*(.818+.296*diff);
    surf*=.655+.251*diff;
    glint=.407;
@@ -18,7 +17,7 @@ export const masonry=`
     // Rose curtain glass, with separate bands around the two inverted profiles.
     vec2 f=vec2(theta*11.459, tv.y/4.52);
     float shift=hash21(floor(f));
-    vec3 sky=reflectDistrict(p,p-uCentre,normalize(bounce+vec3(.006*shift,.01*shift,0.)),.386,close);
+    vec3 sky=district*.386;
     float skirt=1.-step(100.,tv.y);
     vec3 ruby=mix(vec3(.996,.168,.237),vec3(.717,.264,.206),skirt);
     c*=mix(vec3(1.0,1.122,1.012),vec3(.827,1.218,.841),skirt);

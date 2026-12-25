@@ -24,10 +24,8 @@ export const waveMaterials=`
    float shade=1.-fade*(.31*bolt+.163*band);
    vec3 r=normalize(bounce+vec3(.002,.009,.004)*(rand-.5));
    float fres=pow(1.-clamp(dot(toEye,n),0.,1.),3.);
-   // Move the start of the reflection sampleOrigin past the vertical prism of the
-   // oversailing roof, otherwise the tower detects its own simplified volume.
-   vec3 sampleOrigin=p+vec3(n.x,0.,n.z)*34.;
-   vec3 sky=reflectDistrict(sampleOrigin,sampleOrigin-uCentre,r,.351+.252*fres,close);
+   // The shared reflection starts 34 m clear of the overhanging roof.
+   vec3 sky=district*(.351+.252*fres);
    float width=an.x>an.z?abs(geo.x)/243.6:abs(geo.y+12.)/198.6;
    float wing=smoothstep(.454,.462,width-max(0.,z-34.)/126.);
    c*=mix(vec3(1.023),vec3(.288,.463,.516),wing);

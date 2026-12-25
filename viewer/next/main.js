@@ -1,6 +1,7 @@
 import {level,runtime,startCore,usage} from './engine.mjs';
 import landscapeTrim from './landscapes.json';
 import * as T from 'three';
+import {EarlyFrames} from './daybreak.mjs'
 import {precache} from './warm.js'
 import {Precincts} from './precinct.js'
 import {ShopList} from './retail.mjs'
@@ -57,7 +58,8 @@ async function main(){
  }
  const {renderer,scene,camera,light,setTime,draw,pass}=initScene($('space'),wake),canvas=renderer.domElement;
  groundTextures(wake);
- const linked=warmLandmarks(renderer,camera,scene,pass);
+ const preview=new EarlyFrames(renderer,scene,camera)
+ const linked=warmLandmarks(renderer,camera,scene,pass).then(()=>{performance.mark('city-landmark-shaders')})
  const keys=new Set()
  const ctr=new Flight(camera,canvas,ht,keys),aim=ctr.target;
  ctr.update()
@@ -68,13 +70,14 @@ async function main(){
   return ht(camera.position.x,-camera.position.z)+1.94+(8-1.94)*t*t*(3-2*t)
  }
  const tiles=new Tiles(scene,c,wake),canopy=new Canopy(scene,wake,renderer,trimSport),arch=new Architecture(scene,tiles,wake);
- const preparing=precache(renderer,scene,camera,pass,arch);
+ const preparing=precache(renderer,scene,camera,pass,arch).then(()=>{performance.mark('city-core-shaders')})
  const wayfinding=new Wayfinding(get)
- const places=new Places(tiles,linked),streets=new Streets(tiles,await json('v2/transport'),wayfinding);
- const sport=new Playing(tiles,await json('v2/sport/summary'));
- const grounds=new Grounds(tiles,await json('v2/courts/summary'));
+ const [transport,sportBook,courts,rivers]=await Promise.all(['v2/transport','v2/sport/summary','v2/courts/summary','v2/water'].map(json))
+ const places=new Places(tiles),streets=new Streets(tiles,transport,wayfinding);
+ const sport=new Playing(tiles,sportBook);
+ const grounds=new Grounds(tiles,courts);
  Object.assign(tiles,{canopy,sport,grounds})
- const water=new River(renderer,camera,scene,tiles,await json('v2/water'));
+ const water=new River(renderer,camera,scene,tiles,rivers);
  const landmarks=c.spots.map(p=>p.slice()).concat(extraScenes),whole=landmarks.findIndex(row=>row[0]==='成都市域');
  const params=new URLSearchParams(location.search),capture=params.has('clean'),first=0;
  if(!params.has('original')){
@@ -85,8 +88,9 @@ async function main(){
   landmarks[5].splice(1,6,1926.35,-1732.16,103,72.65,7.8,9.2);
   landmarks[3].splice(1,6,-100,-8287,442,-91.9,11,105);
   landmarks[4].splice(1,6,-211.02,-9797.38,783,73.7,11,48);
-  landmarks[7].splice(1,6,-1569,-1346,210,-7,27,3.5);
-  landmarks[8].splice(1,6,7247,-3169,773,-111,23,19);
+  landmarks[6].splice(1,6,-1003.9,654.3,44,62,11,3.2);
+  landmarks[7].splice(1,6,-1565,-1328,245,-14,33,4);
+  landmarks[8].splice(1,6,7148,-3133,619,-97,20,28.7);
   landmarks[13].splice(1,6,-10460,-9440,2450,114,48,18);
  }
  let precincts;
@@ -206,7 +210,7 @@ async function main(){
    pose[3]=24
    lens=Math.min(95,Math.atan(Math.tan(57*Math.PI/360)*1.12/camera.aspect)*360/Math.PI)
   }
-    if(i>=69&&i<=71&&camera.aspect<1.15){
+    if(i>=69&&i!==75&&camera.aspect<1.15){
      pose[3]=landmarks[i][3]
      lens=Math.min(106,Math.atan(Math.tan(lens*Math.PI/360)*1.17/camera.aspect)*360/Math.PI)
      pose[5]-=Math.min(7,(1.15-camera.aspect)*11.5)
@@ -747,11 +751,14 @@ async function main(){
    if(dirty&&!ctr.busy)ctr.update()
   }
   if(!dirty){
-   if(!isUser&&!loading&&!tiles.busy&&!tiles.jobs.length&&!arch.pending&&!canopy.pending&&!streets.busy&&!grounds.busy&&!sport.busy&&!places.busy)pass.progress(t);
+   if(preview.finished&&!isUser&&!loading&&!tiles.busy&&!tiles.jobs.length&&!arch.pending&&!canopy.pending&&!streets.busy&&!grounds.busy&&!sport.busy&&!places.busy)pass.progress(t);
    return;
   }
   dirty=false;
   const d=distance(),a=foot.active?-foot.yaw:ctr.getAzimuthalAngle();
+  if(d>850&&!tiles.bg&&!tiles.farPending){
+   tiles.background().catch(e=>{console.warn(e);flash('全域底图加载失败')})
+  }
   if(!anim){
    const id=[Math.round(aim.x/400),Math.round(aim.z/400),Math.round(Math.log(d)*6),Math.round(a*6),d<23500].join();
    if(lastSet!==id){
@@ -777,7 +784,13 @@ async function main(){
   streets.update(aim,d,camera,$('streets').checked&&mode==='normal',anim);
   if(foot.pending)foot.ready();
   landingTool?.render();play.project()
-  light(aim,d,$('shadows').checked);water.update(aim,d,!anim&&mode==='normal'&&!params.has('dry'));draw();play.trip.captureFrame();pins(d);inset(d);precincts.project(camera,!!anim);
+  light(aim,d,$('shadows').checked)
+  if(preview.finished){
+   water.update(aim,d,!anim&&mode==='normal'&&!params.has('dry'))
+   draw()
+   play.trip.captureFrame()
+  }else preview.paint()
+  pins(d);inset(d);precincts.project(camera,!!anim);
   $('north').children[0].style.transform='rotate('+(a)+'rad)';
   $('pitch').textContent=pitch()>78?'3D':'2D';
   const zone=estates[precincts.id];
@@ -830,9 +843,13 @@ async function main(){
  else if(shop&&!shop.blocked||params.has('walk')){
   foot.start(exact?v:null)
  }
- preparing.finally(()=>{requestAnimationFrame(animate)});
- if(params.has('qa'))window.cityQA={get view(){return [aim.x,-aim.z,distance(),bearing(),pitch(),aim.y-ht(aim.x,-aim.z)]},ctr,hit,ht,keys,light,get play(){return play},get landing(){return landingTool},get ready(){return !dirty&&!ctr.engaged&&pass.settled&&!precincts.loading&&!loading&&foot.isReady&&!tiles.reviewBusy&&!streets.busy&&!grounds.busy&&!sport.busy&&!places.busy&&!canopy.pending&&!arch.pending&&!anim&&tiles.busy===0&&tiles.jobs.length===0},get report(){return {view:this.view,feet:foot.active?[foot.coords,foot.lastStats]:undefined,ssaa:pass.done,places:places.groups.size,courts:grounds.cache.size,sport:sport.loaded.size,streetTiles:streets.loaded.size,cars:streets.fleet.amount,streetProps:streets.lamps.p,roadLabels:streets.wordmarks.items,roadMissing:streets.wordmarks.skipped,trees:canopy.total,nearTrees:canopy.closeCount,facades:arch.total,pieces:arch.forms.p,shops:arch.signs.items,streetItems:arch.fittings.records.length,missingSigns:arch.signs.skipped,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,memory:renderer.info.memory,errors:tiles.errors}},visit,go,tiles,camera,scene,renderer,atlasUI,arch,pass,wake,foot,retail,shopVisit,precincts,showZone};
- setTimeout(async()=>{try{await tiles.background()}catch(e){console.error(e);flash('全域底图加载失败')}},800);
+ Promise.allSettled([preparing,linked]).then(()=>{
+  performance.mark('city-detailed-shaders')
+  preview.finish();wake()
+ })
+ requestAnimationFrame(animate);
+ if(params.has('qa'))window.cityQA={get view(){return [aim.x,-aim.z,distance(),bearing(),pitch(),aim.y-ht(aim.x,-aim.z)]},ctr,hit,ht,keys,light,get play(){return play},get landing(){return landingTool},get ready(){return preview.finished&&!dirty&&!ctr.engaged&&pass.settled&&!precincts.loading&&!loading&&foot.isReady&&!tiles.reviewBusy&&!tiles.farPending&&!streets.busy&&!grounds.busy&&!sport.busy&&!places.busy&&!canopy.pending&&!arch.pending&&!anim&&tiles.busy===0&&tiles.jobs.length===0},get report(){return {view:this.view,feet:foot.active?[foot.coords,foot.lastStats]:undefined,ssaa:pass.done,places:places.groups.size,courts:grounds.cache.size,sport:sport.loaded.size,streetTiles:streets.loaded.size,cars:streets.fleet.amount,streetProps:streets.lamps.p,roadLabels:streets.wordmarks.items,roadMissing:streets.wordmarks.skipped,trees:canopy.total,nearTrees:canopy.closeCount,facades:arch.total,pieces:arch.forms.p,shops:arch.signs.items,streetItems:arch.fittings.records.length,missingSigns:arch.signs.skipped,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,memory:renderer.info.memory,errors:tiles.errors}},visit,go,tiles,camera,scene,renderer,atlasUI,arch,pass,wake,foot,retail,shopVisit,precincts,showZone};
+ if(distance()>850||params.has('panorama'))tiles.background().catch(e=>{console.warn(e);flash('全域底图加载失败')})
  
 }
 main().catch(err=>{console.error(err);$('startMsg').textContent='载入失败 · '+err.message});

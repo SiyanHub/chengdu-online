@@ -31,3 +31,12 @@ body.pickingStreet :is(#cover,#geoTools,#jet){display:none}
 @media(max-width:480px){#cover #number{display:none}#cover .pager{gap:5px}#cover #prev,#cover #next{width:35px}}
 @media(max-width:350px){#cover #prev,#cover #next{display:none}}
 
+
+#refining{position:absolute;left:50%;top:var(--top);transform:translateX(-50%);font-size:12px;font-weight:600;letter-spacing:.04em;line-height:28px;padding:0 12px;border-radius:16px;display:flex;align-items:center;gap:8px;color:#efefef;pointer-events:none;z-index:4}
+#refining:before{content:'';width:10px;height:10px;border-radius:50%;border:2px solid #fff4;border-top-color:#ffab83;animation:refine 1s linear infinite}
+@keyframes refine{to{transform:rotate(360deg)}}
+@media(max-width:1160px){#refining{top:auto;bottom:9px}}
+@media(max-width:820px){#refining{bottom:auto;top:calc(var(--top) + 58px);left:auto;right:var(--gap);transform:none;padding:0;background:none;border:0;box-shadow:none;font-size:0;gap:0;backdrop-filter:none}#refining:before{box-shadow:0 0 0 6px #10141ba1;background:#10141ba1}}
+@media(max-width:740px){#refining{top:calc(var(--top) + 117px);right:calc(var(--gap) + 16px)}body.journey #refining{display:none}}
+body.clean #refining,body.cameraLook #refining{display:none}
+

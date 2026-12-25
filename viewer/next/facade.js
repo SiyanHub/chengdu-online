@@ -35,6 +35,7 @@ export const noise=`
 `;
 export const rayfield=`
  uniform sampler2D uField;
+ uniform int uRaySteps;
  uniform float uHasField;
  // An orthographic 4m top elevation raster plus 256m of neighboring blocks.
  vec3 reflectDistrict(vec3 orig,vec3 localP,vec3 ray,float intensity,float detailLevel){
@@ -50,7 +51,7 @@ export const rayfield=`
   if(uHasField>.5&&detailLevel>.05){
    vec2 coord=localP.xz+vec2(2304.);
    float stepLen=7.;
-   for(int k=0;k<14;k++){
+   for(int k=0;k<uRaySteps;k++){
     vec2 coord2=(coord+ray.xz*stepLen)/4608.;
     vec3 q=textureLod(uField,coord2,0.).rgb*255.;
     float top=(q.r*256.+q.g)*.1-1024.;

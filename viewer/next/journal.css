@@ -132,3 +132,26 @@ body.clean :is(#fieldTask,#sightFrame,#roadPin),body:not(.walking) :is(#fieldTas
  #fieldTask #questOutcome{margin-top:5px}
 }
 @media(prefers-reduced-motion:reduce){#journal[open]{animation:none}}
+
+@media(pointer:coarse),(max-width:680px){
+ body.driving.journey .carInstruments{top:auto;bottom:calc(var(--thumb) + 94px);width:114px}
+ body.driving.journey .carInstruments .carSound{top:auto;bottom:calc(100% + 9px);left:0}
+ body.driving.journey .carRead strong{font-size:37px}
+ body.driving.journey .carRoute{font-size:11px}
+ body.driving.journey .carActions{right:calc(var(--gap) + 54px)}
+ body.driving.journey .carScale{margin:6px 0}
+}
+@media(max-width:386px) and (min-height:491px){
+ body.driving.journey .carActions{right:var(--gap);top:calc(var(--top) + 162px)}
+}
+@media(max-height:490px) and (pointer:coarse){
+ body.driving.journey .carInstruments{width:92px;bottom:calc(var(--thumb) + 71px)}
+ body.driving.journey .carInstruments .carSound{bottom:0;left:calc(100% + 10px)}
+ body.driving.journey #goalDesc{display:none}
+ body.driving.journey #goalStep{font-size:14px}
+}
+@media(min-width:741px) and (max-width:879px){
+ body header .right{gap:6px}
+ body header #lookup{width:min(305px,38vw);min-width:210px}
+}
+

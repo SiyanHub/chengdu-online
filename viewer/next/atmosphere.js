@@ -12,7 +12,7 @@ const phases={
 const pixel=new T.DataTexture(new Uint8Array([130,168,210,255]),1,1);
 pixel.needsUpdate=true;
 export const env={
- uSky:{value:pixel},uSkyLive:{value:0},uSun:{value:v(0,1,0)},uHorizon:{value:new T.Color()},
+ uRaySteps:{value:14},uSky:{value:pixel},uSkyLive:{value:0},uSun:{value:v(0,1,0)},uHorizon:{value:new T.Color()},
  uGold:{value:0},uNight:{value:0},uLightDir:{value:0},uStreet:{value:1},uTime:{value:0}
 };
 export const envGLSL=`

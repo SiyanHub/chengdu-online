@@ -104,6 +104,27 @@ export function nearestCup(group,x,y,z,seat){
  }
  return choice
 }
+// Landmark authors supply absolute east/north/elevation triples for each
+// seat and saucer. One lightweight bowl belongs to the landmark mesh, so it
+// follows scene visibility and is disposed with that landmark.
+export function tableBowl(parent,at,scale){
+ const parts=new Pieces()
+ parts.add(lathe([[0,.001],[.036,.001],[.039,.005],[.077,.019],[.078,.023],[.034,.023],
+                  [.041,.046],[.062,.092],[.061,.096],[.053,.097],[.024,.107],[.014,.109],[.014,.121],[.022,.126],[0,.127]]),0xfff9e9)
+ for(const [r,h] of [[.076,.022],[.042,.045],[.059,.086],[.053,.099],[.018,.122]]){
+  parts.add(ring(r,.0019),0x244e7a,0,h)
+ }
+ for(let i=0;i<10;i++){
+  const a=tau*i/10
+  parts.add(new T.SphereGeometry(.006,6,4).scale(1,1.51,1),0x325a85,.0497*cos(a),.066,.0497*sin(a))
+ }
+ const cup=parts.build(0x3a3026)
+ cup.name='席上盖碗'
+ cup.position.copy(at).sub(parent.position)
+ cup.scale.setScalar(scale)
+ parent.add(cup)
+ return cup
+}
 export class Gaiwan{
  constructor(scene){
   const root=this.root=new T.Group()
@@ -121,7 +142,7 @@ export class Gaiwan{
   for(const [r,h] of [[.054,.003],[.044,.011],[.018,.018],[.015,.028],[.02,.034]])lid.add(ring(r,.0015),blue,0,h)
   this.lid=lid.build();root.add(this.lid)
   const liquid=this.liquid=new T.Group()
-  liquid.add(mesh(cylinder(1,.003,48),matte({color:0xc8872a,emissive:0x6a3606})))
+  liquid.add(mesh(cylinder(1,.003,48),matte({color:0x946928,emissive:0x4c2d08})))
   for(let i=0;i<7;i++){
    const t=i*2.39
    const leaf=mesh(new T.SphereGeometry(1,8,5).scale(.042,.00143,.128).rotateY(t),matte({color:i%2?0x5e6825:0x7a7b25}))
@@ -141,7 +162,14 @@ export class Gaiwan{
  }
  // Borrow just one instance. If the fixture batch was rebuilt while
  // turning the camera, reacquire it by position and discard the old index.
- take({group,at}){
+ take({group,at,display}){
+  if(display){
+   if(this.loan?.display===display)return
+   this.putBack()
+   display.visible=false
+   this.loan={display}
+   return
+  }
   const m=group.instanceMatrix
   if(this.loan?.version===m.version&&this.loan.group===group)return
   this.putBack()
@@ -163,8 +191,9 @@ export class Gaiwan{
  putBack(){
   this.root.visible=false
   if(!this.loan)return
-  const {group,j,last,saved,version}=this.loan
+  const {group,j,last,saved,version,display}=this.loan
   this.loan=null
+  if(display){display.visible=true;return}
   const m=group.instanceMatrix
   if(!group.visible||m.version!==version||group.count!==last)return
   group.count++

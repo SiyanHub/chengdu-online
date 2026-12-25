@@ -79,7 +79,7 @@ export const handmade=`
    if(kind<16.5)c=compressor(c,qt);
    else if(kind<19.5||abs(kind-24.)<.46){
     float seed=fract(dot(c,vec3(461.93,187.04,212.73))+dot(vLight.rgb,vec3(55.1,98.4,165.1)));
-    vec3 refl=reflectDistrict(p,p-uCentre,bounce,.209,close);
+    vec3 refl=district*.209;
     c=windowSkin(c,p,n,qt,kind,-eye,refl,seed,placeLum);
     glint=.164;
    }
