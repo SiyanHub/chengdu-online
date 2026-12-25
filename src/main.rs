@@ -1,5 +1,6 @@
 #![cfg_attr(all(windows,feature="desktop",not(debug_assertions)),windows_subsystem="windows")]
 mod service;
+mod archive;
 #[cfg(all(windows,feature="desktop"))]
 mod desktop;
 use std::{path::PathBuf,io};
@@ -15,6 +16,11 @@ fn spawn()->Result<(),Box<dyn std::error::Error>>{
  let root=root()?;
  let args:Vec<_>=std::env::args().skip(1).collect();
  let value=|flag:&str|args.iter().position(|s|s==flag).and_then(|i|args.get(i+1));
+ if args.iter().any(|s|s=="--verify-library"){
+  let base=root.canonicalize()?;
+  archive::Library::open(&base)?.verify(&base)?;
+  return Ok(())
+ }
  if let Some(oid)=value("--find"){
   let mut x=service::find(&root,oid)?;
   let point=geo::inverse(x["x"].as_f64().unwrap_or(0.),x["n"].as_f64().unwrap_or(0.),ORIGIN);

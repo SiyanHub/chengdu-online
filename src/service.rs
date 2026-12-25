@@ -1,6 +1,7 @@
 //! Read-only loopback service. No writes, no directory listings, no arbitrary routes.
 //! Only the compiled assets, credit notes and named GIS records are public.
 use std::{collections::BTreeSet,convert::Infallible,net::{SocketAddr,Ipv4Addr},path::{Path,PathBuf},sync::Arc,time::{Duration,UNIX_EPOCH}};
+use crate::archive::Library;
 use bytes::Bytes;
 use http_body_util::{BodyExt,Full,StreamBody,combinators::UnsyncBoxBody};
 use hyper::{Request,Response,StatusCode,Method,body::{Incoming,Frame},server::conn::http1,service::service_fn,header};
@@ -18,6 +19,7 @@ pub struct City{
  root:PathBuf,
  pub keys:BTreeSet<Tile>,
  totals:Value,
+ archive:Library,
  port:u16,
 }
 fn normal_body(b:impl Into<Bytes>)->Body{Full::new(b.into()).map_err(|never| match never{}).boxed_unsync()}
@@ -81,9 +83,10 @@ impl City{
   let index=json_data(&root.join("city/v2/geometry.json"))?;
   let keys:BTreeSet<_>=index.as_object().ok_or(std::io::ErrorKind::InvalidData)?.keys().filter_map(|k|Tile::parse(k)).collect();
   if keys.len()!=totals["tiles"].as_u64().unwrap_or_default() as usize||keys.is_empty(){return Err(std::io::Error::other("incomplete city tile map"))}
-  Ok(Self{root,keys,totals,port})
+  let archive=Library::open(&root)?;
+  Ok(Self{root,keys,totals,port,archive})
  }
- fn manifest(&self)->Value{json!({"name":"成都 Online","runtime":"Rust","version":env!("CARGO_PKG_VERSION"),"gridMetres":4096,"tiles":self.keys.len(),"port":self.port,"contents":self.totals})}
+ fn manifest(&self)->Value{json!({"name":"成都 Online","runtime":"Rust","version":env!("CARGO_PKG_VERSION"),"library":self.archive.len(),"gridMetres":4096,"tiles":self.keys.len(),"port":self.port,"contents":self.totals})}
  async fn resolve(&self,path:&Path)->std::io::Result<PathBuf>{
   let local=tokio::fs::canonicalize(self.root.join(path)).await?;
   let valid=["city","viewer","research"].iter().any(|&k|local.starts_with(self.root.join(k)))||local==self.root.join("SOURCES.md")||local==self.root.join("README.md");
@@ -91,6 +94,16 @@ impl City{
  }
  async fn public(&self,req:&Request<Incoming>,head:bool)->Option<Response<Body>>{
   let local=asset_path(req.uri().path())?;
+  if let Some(item)=self.archive.get(&local){
+   let media=mime(&local)?;
+   let tag=format!("W/\"{:x}.{:08x}\"",item.size,item.crc);
+   let hit=req.headers().get(header::IF_NONE_MATCH).and_then(|v|v.to_str().ok())==Some(&tag);
+   let status=if hit{StatusCode::NOT_MODIFIED}else{StatusCode::OK};
+   let body=if head||hit{normal_body("")}else{normal_body(item.bytes().await.ok()?)};
+   let mut r=answer(status,media,item.size,body);
+   r.headers_mut().insert(header::ETAG,tag.parse().ok()?);
+   return Some(r)
+  }
   let p=self.resolve(&local).await.ok()?;
   let media=mime(&p)?;
   let info=tokio::fs::metadata(&p).await.ok()?;
@@ -120,6 +133,7 @@ impl City{
   let files=[("solid","json"),("solid","tint"),("solid","bin"),("field","png"),("solid","form"),("precinct","bin"),("porches","bin"),("solid","glb")];
   let parts=futures_util::future::try_join_all(files.iter().map(|&(part,suffix)|async move{
    let path=PathBuf::from(format!("city/v2/{part}/{tile}.{suffix}"));
+   if let Some(item)=self.archive.get(&path){return item.bytes().await}
    let checked=self.resolve(&path).await?;
    tokio::fs::read(checked).await
   })).await.ok()?;
