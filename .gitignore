@@ -13,6 +13,7 @@
 !/package.json
 !/package-lock.json
 !/requirements.txt
+/viewer/next/rail-check.*
 !/start.py
 !/src/
 !/viewer/

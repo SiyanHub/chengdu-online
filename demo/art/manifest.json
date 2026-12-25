@@ -1,0 +1,74 @@
+{
+  "wuhou.glb.br": {
+    "size": 6956557,
+    "sha256": "94ec3b36ed88f35a38b0fc0579f2ee49043de8f4b84c9bf868a40e8afb4b7217"
+  },
+  "anshun.glb.br": {
+    "size": 1868196,
+    "sha256": "b3053828c720a29e75505b2d929235be09b02b4838a2843a52b18a0873bb807a"
+  },
+  "material/walk.jpg": {
+    "size": 830452,
+    "sha256": "0c23759579103fc334bb9211c71fd026322b44fceb9cdeba8f2d7e0b17fefc8e"
+  },
+  "material/walkN.jpg": {
+    "size": 1017387,
+    "sha256": "b3d20510e5f6625c264a6491c343d025cfff8ab525d08363a42f21afb0e1d5e0"
+  },
+  "material/slab.jpg": {
+    "size": 599451,
+    "sha256": "2b0af74cd45e3e0e31ad309499929b8957eab624994e820ac39ed4c0d1022b39"
+  },
+  "material/road.jpg": {
+    "size": 697630,
+    "sha256": "ddf9224e9cfa3eb2998d9097e4cd34bd3630c85e0e6798e5a0a000415a684083"
+  },
+  "material/roadN.jpg": {
+    "size": 776360,
+    "sha256": "99cdf6b6f0b8a319d206e1d561bf2a5d9933d8d33e1d685f8e25388101d21310"
+  },
+  "material/field.jpg": {
+    "size": 666655,
+    "sha256": "57b8041bfe0d0f01430e4dbaad45e7ddddf0a9fc97317f90dbc51f7b0d9e1b5d"
+  },
+  "material/brick.jpg": {
+    "size": 694500,
+    "sha256": "9c58254c099b2d211478f50a427fcdde622af24249ff2e94da41fb836f8c857f"
+  },
+  "material/tile.jpg": {
+    "size": 416642,
+    "sha256": "756217e3dfa9ddfd9d880a9f4938abca7fb7dfcf9b7184949894eed33868ae6f"
+  },
+  "material/leaf.jpg": {
+    "size": 340003,
+    "sha256": "261e7d7a5ac7d2e16ea8823ff8510be8f3f615999724232994039ad2885e5c36"
+  },
+  "material/leafA.jpg": {
+    "size": 245083,
+    "sha256": "66d49e18d043c483d0f4a8638f379ec164e30a61e9c10e60384e72815ca0bb40"
+  },
+  "material/trunk.jpg": {
+    "size": 863246,
+    "sha256": "4e0093f407b3a1120a36de49a48ebe5a465a9a9b77e361c7a3e66866e115e404"
+  },
+  "material/sources.json": {
+    "size": 3788,
+    "sha256": "9e653acfead84f01213a122294912473bc47d164c302c1ec513e05a59e3d5686"
+  },
+  "sky/day.hdr": {
+    "size": 3966045,
+    "sha256": "e27abb53a2e14b1d791b43c182a7e86261e16cf4a284becb8904cf335c34a624"
+  },
+  "sky/gold.hdr": {
+    "size": 4989873,
+    "sha256": "c120097c261e61264363f9c85daa07fd362ca35e007a2fc121ff293fa2316552"
+  },
+  "sky/night.hdr": {
+    "size": 4132592,
+    "sha256": "439d7e99b34bd3727896d9a06247d4bd80d8276f208f4fdefce919ce74b602c3"
+  },
+  "sky/sources.json": {
+    "size": 984,
+    "sha256": "2ac60ee07687b8891df8be671c7fc8b4f28c5105d2ad6e51eb7d4156b83ae7e7"
+  }
+}

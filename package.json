@@ -2,6 +2,8 @@
   "name": "chengdu-online",
   "private": true,
   "scripts": {
+    "demo": "node demo/build.mjs",
+    "demo:desktop": "node demo/build.mjs --desktop",
     "build": "esbuild viewer/next/main.js --bundle --minify --format=esm --target=es2022 --outfile=viewer/next/app.js"
   },
   "dependencies": {

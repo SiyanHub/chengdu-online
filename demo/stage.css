@@ -1,0 +1,15 @@
+#episode{align-self:center;display:flex;align-items:center;gap:11px;padding-left:17px;border-left:1px solid #ffffff45;font-size:18px;font-family:var(--serif,serif);letter-spacing:.12em;font-weight:650;color:#fff8df;text-shadow:0 1px 8px #241405bf}
+#episode small{font:500 11px/1.3 "Microsoft YaHei",sans-serif;background:#25181165;color:#fff6df;letter-spacing:.08em;border:1px solid #fff1c94d;padding:3px 7px;border-radius:5px}
+#layersPanel{width:min(350px,calc(100vw - var(--gap)*2))}
+#layersPanel .switches{margin-top:8px}
+#gallery{max-width:770px}
+#gallery #filters{display:none}
+#sights{margin-top:14px}
+#sights .thumb{background-color:#563a2a}
+#more{white-space:nowrap}
+#inspect,#matches{display:none}
+body.walking #episode{display:none}
+#space canvas:focus{outline:none}
+@media(max-width:800px){#episode{display:none}}
+@media(max-width:560px){#cover .pager #more{width:auto;padding:0 11px;font-size:12px}#cover .pager #more i{display:none}}
+@media(max-width:365px){#cover .pager #more{font-size:0;gap:0}#cover .pager #more i{display:block}}
