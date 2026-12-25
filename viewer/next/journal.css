@@ -1,0 +1,134 @@
+/* A field notebook alongside, never on top of, the live controls. */
+#book{padding:0 15px;background:#f8f5ed;color:#202627;border-color:#faf7ee99;gap:8px;letter-spacing:.06em;font-size:14px;font-weight:680}
+#book i{color:#c14420}#book svg{stroke-width:2; width:19px}
+#book small{font:780 11px/17px Manrope;letter-spacing:0}
+#book small:empty{display:none}
+#book:hover{background:#ffe4d5}#book:focus-visible{outline:3px solid #ff825e}
+#journal{--paper:#f8f5ee;--red:#b83c23;--text:#222a2a;background:var(--paper);color:var(--text);color-scheme:light;margin:auto;width:min(864px,calc(100vw - var(--gap)*2));border:1px solid #fffa;border-radius:21px;padding:29px 31px 32px;overflow-y:auto;max-height:calc(100dvh - var(--top)*2);box-shadow:0 18px 96px #060b1180;scrollbar-width:thin}
+#journal::backdrop{background:rgba(6,13,18,.5);backdrop-filter:blur(8px)}
+#journal[open]{animation:openJournal .24s cubic-bezier(.19,1,.22,1) both}
+@keyframes openJournal{0%{opacity:0;transform:translateY(8px) scale(.99)}100%{opacity:1;transform:none}}
+.bookHead,.bookTitles{display:flex;align-items:center}
+.bookHead{gap:21px}
+.bookTitles{margin-right:auto;gap:14px}
+.bookTitles .seal{color:#fff8e8;background:#c8442b;box-shadow:inset 0 0 0 1px #a03624cc}
+#journalName{font:810 32px/1.3 var(--serif);letter-spacing:.08em}
+#bookLead{margin:9px 0 24px 1px;letter-spacing:.04em;color:#5c6461}
+#bookCounter{font-size:15px;font-weight:680;color:#757873;font-variant-numeric:tabular-nums}
+#bookCounter strong{font:760 23px/1 Manrope;color:var(--red)}
+#bookClose{border:1px solid #24262925;background:#fcfbf8a0;padding:9px;border-radius:50%}
+#bookClose:hover{background:white;border-color:#52534d88}
+#journalGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.leaf{flex-direction:column;width:100%;text-align:left;border-radius:11px;align-items:stretch;gap:0;overflow:hidden;background:#fffdf9;box-shadow:0 1px 3px #36261609,inset 0 0 0 1px #37302019;transition:box-shadow .24s,transform .24s}
+.leaf:hover,.leaf:focus-visible{transform:translateY(-3px);box-shadow:0 7px 16px #36261616,inset 0 0 0 1px #cc4d3033}
+.leafPic{display:block;position:relative;aspect-ratio:1.88;width:100%;overflow:hidden}
+.leafPic img,.driveArt img{height:100%;width:100%;display:block;object-fit:cover;transition:transform .43s}
+.leaf:hover .leafPic img{transform:scale(1.055)}
+.leafNum{font:700 11px/1 Manrope;letter-spacing:.08em;color:white;position:absolute;left:11px;top:10px;border-radius:5px;background:#162322b3;padding:6px 8px}
+.inkSeal{font:800 24px/1 var(--serif);display:inline-flex;justify-content:center;align-items:center;width:38px;height:38px;color:#c64225;background:#fff6e5f5;border:2px solid currentColor;border-radius:9px;transform:rotate(-9deg);box-shadow:0 0 0 2px #fff6e5}
+.leafPic .inkSeal{position:absolute;bottom:12px;right:12px}
+.leafMeta{display:flex;align-items:center;gap:9px;margin:14px 15px 0;line-height:1.25}
+.leafMeta strong{font-size:17px;letter-spacing:.04em;font-weight:720}
+.leafMeta i:first-child{color:var(--red)}.leafMeta i:last-child{margin-left:auto;color:#9b9d93}
+.leaf:hover .leafMeta i:last-child{color:var(--red)}.leafMeta svg{width:18px;stroke-width:1.9}
+.leafPlace{font-size:13px;margin:5px 0 15px 42px;color:#6e746f;font-weight:510}
+.routeDetail{display:grid;grid-template-columns:1fr 1.04fr;min-height:289px;gap:24px}
+.driveArt{overflow:hidden;border-radius:12px;position:relative}
+.driveArt button{background:#151a1ddd;color:white;position:absolute;top:14px;left:14px;height:38px;padding:0 14px 0 10px;border:1px solid #fffa}
+#driveRoutes{display:grid;gap:12px}
+.routeRow{background:#fffefa;border:1px solid #24262920;padding:17px 14px;gap:14px}
+.routeRow:hover{border-color:var(--red);background:#fff9f0}
+.routeRow i{color:var(--red)}
+.routeBadge{display:flex;align-items:center;justify-content:center;width:33px;height:33px;border-radius:50%;background:#f8e6d9;color:var(--red);font-weight:800}
+.driveDesc{display:flex;flex-direction:column;align-items:start;gap:4px}
+.driveDesc strong{letter-spacing:.05em;font-size:17px}
+.driveDesc small{color:#606c66;font-size:13px}
+.routeRow b{margin-left:auto}
+#fieldTask{position:absolute;z-index:4;left:var(--gap);top:calc(var(--top) + var(--height) + 18px);width:238px;background:rgba(21,28,32,.88);padding:12px 15px 15px;overflow:hidden;pointer-events:auto}
+#fieldTask button{color:#eee;border-radius:50%;width:30px;height:30px}
+#fieldTask button svg{width:17px}
+#fieldTask button:hover{background:#ffffff1e}
+#fieldTask .taskTop{display:flex;align-items:center;gap:3px;margin-right:-6px;line-height:26px;color:#ffbb9b}
+#fieldTask .taskTop strong{letter-spacing:.08em;flex:1 1 auto;margin:0 4px;font-size:13px}
+#questGlyph{display:grid;place-items:center;width:21px}
+#questGlyph .inkSeal{font-size:16px;line-height:1;width:23px;height:23px;border-radius:5px;box-shadow:0 0 0 1.2px #fff6e5;border-width:1.5px}
+.earned #questGlyph{margin-right:5px}
+#goalStep{font-size:17px;font-weight:680;letter-spacing:.045em;margin:6px 0 3px}
+#goalDesc{font-size:13px;color:#c9d3d7;font-variant-numeric:tabular-nums}
+.goalMeter{position:absolute;bottom:0;left:0;right:0;overflow:hidden;height:4px;background:#ffffff18}
+#goalBar{display:block;height:100%;transform-origin:0% 50%;background:var(--accent);transition:transform .12s}
+.earned #goalBar{background:#89dab8}
+#questOutcome{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+#totalSeals{font:650 13px/1 Manrope;color:#ffceb6}
+#fieldTask #advanceQuest{background:#fcf6ea;color:#263034;font-size:13px;letter-spacing:.08em;height:32px;padding:0 13px;width:auto;border-radius:8px;font-weight:710}
+#fieldTask #advanceQuest:hover{background:#ffe0cc}
+#tripSave{display:block;margin-top:9px;max-height:190px;overflow:hidden;border-radius:8px;position:relative}
+#tripSave img{display:block;width:100%;max-height:190px;object-fit:cover}
+#tripSave i{position:absolute;bottom:6px;right:6px;padding:6px;border-radius:50%;background:#162322ab}
+#tripSave:hover i{background:var(--accent)}
+#roadPin{pointer-events:none;position:absolute;left:0;top:0;z-index:3;padding:5px 11px;font:720 13px/1.4 var(--sans);letter-spacing:.02em;color:#dafdf4;white-space:nowrap;background:#143934ec;border-radius:9px;box-shadow:0 3px 11px #0002}
+#roadPin:after{content:'';position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top:7px solid #143934ec}
+#roadPin.last{background:#a54a1e;color:#fff}
+#roadPin.last:after{border-top-color:#a54a1e}
+#sightFrame{position:absolute;inset:17% 12%;z-index:2;pointer-events:none;color:#fff;filter:drop-shadow(0 1px 3px #171c1f80)}
+#sightFrame.locked{color:#9bffe0}
+#sightFrame b{position:absolute;display:block;border:3px solid currentColor;width:32px;height:32px}
+#sightFrame b:nth-of-type(1){top:0;left:0;border-width:3px 0 0 3px}
+#sightFrame b:nth-of-type(2){top:0;right:0;border-width:3px 3px 0 0}
+#sightFrame b:nth-of-type(3){bottom:0;left:0;border-width:0 0 3px 3px}
+#sightFrame b:nth-of-type(4){bottom:0;right:0;border-width:0 3px 3px 0}
+#sightFrame span{display:block;position:absolute;inset:50% auto auto 50%;width:17px;height:17px;transform:translate(-50%,-50%);border:1px solid currentColor;border-radius:50%}
+body.clean :is(#fieldTask,#sightFrame,#roadPin),body:not(.walking) :is(#fieldTask,#sightFrame,#roadPin),body.journey #walkHelp,body.journey #trail,body:has(#inspect:not([hidden]),#matches:not([hidden]),#layersPanel:not([hidden])) #fieldTask{display:none}
+@media(max-width:1190px){
+ #book{padding:0 12px}
+ #book small{display:none}
+}
+@media(max-width:1080px){#book span{display:none}#book{width:var(--height);padding:0}}
+@media(max-width:860px){
+ #journal{padding:24px}
+ .leafMeta{margin:11px 12px 0;gap:7px}.leafMeta strong{font-size:15px}
+ .leafPlace{margin:4px 0 12px 37px}
+ .leafMeta svg{width:16px}
+ #journalGrid{gap:13px}
+ #fieldTask{width:205px}
+}
+@media(max-width:740px){
+ body:not(.journey) #book{position:fixed;top:calc(var(--top) + 58px);right:var(--gap);width:auto;height:41px;gap:7px;padding:0 13px}
+ body:not(.journey) #book span{display:block}
+ body.journey #hours{display:none}
+ body.journey #book{height:41px;width:41px}
+ body:has(#matches:not([hidden]),#gallery:not([hidden]),#layersPanel:not([hidden]),#inspect:not([hidden])) #book{display:none}
+ #fieldTask{top:calc(var(--top) + 54px);padding:7px 12px 11px;width:202px}
+ #goalStep{font-size:15px;margin:2px 0}
+ #goalDesc{font-size:12px}
+ #fieldTask .taskTop{line-height:21px}
+ #tripSave img,#tripSave{max-height:90px}
+ #questOutcome{margin-top:9px}
+ .routeDetail{grid-template-columns:1fr;gap:14px}
+ .driveArt{height:160px}
+ .routeRow{padding:13px}
+}
+@media(max-width:660px){
+ #journal{padding:17px 15px;border-radius:17px;width:calc(100vw - 28px);max-height:calc(100dvh - 40px)}
+ #journalName{font-size:24px}
+ #bookLead{margin:8px 0 17px;font-size:13px}
+ .bookTitles{gap:10px}
+ .bookTitles .seal{width:32px;height:32px;font-size:21px;border-radius:8px}
+ .bookHead{gap:13px}
+ #bookClose{padding:7px}
+ #journalGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .leafPic{aspect-ratio:1.55}
+ .leafNum{font-size:10px;padding:4px 5px;left:7px;top:7px}
+ .leafMeta{margin:9px 8px 0;gap:5px}
+ .leafPlace{margin:2px 0 10px 29px;font-size:12px}
+ .leafMeta strong{font-size:14px}
+ .leafPic .inkSeal{width:29px;height:29px;font-size:19px;right:8px;bottom:8px}
+}
+@media(max-width:354px){.leafMeta i:last-child{display:none}.bookTitles .seal{display:none}#journalName{font-size:22px}}
+@media(max-height:555px){
+ #fieldTask{padding:6px 10px 10px;width:197px;top:calc(var(--top) + 49px)}
+ #fieldTask #goalStep{font-size:14px;margin:0}#fieldTask #goalDesc{font-size:12px}
+ #fieldTask #tripSave,#fieldTask #tripSave img{height:47px}
+ #fieldTask #questOutcome{margin-top:5px}
+}
+@media(prefers-reduced-motion:reduce){#journal[open]{animation:none}}

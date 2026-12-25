@@ -4,7 +4,7 @@ import {Obstacles,obstacleKey} from './solids.mjs'
 import {landings} from './landings.mjs'
 const deg=Math.PI/180,clamp=T.MathUtils.clamp,$=id=>document.getElementById(id)
 const coarse=()=>matchMedia('(pointer:coarse)').matches
-const disabled=()=>document.activeElement?.matches('input,textarea')||$('intro').open
+const disabled=()=>document.activeElement?.matches('input,textarea,select,[contenteditable=true]')||document.querySelector('dialog[open]')
 const heading=yaw=>(yaw/deg%360+360)%360
 const distance=14
 const controls=['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowDown','ArrowUp']
@@ -34,20 +34,47 @@ export class Walking {
   window.addEventListener('blur',()=>this.release())
   canvas.addEventListener('pointerdown',e=>{
    if(!this.active||this.captured?.()||this.drag||this.pending||e.button===1)return
-   this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,rot:this.yaw,p:this.up}
-   canvas.setPointerCapture(e.pointerId)
+   const look=e.button===2&&e.pointerType!=='touch'
+   this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,rot:this.yaw,p:this.up,look}
+   try{canvas.setPointerCapture(e.pointerId)}catch{}
+   if(look){
+    document.body.classList.add('cameraLook')
+    if(this.ctr.useLock&&canvas.requestPointerLock){
+     try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
+    }
+   }
   })
   canvas.addEventListener('pointermove',e=>{
    const a=this.drag
    if(!this.active||this.captured?.()||!a||a.id!==e.pointerId)return
+   if(a.look){
+    const locked=document.pointerLockElement===canvas
+    const dx=locked?e.movementX:e.clientX-a.x,dy=locked?e.movementY:e.clientY-a.y
+    a.x=e.clientX;a.y=e.clientY
+    const scale=this.ctr.sensitivity*clamp(this.camera.fov/58,.55,1.78)*1.87/clamp(innerHeight,570,1280)
+    this.yaw+=dx*scale
+    this.up=clamp(this.up-dy*scale,-78*deg,85*deg)
+    this.face()
+    return
+   }
    const sensitivity=(e.pointerType==='touch'?1.85:1.19)*this.camera.fov*deg/innerHeight
    this.yaw=a.rot-(e.clientX-a.x)*sensitivity
    this.up=clamp(a.p+(e.clientY-a.y)*sensitivity,-78*deg,85*deg)
    this.face()
   })
   for(const k of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(k,e=>{
-   if(this.drag?.id===e.pointerId)this.drag=null
+   if(this.drag?.id!==e.pointerId)return
+   if(k==='lostpointercapture'&&this.drag.look&&document.pointerLockElement===canvas)return
+   this.releaseLook()
   })
+  window.addEventListener('mouseup',e=>{if(e.button===2&&this.drag?.look)this.releaseLook()})
+  document.addEventListener('pointerlockchange',()=>{
+   if(!this.active)return
+   if(document.pointerLockElement===canvas){
+    if(!this.drag?.look)this.ctr.cancelLock()
+   }else if(this.drag?.look)this.releaseLook()
+  })
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)this.release()})
   canvas.addEventListener('wheel',e=>{
    if(!this.active||this.captured?.())return
    e.preventDefault()
@@ -76,8 +103,13 @@ export class Walking {
   this.jog=on;$('pace').setAttribute('aria-pressed',on);$('pace').classList.toggle('sel',on)
   $('pace').querySelector('span').textContent=on?'快走':'步行'
  }
+ releaseLook(){
+  if(this.drag?.look)this.ctr.cancelLock()
+  this.drag=null
+ }
  release(){
-  this.axes=[0,0];this.stud.style.transform='';this.drag=null;this.held=null
+  this.releaseLook()
+  this.axes=[0,0];this.stud.style.transform='';this.held=null
  }
  toggle(){if(this.active)this.stop();else this.start()}
  async link(){

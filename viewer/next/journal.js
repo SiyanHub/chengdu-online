@@ -1,0 +1,310 @@
+import {Vector3} from 'three'
+import {journeys} from './journeys.mjs'
+import {Guidance,rides,metres,originKey} from './ride.mjs'
+const $=id=>document.getElementById(id)
+const storeName='chengdu.journal.v1'
+const routeIndex=r=>[0,1,2].includes(Number(r))?Number(r):0
+const distance=(j,x,n)=>Math.hypot(j.pose[0]-x,j.pose[1]-n)
+const ready=()=>!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select,[contenteditable=true]')
+const stamp=(j)=>'<b class="inkSeal">'+j.mark+'</b>'
+const image=j=>'/city/v2/journal/'+j.id+'.jpg'
+const count=n=>('0'+n).slice(-2)
+const title=(j,i)=>j.id==='drive'?rides[i].title:j.title
+function load(){
+ try{
+  const v=JSON.parse(localStorage.getItem(storeName))
+  return v&&typeof v==='object'&&!Array.isArray(v)?v:{}
+ }catch{return {}}
+}
+const keyFor=(j,i)=>j.id==='drive'?'drive'+i:j.id
+const icons=(h,n)=>'<i>'+h.icon(n)+'</i>'
+export class Journal{
+ constructor(play){
+  this.play=play
+  this.host=play.host
+  this.foot=play.foot
+  this.stamps=load()
+  this.dialog=$('journal')
+  this.card=$('fieldTask')
+  this.panel=$('journalPane')
+  this.trigger=$('book')
+  this.trigger.onclick=()=>this.open()
+  this.dialog.addEventListener('click',e=>{
+   const code=e.target.closest('button')?.dataset
+   if(!code){
+    if(e.target===this.dialog){
+     const r=this.dialog.getBoundingClientRect()
+     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)this.close()
+    }
+    return
+   }
+   if('closeBook' in code)return this.close()
+   if('backBook' in code)return this.menu()
+   if(code.journey==='drive')return this.routes()
+   if(code.journey)this.start(code.journey)
+   if(code.route)this.start('drive',code.route)
+  })
+  this.dialog.addEventListener('close',()=>{this.host.keys.clear();this.host.wake();this.trigger.blur()})
+  $('endQuest').onclick=()=>this.clear()
+  $('retryQuest').onclick=()=>this.restart()
+  $('advanceQuest').onclick=()=>this.advance()
+  document.addEventListener('keydown',e=>{
+   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing||e.code!=='KeyM')return
+   if(this.dialog.open){e.preventDefault();this.close();return}
+   if(!ready())return
+   e.preventDefault();e.stopPropagation();this.open()
+  })
+  this.count()
+ }
+ get openNow(){return this.dialog.open}
+ count(){
+  let total=0
+  for(const j of journeys){
+   if(j.id==='drive'?rides.some((r,i)=>this.stamps['drive'+i]):this.stamps[j.id])total++
+  }
+  this.trigger.dataset.earned=String(total)
+  this.trigger.setAttribute('aria-label','成都游记 · 已得 '+total+' 枚印章')
+  $('bookTotal').textContent=total?total+' / '+journeys.length:''
+  return total
+ }
+ open(){
+  if(this.dialog.open)return
+  const h=this.host
+  h.cancel?.()
+  this.foot.release()
+  h.keys.clear();h.ctr.stop()
+  if(this.play.drive.active){
+   const d=this.play.drive
+   d.sound.stop(false);d.panel.reset();d.chase.drag=null
+  }
+  this.menu()
+  this.dialog.showModal()
+  $('bookClose').focus({preventScroll:true})
+ }
+ close(){this.dialog.close()}
+ menu(){
+  const h=this.host
+  const n=this.count()
+  const progress=journeys.map((j,i)=>{
+   const driven=j.id==='drive'
+   const unlocked=driven?rides.filter((r,i)=>this.stamps['drive'+i]).length:this.stamps[j.id]
+   const label=driven?'3 条路线':j.place
+   return '<button class="leaf" data-journey="'+j.id+'"><span class="leafPic"><img src="'+image(j)+'" alt=""><span class="leafNum">'+count(i+1)+'</span>'+(unlocked?stamp(j):'')+'</span><span class="leafMeta">'+icons(h,j.icon)+'<strong>'+j.title+'</strong>'+icons(h,'arrow')+'</span><span class="leafPlace">'+label+'</span></button>'
+  }).join('')
+  $('journalName').textContent='成都游记'
+  $('bookLead').textContent=n===journeys.length?'六枚印章已集齐，随时可以再逛一圈':'选一处出发，集齐六枚成都印章'
+  $('bookCounter').innerHTML='<strong>'+n+'</strong> / '+journeys.length
+  this.panel.innerHTML='<div id="journalGrid">'+progress+'</div>'
+  this.dialog.scrollTop=0
+ }
+ routes(){
+  const h=this.host
+  $('journalName').textContent='玉林兜风'
+  $('bookLead').textContent='跟随路面箭头，在终点停稳一秒'
+  $('bookCounter').innerHTML='<strong>'+rides.filter((r,i)=>this.stamps['drive'+i]).length+'</strong> / 3'
+  this.panel.innerHTML='<div class="routeDetail"><div class="driveArt"><img src="'+image(journeys[0])+'" alt="玉林街边"><button data-back-book>'+icons(h,'left')+'全部游记</button></div><div id="driveRoutes">'+rides.map((r,i)=>{
+   const record=this.stamps['drive'+i]
+   const best=Number.isFinite(record?.seconds)?'个人最佳 '+Number(record.seconds).toFixed(1)+' 秒':r.name
+   return '<button class="routeRow" data-route="'+i+'"><span class="routeBadge">'+(record?'✓':count(i+1))+'</span><span class="driveDesc"><strong>'+r.title+'</strong><small>'+best+'</small></span><b>'+metres(r)+' m</b>'+icons(h,'right')+'</button>'
+  }).join('')+'</div></div>'
+  this.dialog.scrollTop=0
+  this.panel.querySelector('[data-route]').focus({preventScroll:true})
+ }
+ restart(){
+  if(!this.active)return
+  this.start(this.active.id,this.route)
+  $('retryQuest').blur()
+ }
+ advance(){
+  if(!this.active)return
+  if(this.active.id==='drive'&&this.route<2)return this.start('drive',this.route+1)
+  const i=journeys.indexOf(this.active)
+  for(let k=1;k<journeys.length;k++){
+   const j=journeys[(i+k)%journeys.length]
+   if(!this.stamps[keyFor(j,0)])return this.start(j.id)
+  }
+  this.open()
+ }
+ start(id,route=0){
+  const j=journeys.find(q=>q.id===id)
+  if(!j)return false
+  const host=this.host
+  this.close()
+  host.cancel()
+  if(this.foot.active)this.foot.stop(false)
+  this.clear()
+  document.body.classList.remove('clean')
+  this.active=j;this.route=routeIndex(route)
+  this.lamp=null;this.attempts=0;this.focus=false;this.delay=0;this.nextShot=false
+  this.finished=false
+  if(j.id==='drive'){
+   const d=this.play.drive
+   d.garage.moved.delete(originKey)
+   d.blockedKey=null
+   host.streets.key=''
+  }
+  $('goalName').textContent=title(j,this.route)
+  $('questGlyph').innerHTML=icons(host,j.icon)
+  this.card.hidden=false
+  document.body.classList.add('journey')
+  this.paint(j.hint,j.desc,0)
+  host.setTime(j.hour)
+  host.travel(j.pose,j.place)
+  host.wake()
+  return true
+ }
+ clear(){
+  this.guide?.remove();this.guide=null
+  this.active=null;this.focus=false;this.nextShot=false
+  this.finished=false;this.last=''
+  this.card.hidden=true
+  $('sightFrame').hidden=true
+  $('questOutcome').hidden=true
+  $('tripSave').hidden=true
+  this.card.classList.remove('earned')
+  document.body.classList.remove('journey','framing')
+  if(this.preview)URL.revokeObjectURL(this.preview)
+  this.preview=null
+  $('tripSave').removeAttribute('href')
+  $('tripImage').removeAttribute('src')
+  this.play.last=0
+  this.host.wake()
+ }
+ paint(hint,desc,value){
+  const v=hint+'|'+desc
+  if(this.last!==v){
+   this.last=v
+   $('goalStep').textContent=hint
+   $('goalDesc').textContent=desc
+  }
+  const k=Math.round(value*1000)/1000
+  if(this.paintValue!==k){$('goalBar').style.transform='scaleX('+k+')';this.paintValue=k}
+ }
+ complete(summary,record={}){
+  const j=this.active
+  if(!j||this.finished)return
+  this.guide?.remove();this.guide=null
+  this.finished=true;this.focus=false
+  const key=keyFor(j,this.route),prior=this.stamps[key]
+  const better=!prior||record.seconds>0&&record.seconds<prior.seconds
+  const best=better?record:prior
+  this.stamps[key]={...best,count:Math.min(99999,(Number(prior?.count)||0)+1)}
+  try{localStorage.setItem(storeName,JSON.stringify(this.stamps))}catch{this.host.flash('当前仅在本次游玩中保留记录')}
+  const total=this.count()
+  $('questGlyph').innerHTML=stamp(j)
+  $('sightFrame').hidden=true
+  document.body.classList.remove('framing')
+  this.card.classList.add('earned')
+  this.paint(better?(prior?'刷新纪录':'获得「'+j.mark+'」章'):'再次完成',summary,1)
+  $('questOutcome').hidden=false
+  $('advanceQuest').textContent=j.id==='drive'&&this.route<2?'下一条路线':total===journeys.length?'查看游记':'下一站'
+  $('totalSeals').textContent=total+' / '+journeys.length
+  this.play.last=0
+  this.host.wake()
+ }
+ signal(type,info){
+  const j=this.active
+  if(!j||this.finished)return
+  if(j.id==='drive'){
+   if(type==='leaveCar'&&this.guide){
+    this.paint('回到驾驶座','走近刚停下的车',this.guide.meter||0)
+   }
+   if(type==='enterCar'&&this.play.drive.car.key===originKey&&!this.guide&&distance(j,info.x,info.n)<j.range){
+    this.guide=new Guidance(this.host,this.route)
+   }
+   return
+  }
+  if(type==='drive'||!Number.isFinite(info.x)||!Number.isFinite(info.n)||distance(j,info.x,info.n)>j.range)return
+  const mode=this.play.life.mode
+  if(j.id==='tea'){
+   if(type==='sit'&&mode==='tea')this.paint('等茶香飘起来','稍坐片刻',.32)
+   if(type==='tea')this.complete('东城根上街 · 一杯盖碗茶')
+  }
+  if(j.id==='hoop'&&type==='shoot'){
+   this.attempts++
+   if(info.score===3)this.complete('三分命中 · 第 '+this.attempts+' 次出手',{attempts:this.attempts})
+   else this.paint(info.score?'再退到三分线外':'再试一球',info.score?'刚才投进了两分球':'本次出手 '+this.attempts+' 次',.24)
+  }
+  if(j.id==='lamp'&&type==='lamp'){
+   const at=[info.x,info.n]
+   if(!info.on){this.lamp=at;this.paint('重新点亮这盏灯','同一个开关',.5)}
+   else if(this.lamp&&Math.hypot(at[0]-this.lamp[0],at[1]-this.lamp[1])<.23)this.complete('总府路 · 路灯已点亮')
+  }
+  if(j.id==='bench'&&type==='sit'&&mode==='sit'&&this.play.life.item.title==='公交候车亭'){
+   this.delay=.001
+  }
+ }
+ tick(dt){
+  const j=this.active
+  if(!j||this.finished)return
+  const d=this.play.drive,l=this.play.life
+  if(j.id==='drive'){
+   if(d.active&&this.guide&&d.car.key===originKey){
+    const g=this.guide
+    g.update(d,dt)
+    if(g.complete){
+     this.complete(Math.round(g.driven)+' m · '+g.seconds.toFixed(1)+' 秒',{seconds:g.seconds,driven:g.driven})
+    }else this.paint(g.hint,g.desc,g.meter)
+   }else if(d.active){
+    this.paint('换到起点的车','点重试返回玉林东路',0)
+    $('roadPin').hidden=true
+   }else if(!this.guide)this.paint('上车出发',rides[this.route].name+' · '+metres(rides[this.route])+' m',0)
+   return
+  }
+  const dist=distance(j,this.foot.eye.x,-this.foot.eye.z)
+  if(j.id==='photo'){this.frame(dist);return}
+  if(dist>j.range){this.paint('返回'+j.place,'距起点 '+Math.round(dist)+' m · 可点重试',0);return}
+  if(j.id==='bench'){
+   if(this.delay&&l.active&&!l.rising&&l.mode==='sit'){
+    this.delay+=dt
+    this.paint('坐一会儿','在春熙路等下一班车',Math.min(1,this.delay/3.25))
+    if(this.delay>=3.25)this.complete('春熙路 · 候车亭小憩')
+   }else{this.delay=0;this.paint(j.hint,j.desc,0)}
+  }
+  if(j.id==='tea'){
+   if(l.mode==='tea'&&!l.rising)this.paint('品一口盖碗茶','慢慢享受这杯茶',Math.min(.98,l.elapsed/2.77))
+   else this.paint(j.hint,j.desc,0)
+  }
+  if(j.id==='lamp'){
+   this.paint(this.lamp?'重新点亮这盏灯':j.hint,this.lamp?'找到刚才的开关':j.desc,this.lamp ? .5 : 0)
+  }
+  if(j.id==='hoop'&&l.mode==='court'&&!l.shot)this.paint('指针对准绿色区','再按一次出手',.45)
+ }
+ frame(dist){
+  const h=this.host
+  const p=new Vector3(1926.35,h.ht(1926.35,-1732.16)+6.5,1732.16).project(h.camera)
+  let ok=Math.abs(p.x)<.66&&Math.abs(p.y)<.58&&p.z<1&&p.z>0&&dist<=this.active.range&&!this.play.drive.active&&!this.play.life.active
+  const dark=document.body.dataset.hour==='night'
+  const box=$('sightFrame')
+  if(this.focus!==!!(ok&&dark))this.play.last=0
+  this.focus=!!(ok&&dark)
+  box.hidden=!!(this.play.drive.active||this.play.life.active)
+  box.classList.toggle('locked',this.focus)
+  document.body.classList.toggle('framing',!box.hidden)
+  this.paint(this.focus?'拍下锦江夜色':dark?'让桥拱入镜':'先切到夜景',this.focus?'取景就绪':dist>this.active.range?'回到江边取景点':'转动视角，对准廊桥',this.focus?.8:0)
+ }
+ probe(){
+  if(this.active?.id==='photo'&&this.focus&&!this.nextShot&&!this.finished)return {priority:true,label:'拍照',title:'安顺廊桥',distance:0}
+ }
+ use(){
+  if(!this.probe())return
+  this.nextShot=true
+  this.host.wake()
+ }
+ captureFrame(){
+  if(!this.nextShot||!this.focus||this.active?.id!=='photo')return
+  this.nextShot=false
+  const mark=this.active,card=this.card
+  this.host.canvas.toBlob(blob=>{
+   if(this.active!==mark||this.finished||card.hidden)return
+   if(!blob){this.host.flash('没有拍到画面，再试一次');return}
+   const a=$('tripSave')
+   this.preview=URL.createObjectURL(blob)
+   a.href=this.preview
+   a.download='成都游记-安顺廊桥.jpg'
+   $('tripImage').src=this.preview
+   a.hidden=false
+   this.complete('安顺廊桥 · 点击照片保存')
+  },'image/jpeg',.968)
+ }
+}

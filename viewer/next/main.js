@@ -85,6 +85,8 @@ async function main(){
   landmarks[5].splice(1,6,1926.35,-1732.16,103,72.65,7.8,9.2);
   landmarks[3].splice(1,6,-100,-8287,442,-91.9,11,105);
   landmarks[4].splice(1,6,-211.02,-9797.38,783,73.7,11,48);
+  landmarks[7].splice(1,6,-1569,-1346,210,-7,27,3.5);
+  landmarks[8].splice(1,6,7247,-3169,773,-111,23,19);
   landmarks[13].splice(1,6,-10460,-9440,2450,114,48,18);
  }
  let precincts;
@@ -625,6 +627,7 @@ async function main(){
   focusPoint(e)
  };
  window.addEventListener('keydown',e=>{
+  if($('journal').open)return
   if(e.key==='Escape'){
    if(ctr.holding){ctr.stop();keys.clear();return}
    if(landingTool?.active){landingTool.stop();return}
@@ -706,7 +709,18 @@ async function main(){
   if(landingTool.active&&e.target.closest('header,#cover,#controls,#geoTools')&&!e.target.closest('#chooseStreet,#north,#plus,#minus,#pitch'))landingTool.stop()
  })
  const host={camera,aim,scene,renderer,canvas,foot,tiles,streets,arch,canopy,sport,grounds,places,keys,ht,wake,flash,icon,engine:cityEngine,ctr,
-  setTime:atlasUI.setTime,dismiss(){hide();resetSelection()},jump(x,n,yaw=0){
+  setTime:atlasUI.setTime,
+  cancel(){landingTool.stop();hide();resetSelection();stopRuler();keys.clear();ctr.stop();anim=null;$('search').blur()},
+  travel(pose,name){
+    for(const id of ['streets','yards','windows','houses']){
+     const field=$(id)
+     if(!field.checked){field.checked=true;field.dispatchEvent(new Event('change'))}
+    }
+    currentShop=null;currentRoad=null
+    go(name,pose[0],pose[1],110,-pose[2],42,3,0)
+    foot.start(pose)
+  },
+  dismiss(){hide();resetSelection()},jump(x,n,yaw=0){
     if(foot.active)foot.stop(false)
     go('自由浏览',x,n,110,-yaw,44,4,0)
     foot.start([x,n,yaw,4,undefined,67])
@@ -763,7 +777,7 @@ async function main(){
   streets.update(aim,d,camera,$('streets').checked&&mode==='normal',anim);
   if(foot.pending)foot.ready();
   landingTool?.render();play.project()
-  light(aim,d,$('shadows').checked);water.update(aim,d,!anim&&mode==='normal'&&!params.has('dry'));draw();pins(d);inset(d);precincts.project(camera,!!anim);
+  light(aim,d,$('shadows').checked);water.update(aim,d,!anim&&mode==='normal'&&!params.has('dry'));draw();play.trip.captureFrame();pins(d);inset(d);precincts.project(camera,!!anim);
   $('north').children[0].style.transform='rotate('+(a)+'rad)';
   $('pitch').textContent=pitch()>78?'3D':'2D';
   const zone=estates[precincts.id];
@@ -811,7 +825,9 @@ async function main(){
  }else visit(Number.isInteger(entry)&&landmarks[entry]?entry:0,0);
  if(['sat','source','home'].includes(params.get('layer')))mode=params.get('layer');
  style();
- if(shop&&!shop.blocked||params.has('walk')){
+ if(params.get('play')==='book')play.trip.open()
+ else if(params.has('play')&&play.trip.start(params.get('play'),params.get('route'))){}
+ else if(shop&&!shop.blocked||params.has('walk')){
   foot.start(exact?v:null)
  }
  preparing.finally(()=>{requestAnimationFrame(animate)});

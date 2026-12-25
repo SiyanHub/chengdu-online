@@ -1,3 +1,4 @@
+import {Journal} from './journal.js'
 import {Driving} from './drive.js'
 import {StreetLife} from './life.js'
 const $=id=>document.getElementById(id)
@@ -22,6 +23,7 @@ export class Play{
    if(e.code==='KeyV'){e.preventDefault();this.call()}
   })
   this.marker=$('usable')
+  this.trip=new Journal(this)
  }
  get capture(){return !!(this.drive.active||this.life.capture)}
  emit(type,meta){
@@ -45,8 +47,8 @@ export class Play{
   if(d.active)return {owner:d,...d.probe()}
   if(l.active)return {owner:l,...l.probe()}
   const candidates=[]
-  if(this.trip?.probe()){
-   const spec=this.trip.probe()
+  const spec=this.trip?.probe()
+  if(spec){
    if(spec?.priority)return {owner:this.trip,...spec}
    if(spec)candidates.push({owner:this.trip,...spec})
   }
@@ -104,11 +106,12 @@ export class Play{
   this.marker.style.transform='translate('+Math.round((p.x+1)*innerWidth*.5)+'px,'+Math.round((1-p.y)*innerHeight*.5)+'px)'
  }
  tick(dt){
+  if(this.trip.openNow)return true
   if(!this.foot.active||this.foot.pending)return false
   const d=this.drive
   if(d.active)d.tick(dt)
   else this.life.tick(dt)
-  this.trip?.tick(dt)
+  this.trip.tick(dt)
   const now=performance.now()
   if(now-this.last>=84||d.active!==document.body.classList.contains('driving')||this.life.active!==document.body.classList.contains('interacting')){
    this.last=now
@@ -125,6 +128,7 @@ export class Play{
   return true
  }
  reset(){
+  this.trip?.clear()
   if(this.drive.active)this.drive.exit()
   this.life.exit()
   this.action=null;this.last=0;this.activeType=''

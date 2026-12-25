@@ -8,7 +8,7 @@
 <link rel="icon" href="./seal.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/Manrope.woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/serif.css"><link rel="stylesheet" href="/fonts/sans.css">
-<link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./panels.css"><link rel="stylesheet" href="./walk.css"><link rel="stylesheet" href="./flight.css"><link rel="stylesheet" href="./drive.css"><link rel="stylesheet" href="./life.css"><link rel="stylesheet" href="./play.css">
+<link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./panels.css"><link rel="stylesheet" href="./walk.css"><link rel="stylesheet" href="./flight.css"><link rel="stylesheet" href="./drive.css"><link rel="stylesheet" href="./life.css"><link rel="stylesheet" href="./play.css"><link rel="stylesheet" href="./journal.css">
 </head>
 <body>
 <main id="space" aria-label="成都三维地图"></main>
@@ -24,6 +24,7 @@
   <div id="matches" class="glass" hidden></div>
  </div>
  <div class="right">
+  <button id="book" class="glass" title="成都游记  M" aria-haspopup="dialog"><i data-icon="book"></i><span>游记</span><small id="bookTotal"></small></button>
   <div id="hours" class="glass" role="group" aria-label="光照时段">
    <button data-hour="day" title="白昼" aria-label="白昼"><i data-icon="sun"></i><span>白昼</span></button>
    <button data-hour="gold" title="日落" aria-label="日落" class="sel"><i data-icon="sunset"></i><span>日落</span></button>
@@ -96,12 +97,26 @@
  <input id="walkAddress" readonly aria-label="步行链接" hidden>
  <div id="trail"><span id="walkSpot"></span><b id="footDistance">0 m</b></div>
  <div id="walkHelp" class="glass">
-  <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>行走</span><i data-icon="mouse"></i><span>拖动环顾</span><kbd>Shift</kbd><span>加速</span><kbd>F</kbd><span>互动</span></div>
+  <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>行走</span><i data-icon="mouse"></i><span>右键环顾</span><kbd>Shift</kbd><span>加速</span><kbd>F</kbd><span>互动</span></div>
   <p>左侧摇杆移动，拖动画面环顾</p>
  </div>
  <div id="stick" aria-label="拖动行走" role="group"><span></span><i data-icon="up"></i></div>
  <div id="arrival" role="status">寻找落脚点</div>
 </section>
+<div id="roadPin" hidden></div>
+<div id="sightFrame" hidden><b></b><b></b><b></b><b></b><span></span></div>
+<section id="fieldTask" aria-label="进行中的游记" class="glass" hidden>
+ <div class="taskTop"><span id="questGlyph"></span><strong id="goalName"></strong><button id="retryQuest" title="回到起点重试" aria-label="重试"><i data-icon="reset"></i></button><button id="endQuest" title="结束游记，自由漫游" aria-label="结束游记"><i data-icon="x"></i></button></div>
+ <div class="goalText" aria-live="polite" aria-atomic="true"><h3 id="goalStep"></h3><span id="goalDesc"></span></div>
+ <a id="tripSave" hidden title="下载原图"><img alt="刚刚拍下的安顺廊桥" id="tripImage"><i data-icon="download"></i></a>
+ <div id="questOutcome" hidden><span id="totalSeals"></span><button id="advanceQuest">下一站</button></div>
+ <div class="goalMeter"><b id="goalBar"></b></div>
+</section>
+<dialog id="journal" aria-labelledby="journalName">
+ <div class="bookHead"><div class="bookTitles"><span class="seal">蓉</span><h2 id="journalName">成都游记</h2></div><span id="bookCounter"></span><button id="bookClose" data-close-book aria-label="关闭游记"><i data-icon="x"></i></button></div>
+ <p id="bookLead"></p>
+ <div id="journalPane"></div>
+</dialog>
 <div id="usable" hidden></div>
 <button id="useNearby" hidden class="glass"><kbd>F</kbd><span id="useLabel"></span><span id="useDetail"></span></button>
 <section id="gallery" class="box glass" aria-label="地点集" hidden>
@@ -123,9 +138,10 @@
  <p id="totals"></p>
  <h3>自由飞行</h3><p>按住右键环顾。W 和 S 沿视线前进、后退，A 和 D 侧移。Q 下降，E 上升。左键拖动画面平移，滚轮靠近指针所指的位置。</p>
  <div class="tips"><span>调速</span><b>按住右键滚动滚轮</b><span>加速 / 慢移</span><b>Shift / 空格</b><span>恢复常速</span><b>R</b><span>聚焦建筑</span><b>选中后 F / 双击</b><span>绕目标旋转</span><b>Alt + 左键拖动</b><span>回到飞行前</span><b>Z</b><span>恢复界面</span><b>H / Esc</b></div>
- <h3>在街上行走</h3><p>按 P 选点进入，也可 Shift + 点击地面。按 G 快速步行或返回。拖动环顾，WASD 行走，Shift 加速，滚轮变焦。手机可用左下摇杆。地面通行仅供体验。</p>
+ <h3>在街上行走</h3><p>按 P 选点进入，也可 Shift + 点击地面。按 G 快速步行或返回。按住右键环顾，WASD 行走，Shift 加速，滚轮变焦。手机可用左下摇杆。地面通行仅供体验。</p>
  <p>也可输入 WGS84 经纬度，如 104.063299, 30.659797。使用测距工具时，依次选两个地面点，按 Esc 退出。</p>
-   <h3>驾驶和互动</h3><p>走近可用物件，按 F 或点屏幕提示互动。到空旷路边按 V 叫车，F 上下车。W 加速，S 刹车或倒车，A 和 D 转向，空格手刹，C 换镜头，L 切换车灯。按 Esc 离开当前互动。</p>
+   <h3>成都游记</h3><p>按 M 打开游记，可直接前往活动落点。驾驶时跟随箭头，在橙色车位停稳一秒。游记印章和最佳成绩保存在当前设备的浏览器中。</p>
+ <h3>驾驶和互动</h3><p>走近可用物件，按 F 或点屏幕提示互动。到空旷路边按 V 叫车，F 上下车。W 加速，S 刹车或倒车，A 和 D 转向，空格手刹，C 换镜头，L 切换车灯。开启音效后 J 鸣笛。按 Esc 离开当前互动。</p>
  <h3>查找楼栋</h3><p>可输入名称、WGS84 经纬度，或已知的建筑编号，如 w605339166 和 CBMF 694747。资料卡上的复制图标会生成本机链接。</p>
   <h3>尺寸与依据</h3><p>天府广场为水平原点，模型 1 单位等于 1 米。建筑按轮廓和分部生成，楼高采用资料标注、遥感模型、层数换算或本地样本校正。未实测的屋顶、阳台、窗格和街景细节仅作示意。切换楼高来源或点击建筑可查看依据。</p>
  <h3>数据年份</h3><p>© OpenStreetMap 贡献者，Geofabrik 四川切片（2026-12-23）。建筑、地形与植被来自不同年份的公开数据。卫星底图为 2021 年 Sentinel-2 合成影像。模型与现状可能有差异，不作施工或导航依据。</p>

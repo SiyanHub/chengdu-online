@@ -12,6 +12,8 @@ import {rooms,handmade} from './domestic.js';
 import {screens,towerLight} from './screens.js';
 import ceilingGroups from './gates.json';
 const refs=[
+ ['wuhou',-1568,-1315,1360],
+ ['east',7247,-3169,1500],
  ['garden2',7691.77436,-6910.68594,921],
  ['garden3',7812.50116,-6724.83715,921],
  ['shangfu',-2290.21219,-12617.58420,992],

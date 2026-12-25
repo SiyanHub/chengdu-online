@@ -1,5 +1,5 @@
-import {CarFront,SlidersHorizontal,Store,ArrowUpRight,ChevronLeft,ChevronRight,ChevronDown,Moon,Sunset,Sun,X,MapPin,Map,Navigation,Search,Camera,Construction,Trees,Route,Scan,Info,Plus,Minus,Grid2X2,Layers,Ruler,Maximize,House,Building2,Eye,LocateFixed,Download,Box,Copy,Landmark,PanelTopOpen,Footprints,Move3d,RotateCcw,ScanLine,ChevronsRight,Link,ArrowUp,Mouse,MousePointer2} from 'lucide';
-const icons={car:CarFront,tool:SlidersHorizontal,store:Store,arrow:ArrowUpRight,left:ChevronLeft,right:ChevronRight,down:ChevronDown,moon:Moon,sunset:Sunset,sun:Sun,x:X,pin:MapPin,map:Map,nav:Navigation,search:Search,photo:Camera,site:Construction,tree:Trees,road:Route,fit:Scan,info:Info,plus:Plus,minus:Minus,gallery:Grid2X2,layers:Layers,ruler:Ruler,full:Maximize,house:House,detail:Building2,show:Eye,center:LocateFixed,download:Download,block:Box,copy:Copy,source:Landmark,outline:PanelTopOpen,foot:Footprints,drone:Move3d,reset:RotateCcw,level:ScanLine,fast:ChevronsRight,link:Link,up:ArrowUp,mouse:Mouse,pointer:MousePointer2};
+import {BookOpen,Armchair,Lightbulb,Volleyball,Coffee,CarFront,SlidersHorizontal,Store,ArrowUpRight,ChevronLeft,ChevronRight,ChevronDown,Moon,Sunset,Sun,X,MapPin,Map,Navigation,Search,Camera,Construction,Trees,Route,Scan,Info,Plus,Minus,Grid2X2,Layers,Ruler,Maximize,House,Building2,Eye,LocateFixed,Download,Box,Copy,Landmark,PanelTopOpen,Footprints,Move3d,RotateCcw,ScanLine,ChevronsRight,Link,ArrowUp,Mouse,MousePointer2} from 'lucide';
+const icons={book:BookOpen,bench:Armchair,bulb:Lightbulb,ball:Volleyball,tea:Coffee,car:CarFront,tool:SlidersHorizontal,store:Store,arrow:ArrowUpRight,left:ChevronLeft,right:ChevronRight,down:ChevronDown,moon:Moon,sunset:Sunset,sun:Sun,x:X,pin:MapPin,map:Map,nav:Navigation,search:Search,photo:Camera,site:Construction,tree:Trees,road:Route,fit:Scan,info:Info,plus:Plus,minus:Minus,gallery:Grid2X2,layers:Layers,ruler:Ruler,full:Maximize,house:House,detail:Building2,show:Eye,center:LocateFixed,download:Download,block:Box,copy:Copy,source:Landmark,outline:PanelTopOpen,foot:Footprints,drone:Move3d,reset:RotateCcw,level:ScanLine,fast:ChevronsRight,link:Link,up:ArrowUp,mouse:Mouse,pointer:MousePointer2};
 export const icon=k=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k].map(([t,attrs])=>'<'+t+' '+Object.entries(attrs).map(([key,v])=>key+'="'+v+'"').join(' ')+'/>').join('')+'</svg>';
 const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q)),pad=n=>String(n).padStart(2,'0');
 import {extraInfo} from './itinerary.mjs';
@@ -80,7 +80,7 @@ export function atlas({spots,visit,hide,resetSelection,style,capture,first}){
  $('search').addEventListener('focus',resetSelection);
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape')document.body.classList.remove('clean');
-  if(e.target.localName==='input'||e.ctrlKey||e.metaKey||$('intro').open)return;
+  if(e.target.localName==='input'||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;
   if(e.code==='KeyH')clean(!document.body.classList.contains('clean'));
   if(e.code==='BracketRight')cycle(1);
   if(e.code==='BracketLeft')cycle(-1);

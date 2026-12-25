@@ -272,6 +272,7 @@ export class Flight extends T.EventDispatcher{
   window.addEventListener('blur',()=>this.stop())
   document.addEventListener('visibilitychange',()=>{if(document.hidden){this.keys.clear();this.stop()}})
   document.addEventListener('pointerlockchange',()=>{
+   if(!this.active)return
    if(document.pointerLockElement===cv){
     if(!this.holding)this.cancelLock()
    }else if(this.holding)this.up({pointerId:this.drag.id})
