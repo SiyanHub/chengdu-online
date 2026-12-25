@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15191c">
+<title>成都 Online · 三维城市模型</title>
+<link rel="icon" href="./seal.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/Manrope.woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/serif.css"><link rel="stylesheet" href="/fonts/sans.css">
+<link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./panels.css"><link rel="stylesheet" href="./walk.css"><link rel="stylesheet" href="./flight.css"><link rel="stylesheet" href="./drive.css"><link rel="stylesheet" href="./life.css"><link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<main id="space" aria-label="成都三维地图"></main>
+<div class="shade"></div>
+<div id="pins"></div><div id="hoverInfo" hidden></div>
+<header>
+ <button id="home" title="回到首页  Home" aria-label="回到成都首页"><span class="seal">蓉</span><span class="wordmark">成都<small>ONLINE</small></span></button>
+ <div id="lookup">
+  <div class="searchLine glass">
+   <i data-icon="search"></i><input id="search" placeholder="搜索地点、建筑或经纬度" autocomplete="off" spellcheck="false" aria-label="搜索地点、建筑或经纬度" aria-controls="matches"><button id="clear" title="清空搜索" hidden><i data-icon="x"></i></button><kbd>/</kbd>
+   <button id="areas" title="选择区市县" aria-label="选择区市县"><span>区县</span><i data-icon="down"></i></button>
+  </div>
+  <div id="matches" class="glass" hidden></div>
+ </div>
+ <div class="right">
+  <div id="hours" class="glass" role="group" aria-label="光照时段">
+   <button data-hour="day" title="白昼" aria-label="白昼"><i data-icon="sun"></i><span>白昼</span></button>
+   <button data-hour="gold" title="日落" aria-label="日落" class="sel"><i data-icon="sunset"></i><span>日落</span></button>
+   <button data-hour="night" title="夜景" aria-label="夜景"><i data-icon="moon"></i><span>夜景</span></button>
+  </div>
+  <button class="glass" id="layers" title="地图图层" aria-label="地图图层" aria-controls="layersPanel"><i data-icon="layers"></i><span>图层</span></button>
+  <button class="glass" id="help" title="操作与数据说明" aria-label="操作与数据说明"><i data-icon="info"></i></button>
+ </div>
+</header>
+<aside id="layersPanel" class="glass box" aria-label="图层设置" hidden>
+ <div class="panel-head"><h2>图层</h2><button class="x" title="关闭图层" data-close><i data-icon="x"></i></button></div>
+ <div class="styles">
+  <button data-style="normal" class="sel"><span></span>城市模型</button><button data-style="sat"><span></span>卫星底图</button><button data-style="home"><span></span>住宅分布</button><button data-style="source"><span></span>楼高来源</button>
+ </div>
+ <section id="housing" hidden><p><u></u>地图标注为住宅或宿舍</p><p><u></u>数据推断为住宅</p><p><u></u>其他用途或用途未知</p></section>
+ <section id="legend" hidden><p><u></u>建筑资料或地图标注</p><p><u></u>遥感估算</p><p><u></u>按楼层换算</p><p><u></u>其他估算</p><p><u></u>多源校正估值</p><div class="switches"><label>查看已隔离轮廓<input type="checkbox" id="review"></label></div><p id="reviewMsg" hidden>粉红轮廓与交通道面重叠或标注为地下，仅供对照。</p></section>
+ <div class="switches">
+  <label><i data-icon="house"></i>房屋与建筑<input type="checkbox" id="houses" checked></label>
+  <label><i data-icon="detail"></i>立面与屋顶细节<input type="checkbox" id="windows" checked></label>
+  <label><i data-icon="road"></i>街道与设施<input type="checkbox" id="streets" checked></label>
+  <label><i data-icon="outline"></i>庭院铺地与绿化推算<input type="checkbox" id="yards" checked></label>
+  <label><i data-icon="tree"></i>近景树木<input type="checkbox" id="canopy" checked></label>
+  <label><i data-icon="site"></i>在建地标示意<input type="checkbox" id="sites" checked></label>
+  <label><i data-icon="pin"></i>地标名称<input type="checkbox" id="labels"></label>
+  <label><i data-icon="outline"></i>区县边界<input type="checkbox" id="borders"></label>
+  <label><i data-icon="moon"></i>地标灯光秀<input type="checkbox" id="mediaArt" checked></label>
+   <label><i data-icon="sun"></i>日照阴影<input type="checkbox" id="shadows" checked></label>
+ </div>
+ <p class="note">庭院短路、绿化边缘与立面按公开资料推算，不能用于导航。</p>
+</aside>
+<aside id="inspect" class="glass box" aria-label="建筑信息" hidden></aside>
+<aside id="controls" aria-label="视角与工具">
+ <button id="north" class="glass" title="正北朝上" aria-label="正北朝上"><span><b>N</b><i data-icon="nav"></i></span></button>
+ <div class="glass column">
+  <button id="plus" title="拉近" aria-label="拉近"><i data-icon="plus"></i></button><button id="minus" title="拉远" aria-label="拉远"><i data-icon="minus"></i></button>
+  <button id="pitch" title="俯视或斜视">2D</button>
+ </div>
+ <div class="glass column">
+  <button id="focus" title="查看全市" aria-label="查看全市"><i data-icon="fit"></i></button>
+  <button id="ruler" title="两点测距" aria-label="两点测距"><i data-icon="ruler"></i></button>
+  <button id="photo" title="隐藏界面  H" aria-label="隐藏界面"><i data-icon="photo"></i></button>
+  <button id="full" title="全屏" aria-label="全屏"><i data-icon="full"></i></button>
+ </div>
+ <button id="toolMenu" title="视角与工具" class="glass" aria-label="展开视角与工具" aria-expanded="false"><i data-icon="tool"></i></button>
+</aside>
+<div id="lookPip"></div>
+<div id="jet" class="glass"><i data-icon="drone"></i><output id="flightRead"></output><b id="gear"></b><span>右键 + 滚轮调速</span></div>
+<div id="status" class="glass" role="status" hidden></div>
+<section id="cover">
+ <div class="eyebrow"><span></span><b id="category"></b><strong id="english"></strong></div>
+ <h1 id="place"></h1>
+ <div class="pager">
+  <button id="more" class="glass" aria-label="打开地点集" aria-controls="gallery"><i data-icon="gallery"></i>地点集</button>
+  <button id="chooseStreet" class="glass" title="选一个位置进入街道  P" aria-label="选点进入街道" aria-pressed="false"><i data-icon="pin"></i><span>选点进入</span></button>
+  <button id="onFoot" class="glass" title="进入步行模式  G" aria-pressed="false" aria-label="进入步行模式"><i data-icon="foot"></i><span>步行</span></button>
+  <button id="prev" title="上一处" aria-label="上一处"><i data-icon="left"></i></button><span id="number"></span><button id="next" title="下一处" aria-label="下一处"><i data-icon="right"></i></button>
+ </div>
+</section>
+<div id="dropPip" hidden><b></b><span id="dropRead"></span></div>
+<div id="dropBar" class="glass" hidden><i data-icon="pin"></i><span>点击街道进入步行</span><button id="cancelDrop" aria-label="取消选点" title="取消选点  Esc"><i data-icon="x"></i></button></div>
+<section id="walkMode" aria-label="步行模式" aria-hidden="true">
+ <div id="walkBar" class="glass">
+  <button id="exitFoot" title="返回俯瞰  G" aria-label="返回俯瞰"><i data-icon="left"></i>返回俯瞰</button>
+  <span class="split"></span>
+  <button id="pace" aria-label="切换步行或快走" aria-pressed="false" title="步行或快走  Shift"><i data-icon="foot"></i><i data-icon="fast"></i><span>步行</span></button>
+  <button id="bringCar" title="附近叫车  V" aria-label="叫车"><i data-icon="car"></i><span>叫车</span></button>
+  <button id="lookLevel" title="平视" aria-label="平视"><i data-icon="level"></i></button>
+  <button id="walkLink" title="复制步行位置" aria-label="复制步行位置"><i data-icon="link"></i></button>
+ </div>
+ <input id="walkAddress" readonly aria-label="步行链接" hidden>
+ <div id="trail"><span id="walkSpot"></span><b id="footDistance">0 m</b></div>
+ <div id="walkHelp" class="glass">
+  <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>行走</span><i data-icon="mouse"></i><span>拖动环顾</span><kbd>Shift</kbd><span>加速</span><kbd>F</kbd><span>互动</span></div>
+  <p>左侧摇杆移动，拖动画面环顾</p>
+ </div>
+ <div id="stick" aria-label="拖动行走" role="group"><span></span><i data-icon="up"></i></div>
+ <div id="arrival" role="status">寻找落脚点</div>
+</section>
+<div id="usable" hidden></div>
+<button id="useNearby" hidden class="glass"><kbd>F</kbd><span id="useLabel"></span><span id="useDetail"></span></button>
+<section id="gallery" class="box glass" aria-label="地点集" hidden>
+ <div class="panel-head"><h2>地点集 <small id="totalSpots"></small></h2><button class="x" data-close title="关闭地点集"><i data-icon="x"></i></button></div>
+ <nav id="filters" aria-label="地点分类"></nav>
+ <div id="sights"></div>
+</section>
+<div id="geoTools">
+ <div id="overview" class="glass" hidden><canvas id="map" width="364" height="286" title="点击跳转"></canvas><div id="miniReading"></div><button id="all">查看全市<i data-icon="fit"></i></button></div>
+ <button id="mini" class="glass" title="市域小地图" aria-label="市域小地图"><i data-icon="map"></i></button>
+ <div id="readout"><span id="coord"></span><span id="metric"></span></div>
+ <div id="scale"></div>
+</div>
+<footer><a id="credit" href="/SOURCES.md" target="_blank" rel="noopener">© OpenStreetMap contributors · CBMF · Copernicus · 更多来源</a></footer>
+<button class="glass" id="returnUI" title="显示界面  H" aria-label="显示界面"><i data-icon="show"></i></button>
+<dialog id="intro" class="box glass"><button class="x" title="关闭"><i data-icon="x"></i></button>
+ <div class="eyebrow"><span></span>CHENGDU ONLINE</div>
+ <h2>成都三维城市模型</h2>
+ <p id="totals"></p>
+ <h3>自由飞行</h3><p>按住右键环顾。W 和 S 沿视线前进、后退，A 和 D 侧移。Q 下降，E 上升。左键拖动画面平移，滚轮靠近指针所指的位置。</p>
+ <div class="tips"><span>调速</span><b>按住右键滚动滚轮</b><span>加速 / 慢移</span><b>Shift / 空格</b><span>恢复常速</span><b>R</b><span>聚焦建筑</span><b>选中后 F / 双击</b><span>绕目标旋转</span><b>Alt + 左键拖动</b><span>回到飞行前</span><b>Z</b><span>恢复界面</span><b>H / Esc</b></div>
+ <h3>在街上行走</h3><p>按 P 选点进入，也可 Shift + 点击地面。按 G 快速步行或返回。拖动环顾，WASD 行走，Shift 加速，滚轮变焦。手机可用左下摇杆。地面通行仅供体验。</p>
+ <p>也可输入 WGS84 经纬度，如 104.063299, 30.659797。使用测距工具时，依次选两个地面点，按 Esc 退出。</p>
+   <h3>驾驶和互动</h3><p>走近可用物件，按 F 或点屏幕提示互动。到空旷路边按 V 叫车，F 上下车。W 加速，S 刹车或倒车，A 和 D 转向，空格手刹，C 换镜头，L 切换车灯。按 Esc 离开当前互动。</p>
+ <h3>查找楼栋</h3><p>可输入名称、WGS84 经纬度，或已知的建筑编号，如 w605339166 和 CBMF 694747。资料卡上的复制图标会生成本机链接。</p>
+  <h3>尺寸与依据</h3><p>天府广场为水平原点，模型 1 单位等于 1 米。建筑按轮廓和分部生成，楼高采用资料标注、遥感模型、层数换算或本地样本校正。未实测的屋顶、阳台、窗格和街景细节仅作示意。切换楼高来源或点击建筑可查看依据。</p>
+ <h3>数据年份</h3><p>© OpenStreetMap 贡献者，Geofabrik 四川切片（2026-12-23）。建筑、地形与植被来自不同年份的公开数据。卫星底图为 2021 年 Sentinel-2 合成影像。模型与现状可能有差异，不作施工或导航依据。</p>
+ <a href="/SOURCES.md" target="_blank" rel="noopener">资料目录和处理方法 <i data-icon="arrow"></i></a>
+</dialog>
+<div id="startup"><div class="title"><span class="seal">蓉</span>成都<span>ONLINE</span></div><div class="load"></div><span id="startMsg">正在载入三维模型</span></div>
+<script src="./app.js" type="module"></script>
+</body></html>

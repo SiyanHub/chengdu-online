@@ -1,0 +1,33 @@
+#jet,#lookPip{position:absolute;z-index:2;left:50%;transition:opacity .16s;pointer-events:none;opacity:0;transform:translate(-50%,-50%)}
+#jet{top:calc(100% - max(48px,6.1vh));font-size:12px;min-height:36px;padding:8px 14px;gap:12px;align-items:center;display:flex;letter-spacing:.025em;white-space:nowrap;border-radius:24px;font-variant-numeric:tabular-nums;font-weight:600}
+#jet svg{width:16px;height:16px}
+#jet b{color:#ffab89}
+#jet span{color:#d7d9db;font-weight:450;border-left:1px solid var(--edge);padding-left:12px}
+#jet output{text-align:center}
+#lookPip{top:50%;width:7px;height:7px;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 3px #0c151cba;mix-blend-mode:normal}
+body.cameraLook #lookPip,#jet.shown{opacity:1}
+body.cameraLook #space canvas{cursor:none}
+body.clean #lookPip,body.walking #jet,body.clean #jet,body:has(#inspect:not([hidden])) #jet{display:none}
+@media(max-width:1260px){#jet{top:calc(var(--top) + var(--height) + 44px)}}
+@media(max-width:660px){#jet span{display:none}}
+@media(pointer:coarse){#jet{display:none}}
+#cover #chooseStreet{border-radius:11px;gap:7px;width:auto;background:#f9f7f0;color:#171c21;font-weight:650;letter-spacing:.04em;padding:0 15px}
+#cover #chooseStreet svg{width:17px;height:17px;color:#db542a;stroke-width:2}
+#cover #chooseStreet:hover{background:#fff}
+#dropBar{position:absolute;bottom:max(7%,45px);left:50%;display:flex;align-items:center;gap:9px;padding:6px 6px 6px 16px;transform:translateX(-50%);font-size:14px;letter-spacing:.05em;font-weight:550;white-space:nowrap;border-color:#fff5;z-index:4}
+#dropBar>i{color:var(--accent)}
+#cancelDrop{background:#ffffff14;border-radius:9px;height:32px;width:32px;margin-left:12px}
+#dropPip{position:absolute;top:0;left:0;will-change:transform;z-index:3;pointer-events:none;transform-origin:0 0}
+#dropPip>b{position:absolute;width:23px;height:23px;border:2px solid #fff;background:#ff643e88;box-shadow:0 1px 4px #12151888,0 0 0 4px #fc6c438c;border-radius:100%;transform:translate(-50%,-50%)}
+#dropPip>b::before{content:'';position:absolute;inset:6px;border-radius:100%;background:#fff;box-shadow:0 1px 4px #8b361b99}
+#dropPip.invalid>b{box-shadow:0 1px 5px #151b2288;background:#151b2277}
+#dropPip span{position:absolute;bottom:12px;left:13px;white-space:nowrap;padding:5px 11px;background:#172127e8;border:1px solid #fff4;border-radius:9px;color:#fff;font-size:13px;box-shadow:0 1px 8px #151b2233;font-weight:550}
+#dropPip.aside span{left:auto;right:13px}
+body.pickingStreet #space canvas:not(:active){cursor:crosshair}
+body.pickingStreet :is(#cover,#geoTools,#jet){display:none}
+@media(max-width:990px){#cover #chooseStreet{padding:0 12px}}
+@media(max-width:730px){#cover #chooseStreet{padding:0 10px}#cover #more{margin-right:0}#cover #onFoot{margin-right:0}}
+@media(max-width:620px){#cover #more{font-size:0;width:40px;padding:0;gap:0}#cover #chooseStreet{padding:0 12px}}
+@media(max-width:480px){#cover #number{display:none}#cover .pager{gap:5px}#cover #prev,#cover #next{width:35px}}
+@media(max-width:350px){#cover #prev,#cover #next{display:none}}
+

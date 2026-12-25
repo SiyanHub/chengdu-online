@@ -1,0 +1,37 @@
+# Repository contains source, attribution, tests and curated media only.
+# Everything else (local GIS inputs, tiled city, user exports) is opt-in.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/SOURCES.md
+!/CONTRIBUTING.md
+!/NOTICE.md
+!/Cargo.toml
+!/Cargo.lock
+!/build.rs
+!/package.json
+!/package-lock.json
+!/requirements.txt
+!/start.py
+!/src/
+!/viewer/
+!/scripts/
+!/docs/
+!/demo/
+!/research/
+/research/*
+!/research/*.md
+/viewer/next/app.js
+/viewer/next/engine.wasm
+/viewer/next/candidate.*
+**/node_modules/
+**/__pycache__/
+**/*.py[cod]
+**/*.tmp
+**/*.log
+**/*.build
+**/*.part
+**/.env*
+**/.DS_Store
+**/*credentials*

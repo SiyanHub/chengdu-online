@@ -1,0 +1,19 @@
+{
+  "name": "chengdu-online",
+  "private": true,
+  "scripts": {
+    "build": "esbuild viewer/next/main.js --bundle --minify --format=esm --target=es2022 --outfile=viewer/next/app.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/noto-sans-sc": "^5.3.2",
+    "@fontsource-variable/noto-serif-sc": "^5.3.2",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.96.0",
+    "playwright-core": "^1.66.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "gltf-validator": "^2.0.0-dev.3.10"
+  }
+}
