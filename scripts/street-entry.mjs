@@ -20,7 +20,7 @@ try{
  }
  const menu=()=>wait(()=>cityQA.play.navigation.openNow&&cityQA.play.navigation.map.graph&&document.querySelector('.guideResult'))
  const search=async query=>{
-  await p.locator('#driveGuide input').fill(query)
+  await p.locator('#driveGuide input[type=search]').fill(query)
   await p.waitForFunction(text=>document.querySelector('.guideResult b')?.textContent.includes(text),query)
   await click('.guideResult')
  }

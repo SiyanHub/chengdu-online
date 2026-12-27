@@ -19,13 +19,32 @@ const ROAD_ERRORS={
  '-5':'目的地坐标不可用，请重新选择'
 }
 
+// The city-wide flying camera samples a 128 m DEM. At street level the
+// ground and road meshes use 32 m triangles, whose height can differ by
+// several metres even in the centre. Sample the original grid directly
+// (ground.py mesh and terrain.py sample) when the fine tile is resident.
+export function groundLevel(host,x,n){
+ const i=round(x/4096),j=round(n/4096)
+ const land=host.tiles.tiles.get(i+'_'+j)?.land?.children[0]
+ const data=land?.geometry.attributes.position.array
+ if(data?.length!==129*129*3||data[0]!==-2048||data[2]!==-2048||data[3]!==-2016)
+  return host.ht(x,n)
+ const col=clamp((x-i*4096+2048)/32,0,128),row=clamp((j*4096-n+2048)/32,0,128)
+ const a=min(127,floor(col)),b=min(127,floor(row)),u=col-a,v=row-b
+ const k=(a+b*129)*3+1
+ const l=data[k],r=data[k+3],m=data[k+387],h=data[k+390]
+ return u+v<=1?l+(r-l)*u+(m-l)*v:h+(m-h)*(1-u)+(r-h)*(1-v)
+}
+
 function laneOffset(flags,width){
  const lanes=flags>>8
  if(lanes<=1)return 0
  const lane=(width-.47)/lanes
- // Right hand traffic. Prefer the inner through lane away from parking.
- // With two lanes on a divided highway, this is the lane left of centre.
- const shift=flags&16?(lanes%2?0:-lane*.5):lane*(lanes%2?1:.5)
+ // Use a right-hand through lane on two-way roads, and avoid the edge
+ // nearest parked vehicles on one-way streets. An elevated road with a
+ // separate median busway has better clearance in an outer lane.
+ const inner=(flags&16)&&(!(flags&32)||lanes===2)
+ const shift=inner?(lanes%2?0:-lane*.5):lane*(lanes%2?1:.5)
  const limit=max(0,width*.5-1.38)
  return clamp(shift,-limit,limit)
 }
@@ -78,7 +97,13 @@ export function routeGeometry(rows,names,height,car){
     initial={side:(lane-(lanes-1)*.5)*pitch,lanes}
    }
    if(!(flags&16)||(flags>>8)!==initial?.lanes||abs(rows[i+7])>22)initial=null
-   if(initial)side=clamp(initial.side,1.36-width*.5,width*.5-1.36)
+   if(initial){
+    // Stay in the selected lane on departure. A raised central strip may
+    // become a segregated bus platform, so move towards the through lane
+    // well upstream instead of following its narrowing left-hand edge.
+    const merge=(flags&32)&&initial.lanes>=3?T.MathUtils.smoothstep(rows[i+3],32,151):0
+    side=clamp(mix(initial.side,side,merge),1.36-width*.5,width*.5-1.36)
+   }
   }
   parts.push({start:move(a,r,side),end:move(b,r,side),v,width,side,
    flags,road:names[rows[i+6]]||'',angle:rows[i+7]})
@@ -159,7 +184,7 @@ function at(points,s){
  return p
 }
 
-function project(points,s,car){
+function project(host,points,s,car){
  const start=segment(points,s-53),end=segment(points,s+102)
  let hit=null,best=Infinity
  for(let i=start;i<=end;i++){
@@ -167,7 +192,7 @@ function project(points,s,car){
   const length=max(.01,b.s-a.s)
   const v=unit(a,b)
   const t=clamp(((car.x-a.x)*v.x+(-car.z-a.n)*v.n)/length,0,1)
-  const x=mix(a.x,b.x,t),n=mix(a.n,b.n,t),y=mix(a.y,b.y,t)
+  const x=mix(a.x,b.x,t),n=mix(a.n,b.n,t),y=groundLevel(host,x,n)+mix(a.deck,b.deck,t)
   const d=hypot(car.x-x,car.z+n),dy=abs(car.y-y),q=mix(a.s,b.s,t)
   const facing=v.x*car.u-v.n*car.v
   const score=d+2.7*dy+.009*abs(q-s)+1.8*(1-facing)
@@ -218,10 +243,10 @@ function clearLane(host,path,start,end){
    const p=at(ref,min(to,s+30))
    const meshes=worldMeshes(tiles,streets,sport,p.x,-p.n,40)
     .filter(([,kind])=>kind===3||kind===4||kind===6)
-   grid=new WalkGrid(meshes,p.x,host.ht(p.x,p.n)+p.deck,-p.n,36,8,9)
+   grid=new WalkGrid(meshes,p.x,groundLevel(host,p.x,p.n)+p.deck,-p.n,36,8,9)
    edge=s+60
   }
-  const p=at(ref,s),y=host.ht(p.x,p.n)+p.deck
+  const p=at(ref,s),y=groundLevel(host,p.x,p.n)+p.deck
   if(!solid(p.x,-p.n,y,1.21))continue
   const v=unit(at(ref,s-1),at(ref,min(total,s+1)))
   const side=meta.side||0
@@ -261,7 +286,7 @@ function clearLane(host,path,start,end){
   const meta=ref[segment(ref,s)],p=at(ref,s)
   const v=unit(at(ref,max(0,s-1.25)),at(ref,min(total,s+1.25)))
   p.x+=v.n*moveBy;p.n-=v.x*moveBy
-  p.y=host.ht(p.x,p.n)+p.deck
+  p.y=groundLevel(host,p.x,p.n)+p.deck
   patch.push({...meta,...p,s})
  }
  points.splice(begin,last-begin+1,...patch)
@@ -292,7 +317,7 @@ class Ribbon{
   const a=at(points,max(0,u-.84)),b=at(points,min(total,u+.84))
   const v=unit(a,b)
   p.dx=v.x;p.dn=v.n
-  p.y=this.host.ht(p.x,p.n)+p.deck
+  p.y=groundLevel(this.host,p.x,p.n)+p.deck
   const i=round(p.x/4096),j=round(p.n/4096)
   const street=this.host.streets.loaded.get(i+'_'+j)
   if(street?.visible&&street.children[0]){
@@ -415,7 +440,7 @@ export class Navigator {
   const start=max(0,this.progress-10),end=min(total+1,this.progress+362)
   const lanes=new Map()
   function reserve(p){
-   p.y=host.ht(p.x,p.n)+p.deck
+   p.y=groundLevel(host,p.x,p.n)+p.deck
    // Include the footprint of a bus, plus the player's car.
    for(let i=floor((p.x-9)/18);i<=floor((p.x+9)/18);i++)
     for(let j=floor((-p.n-9)/18);j<=floor((-p.n+9)/18);j++){
@@ -546,8 +571,8 @@ export class Navigator {
   this.clear()
   this.target={...target,title}
   const id=this.serial
-  const level=Number.isFinite(target.deck)?target.deck:Number.isFinite(target.y)?target.y-host.ht(x,n):NaN
-  const query=[car.x,-car.z,car.y-host.ht(car.x,-car.z),car.u,-car.v,x,n,level]
+  const level=Number.isFinite(target.deck)?target.deck:Number.isFinite(target.y)?target.y-groundLevel(host,x,n):NaN
+  const query=[car.x,-car.z,car.y-groundLevel(host,car.x,-car.z),car.u,-car.v,x,n,level]
   this.state={
    title,status:reroute?'rerouting':'loading',message:reroute?'已偏离，重新规划中':'正在规划路线',
    remaining:initial?.remaining||0,total:initial?.total||0,turn:'straight',distance:0,
@@ -570,7 +595,7 @@ export class Navigator {
    host.wake()
    return false
   }
-  const path=routeGeometry(result.rows,result.names,(x,n)=>host.ht(x,n),car)
+  const path=routeGeometry(result.rows,result.names,(x,n)=>groundLevel(host,x,n),car)
   const last=path.points.at(-1)
   this.path=path
   path.reference=path.points.slice()
@@ -597,10 +622,10 @@ export class Navigator {
   if(state.status!=='driving')return
   const car=driver.car
   const {points,turns,total}=this.path
-  const hit=project(points,this.progress,car)
+  const hit=project(host,points,this.progress,car)
   const end=points.at(-1)
   const gap=hypot(end.x-car.x,end.n+car.z)
-  const near=abs(car.y-end.y)<1.7&&gap<clamp(end.width*.58+4,6.5,10.5)
+  const near=gap<clamp(end.width*.58+4,6.5,10.5)&&abs(car.y-groundLevel(host,end.x,end.n)-end.deck)<1.7
   const was=this.progress
   const wrong=hit.d>max(7.6,hit.width*.65+2.2)||hit.dy>1.85
   if(!wrong)this.progress=hit.s

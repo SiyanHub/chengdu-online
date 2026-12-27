@@ -1,5 +1,7 @@
 import {DriveMap,metres} from './driveMap.mjs'
 import {DriveEntry} from './driveEntry.mjs'
+import {CabInset} from './cabInset.mjs'
+import {WalkBearing} from './walkBearing.mjs'
 
 const icons={
  straight:'M12 21V3m-7 7 7-7 7 7',
@@ -111,6 +113,8 @@ export class DriveGuide{
   this.turnTop=hud.querySelector('b')
   this.turnBottom=hud.querySelector('small')
   this.line=hud.querySelector('em')
+  this.inset=new CabInset(this)
+  this.bearing=new WalkBearing(this)
   this.input.addEventListener('input',e=>{if(!e.isComposing)this.search()})
   this.input.addEventListener('compositionend',()=>this.search())
   this.input.addEventListener('keydown',e=>{
@@ -172,7 +176,7 @@ export class DriveGuide{
   this.drive.sound.stop(false)
   this.input.value=''
   this.tab='nearby'
-  this.selected=this.drive.active?this.nav.target||null:null
+  this.selected=this.drive.active?this.nav.target||null:this.bearing.point||null
   this.dialog.showModal()
   this.el('[data-dismiss]').focus({preventScroll:true})
   this.map.open(this.selected)
@@ -299,6 +303,7 @@ export class DriveGuide{
   begin.disabled=!p||this.computing
   this.notice(this.same()&&state?.status==='error'?state.message:this.play.trip.active?'开始导航将退出当前游记任务，保留已得印章':'')
   this.entry.show()
+  this.bearing.show()
  }
  async start(){
   const {nav,selected:p}=this
@@ -325,6 +330,7 @@ export class DriveGuide{
  }
  tick(){
   this.entry.tick()
+  this.bearing.tick()
   const {nav,drive,hud}=this
   const st=nav.state
   if(!drive.active||!st){
@@ -332,6 +338,7 @@ export class DriveGuide{
    return
   }
   if(hud.hidden){hud.hidden=false;this.trigger.setAttribute('aria-pressed','true')}
+  this.inset.tick()
   const ongoing=st.status==='driving',arrived=st.status==='arrived'
   let icon=st.turn||'straight',top,bottom
   if(ongoing){

@@ -247,9 +247,11 @@ export class DriveMap {
   })
  }
  gather(){
-  const {map,d,all}=this.bounds
-  const {a,b,c,y}=this.box
   const threshold=this.s<.011?8:this.s<.02?7:this.s<.042?6:this.s<.085?5:this.s<.13?4:3
+  this.visible=this.nearLinks(this.box,threshold)
+ }
+ nearLinks({a,b,c,y},threshold){
+  const {map,d,all}=this.bounds
   const list=[],keep=(k)=>{
    if(d[4*k]>c||d[4*k+1]>y||d[4*k+2]<a||d[4*k+3]<b)return
    list.push(k)
@@ -268,7 +270,7 @@ export class DriveMap {
     }
    }
   }
-  this.visible=list
+  return list
  }
  background(ctx){
   const {a,b,c,y}=this.box

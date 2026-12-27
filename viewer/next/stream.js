@@ -1,4 +1,5 @@
 import {sampleField} from './field-loader.mjs'
+import {groundJoints,roadJoints} from './navigatorCrossing.mjs'
 import {castFirst} from './picking.mjs'
 import {fieldData,dispose,get,readGLB,texture} from './render.js';
 import {applyLand} from './land.js';
@@ -13,6 +14,7 @@ async function packed(key){
 const size=4096;
 export class Tiles{
  constructor(scene,cfg,update){
+  this.roadJoints=roadJoints
   this.scene=scene;this.cfg=cfg;this.update=update;this.tiles=new Map;
   this.want=new Set;this.busy=0;this.jobs=[];this.bg=null;this.coarse={};this.mode='normal';this.on=true;
   this.errors=[];this.active=new Set;
@@ -96,6 +98,7 @@ export class Tiles{
    if(!t.land){
     const prefix='/city/v2/ground/'+key;
     const [land,control]=await Promise.all([readGLB(prefix+'.glb'),sampleField(prefix,this.cfg.fieldEncoding)]);
+    groundJoints(key,land)
     applyLand(land,control);t.land=land;
     this.scene.add(t.land);if(this.coarse[key])this.coarse[key].visible=false;
     if(this.mode==='sat'||this.review)this.styleTile(key,t);

@@ -99,6 +99,7 @@ export class Streets{
    const [g,buf]=await Promise.all([readGLB(root+'.glb'),get(root+'.bin').then(r=>r.arrayBuffer())]);
    const m=g.children[0];routeMaterial(m);
    g.userData.props=new Float32Array(buf);
+   this.tiles.roadJoints?.(k,g)
    if(!this.desired.has(k)){dispose(g);return}
    this.tiles.scene.add(g);this.loaded.set(k,g);this.token++;
   }catch(e){console.error(e);this.failed.add(k);this.tiles.errors.push('街道 '+k)}

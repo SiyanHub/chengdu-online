@@ -63,6 +63,23 @@
 #streetPlan kbd{font-size:11px;border-radius:4px;background:#e6e6e3;min-width:17px;line-height:18px}
 #streetPlan svg{width:16px;height:16px}
 #walkBar #walkPlan{color:#fefcfa}
+#driveGuide [data-mark]{margin:8px 0 -6px;font-size:13px;gap:6px;color:var(--jade);font-weight:650;height:34px;padding:0 8px 0 0}
+#driveGuide [data-mark] svg{width:17px;height:17px}
+#walkBearing{position:absolute;top:calc(var(--top) + var(--height) + 17px);left:var(--gap);display:flex;align-items:center;pointer-events:auto;max-width:275px;padding:5px 4px 5px 10px;background:#0a3836ee}
+#walkBearing button:first-child{min-width:0;flex:auto;text-align:left;gap:10px;justify-content:start;padding:5px}
+#walkBearing i{color:#adfbe6}
+#walkBearing i svg{width:26px;height:26px;stroke-width:2.7}
+#walkBearing button:last-child{height:41px;width:36px;opacity:.84}
+#walkBearing span{display:grid;min-width:0;gap:3px}
+#walkBearing :is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#walkBearing b{font-size:15px;line-height:1.4}
+#walkBearing small{font-size:11px;color:#cde8dd}
+body.interacting #walkBearing,body:has(#matches:not([hidden]),#inspect:not([hidden])) #walkBearing{display:none}
+body.walking:has(#walkBearing:not([hidden])) #walkHelp{display:none}
+@media(max-width:680px) and (min-height:471px){
+ #walkBearing{top:calc(var(--top) + var(--height) + 65px);max-width:min(265px,74vw)}
+ body.walking:has(#walkBearing:not([hidden])) #status{top:calc(var(--top) + var(--height) + 144px)}
+}
 .guideCommit [data-begin]{flex:auto;background:var(--jade);color:#fff}
 .guideCommit [data-begin]:disabled{background:#d3dbd6;color:#526860;opacity:1;cursor:default}
 .guideView{grid-area:map;position:relative;overflow:hidden;isolation:isolate;background:#ebeae2}
@@ -89,6 +106,13 @@
  box-shadow:0 4px 26px #0b1d2124
 }
 #driveTurn .guideDetail{justify-content:start;gap:13px;flex:1;min-width:0;text-align:left;min-height:80px;padding:12px 0 14px 15px}
+.cabInsetToggle{display:flex;align-items:center;gap:9px;min-height:32px;color:var(--label);font-size:12px;font-weight:550;margin:6px 0 -4px;cursor:pointer}
+.cabInsetToggle input{appearance:auto;width:16px;height:16px;accent-color:#0a7367;margin:0}
+.mapStart .cabInsetToggle{display:none}
+#driveTurn .cabInset{position:absolute;top:77px;left:0;display:block;width:100%;height:123px;pointer-events:none}
+#driveTurn:has(.cabInset:not([hidden])){padding-bottom:120px}
+#driveTurn:has(.cabInset:not([hidden])) .guideDetail:after{content:'';position:absolute;inset:77px 0 0}
+#driveTurn:has(.cabInset:not([hidden])) [data-end]{position:relative}
 #driveTurn .guideDetail i{color:#91ffee}
 #driveTurn .guideDetail svg{width:32px;height:32px;stroke-width:2.5}
 #driveTurn b{font:780 20px/1.38 var(--sans)}
@@ -105,6 +129,7 @@ body.clean #driveTurn,body:has(#driveGuide[open]) #driveTurn,body:has(#matches:n
  #driveTurn button:hover{background:#fff1}
 }
 @media(pointer:coarse),(max-width:680px){
+ .cabInsetToggle{display:none}
  #streetPlan kbd{display:none}
  #dropBar{font-size:13px;gap:7px;padding-left:11px}
  body.driving:has(#driveTurn:not([hidden])) #status{top:auto;bottom:calc(22vh + 64px);max-width:86vw;font-size:12px;padding:8px 13px}
@@ -115,6 +140,7 @@ body.clean #driveTurn,body:has(#driveGuide[open]) #driveTurn,body:has(#matches:n
  #driveTurn b{font-size:16px}
  #driveTurn small{font-size:11px}
 }
+@media(max-width:809px),(max-height:572px){.cabInsetToggle{display:none}}
 @media(max-width:720px) and (min-height:501px){
  #driveGuide{width:100%;height:100dvh;border-radius:0;--px:16px}
  .guideWrap{grid-template-columns:100%;grid-template-rows:auto minmax(100px,1fr) auto auto;grid-template-areas:"title" "map" "options" "chosen";padding-top:env(safe-area-inset-top)}

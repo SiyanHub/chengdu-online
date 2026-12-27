@@ -874,6 +874,21 @@ mod tests {
     }
 
     #[test]
+    fn no_instant_reverse_on_a_two_way_link() {
+        // A wide, straight road split at a junction still cannot supply
+        // an instantaneous change of heading for the vehicle physics.
+        let map = build(
+            &[(0, 0), (100, 0), (100, -100), (0, -100)],
+            &[(0, 1, 0), (1, 2, ONE), (2, 3, ONE), (3, 0, ONE)],
+            &[],
+        );
+        assert_eq!(map.turn_cost(0, 1), None);
+        let behind = map.route(p(77., 0.), [1., 0.], p(27., 0.)).unwrap();
+        assert!((behind.last().unwrap()[3] - 350.).abs() < 0.002);
+        assert!(behind.iter().all(|step| step[7].abs() < 91.));
+    }
+
+    #[test]
     fn forbidden_turn_depends_on_entry_arm() {
         let nodes = [(0, 0), (100, 0), (100, 100), (200, 0), (200, -100)];
         let links = [

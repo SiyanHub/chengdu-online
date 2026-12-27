@@ -62,6 +62,7 @@ export class Play{
  }
  get capture(){return !!(this.drive.active||this.life.capture||this.rail?.capture)}
  emit(type,meta){
+  if(type==='enterCar'||type==='leaveCar')this.navigation?.bearing.event(type)
   if(type!=='drive'){
    this.events.push({type,...meta})
    if(this.events.length>50)this.events.shift()
@@ -178,7 +179,10 @@ export class Play{
  }
  reset(){
   this.navigation?.close()
-  if(this.navigation)this.navigation.entry.pending=null
+  if(this.navigation){
+   this.navigation.entry.pending=null
+   if(this.navigation.bearing.point)this.navigation.bearing.set(null)
+  }
   if(this.navigator?.state)this.navigation.stop()
   this.walkers.reset()
   this.traffic.clear()
