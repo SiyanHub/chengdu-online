@@ -24,6 +24,9 @@ export function dispose(root){
 import {mkFacade} from './facade.js';
 export async function fieldData(path){
  const bitmap=await createImageBitmap(path instanceof Blob?path:await (await get(path)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+ return fieldTexture(bitmap)
+}
+export function fieldTexture(bitmap){
  const t=new T.Texture(bitmap);t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=T.NearestFilter;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;return t
 }
 export const sourceCode=s=>['doc','osm'].includes(s)?1:['cb','match','grid'].includes(s)?2:s==='floor'?3:['blend','narrow','thin','near','sky'].includes(s)?5:4;

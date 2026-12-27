@@ -10,6 +10,7 @@ import {Walking} from './walk.js';
 import {LandingTool} from './landing.js'
 import {Wayfinding,nearestStart} from './wayfinding.mjs';
 import {landings} from './landings.mjs';
+import {surfaceStats} from './field-loader.mjs'
 import {Play} from './play.js'
 import {EastRide,gatePose} from './eastRide.mjs'
 import {Flight} from './flight.mjs';
@@ -49,7 +50,7 @@ async function main(){
  c.numbers=numbers;c.estates=estates;
  const retail=new ShopList(fronts,storeListing);let currentShop=null,currentRoad=null;
  c.detail=geometry;c.fronts=fronts;c.fonts=fonts;
- c.entries=totals.entries;
+ c.entries=totals.entries;c.fieldEncoding=totals.fieldEncoding;
  Object.assign(c.sources,{sky:'形体与影像等资料估高',estate:'小区资料与照片估高',blend:'多源楼高校正估值',narrow:'狭小轮廓按比例推算',thin:'按轮廓短边修正估值',near:'邻近同形建筑参照估值',photo:'参考照片比例估算',local:'地方公开资料',evidence:'建筑资料与轮廓推算',base:'据上段起点补回底座'});
  const h=new Int16Array(buf),[l,u,step,w,depth,m]=dem;
  function ht(x,y){
@@ -211,7 +212,7 @@ async function main(){
    pose[3]=24
    lens=Math.min(95,Math.atan(Math.tan(57*Math.PI/360)*1.12/camera.aspect)*360/Math.PI)
   }
-    if(i>=69&&i!==75&&camera.aspect<1.15){
+    if(i>=69&&landmarks[i][3]<70&&camera.aspect<1.15){
      pose[3]=landmarks[i][3]
      lens=Math.min(106,Math.atan(Math.tan(lens*Math.PI/360)*1.17/camera.aspect)*360/Math.PI)
      pose[5]-=Math.min(7,(1.15-camera.aspect)*11.5)
@@ -861,7 +862,7 @@ async function main(){
   preview.finish();wake()
  })
  requestAnimationFrame(animate);
- if(params.has('qa'))window.cityQA={get view(){return [aim.x,-aim.z,distance(),bearing(),pitch(),aim.y-ht(aim.x,-aim.z)]},ctr,hit,ht,keys,light,get play(){return play},get landing(){return landingTool},get ready(){return preview.finished&&!dirty&&!ctr.engaged&&pass.settled&&!precincts.loading&&!loading&&foot.isReady&&!tiles.reviewBusy&&!tiles.farPending&&!streets.busy&&!grounds.busy&&!sport.busy&&!places.busy&&!canopy.pending&&!arch.pending&&!anim&&tiles.busy===0&&tiles.jobs.length===0},get report(){return {view:this.view,feet:foot.active?[foot.coords,foot.lastStats]:undefined,ssaa:pass.done,places:places.groups.size,courts:grounds.cache.size,sport:sport.loaded.size,streetTiles:streets.loaded.size,cars:streets.fleet.amount,streetProps:streets.lamps.p,roadLabels:streets.wordmarks.items,roadMissing:streets.wordmarks.skipped,trees:canopy.total,nearTrees:canopy.closeCount,facades:arch.total,pieces:arch.forms.p,shops:arch.signs.items,streetItems:arch.fittings.records.length,missingSigns:arch.signs.skipped,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,memory:renderer.info.memory,errors:tiles.errors}},visit,go,tiles,camera,scene,renderer,atlasUI,arch,pass,wake,foot,retail,shopVisit,precincts,showZone};
+ if(params.has('qa'))window.cityQA={surfaceStats,get view(){return [aim.x,-aim.z,distance(),bearing(),pitch(),aim.y-ht(aim.x,-aim.z)]},ctr,hit,ht,keys,light,get play(){return play},get landing(){return landingTool},get ready(){return preview.finished&&!dirty&&!ctr.engaged&&pass.settled&&!precincts.loading&&!loading&&foot.isReady&&!tiles.reviewBusy&&!tiles.farPending&&!streets.busy&&!grounds.busy&&!sport.busy&&!places.busy&&!canopy.pending&&!arch.pending&&!anim&&tiles.busy===0&&tiles.jobs.length===0},get report(){return {view:this.view,feet:foot.active?[foot.coords,foot.lastStats]:undefined,ssaa:pass.done,places:places.groups.size,courts:grounds.cache.size,sport:sport.loaded.size,streetTiles:streets.loaded.size,cars:streets.fleet.amount,streetProps:streets.lamps.p,roadLabels:streets.wordmarks.items,roadMissing:streets.wordmarks.skipped,trees:canopy.total,nearTrees:canopy.closeCount,facades:arch.total,pieces:arch.forms.p,shops:arch.signs.items,streetItems:arch.fittings.records.length,missingSigns:arch.signs.skipped,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,memory:renderer.info.memory,errors:tiles.errors}},visit,go,tiles,camera,scene,renderer,atlasUI,arch,pass,wake,foot,retail,shopVisit,precincts,showZone};
  if(distance()>850||params.has('panorama'))tiles.background().catch(e=>{console.warn(e);flash('全域底图加载失败')})
  
 }

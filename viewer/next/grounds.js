@@ -1,5 +1,5 @@
 import {LinearFilter} from 'three'
-import {fieldData} from './render.js'
+import {sampleField} from './field-loader.mjs'
 /* Fine ground materials, sampled only for the tiles near the observer. These
    distance fields are presentation layers. They never modify a source way. */
 export class Grounds {
@@ -17,7 +17,7 @@ export class Grounds {
     near.add(k)
     if(!cache.has(k)&&!this.waiting.has(k)&&!this.failed.has(k)&&!moving){
      this.waiting.add(k)
-     fieldData('/city/v2/courts/'+k+'.png').then(tex=>{
+     sampleField('/city/v2/courts/'+k,tiles.cfg.fieldEncoding).then(tex=>{
       tex.minFilter=tex.magFilter=LinearFilter;tex.needsUpdate=true
       cache.set(k,tex)
      }).catch(e=>{console.warn(e);this.failed.add(k);this.tiles.errors.push('courts/'+k)})

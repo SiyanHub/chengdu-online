@@ -16,6 +16,7 @@ export async function installCore(payload){
  api=engine;moduleCore=module
 }
 export const canFabricate=()=>!!api?.cd_write
+export const fieldModule=()=>moduleCore
 export const workshop=()=>new WebAssembly.Instance(moduleCore,{}).exports
 export async function startCore(native,config,metadata,relief){
  if(!native||new URLSearchParams(location.search).has('compat'))return

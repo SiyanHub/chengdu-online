@@ -8,6 +8,7 @@ use std::cell::RefCell;
 #[derive(Default)]
 struct Engine{
  input:Vec<u8>,
+ mask:Vec<u8>,
  grid:Vec<Tile>,
  relief:Relief,
  coords:[f64;2],
@@ -27,6 +28,13 @@ pub extern "C" fn cd_alloc(n:usize)->*mut u8{
  STATE.with_borrow_mut(|s|{
    s.input.resize(n,0);
    s.input.as_mut_ptr()
+ })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn cd_unpack_field()->*const u8{
+ STATE.with_borrow_mut(|s|{
+   if crate::fields::unpack(&s.input,&mut s.mask).is_some(){s.mask.as_ptr()}
+   else{std::ptr::null()}
  })
 }
 #[unsafe(no_mangle)]
