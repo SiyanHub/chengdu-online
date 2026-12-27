@@ -3,7 +3,7 @@ const icons={rail:TrainFront,book:BookOpen,bench:Armchair,bulb:Lightbulb,ball:Vo
 export const icon=k=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k].map(([t,attrs])=>'<'+t+' '+Object.entries(attrs).map(([key,v])=>key+'="'+v+'"').join(' ')+'/>').join('')+'</svg>';
 const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q)),pad=n=>String(n).padStart(2,'0');
 import {extraInfo} from './itinerary.mjs';
-const names=[
+export const names=[
  ['锦江区','Chengdu IFS',1],['城市原点','Tianfu Square',1],['成华区','Panda Tower',1],
  ['高新区','Financial City',1],['高新区','Global Center',1],['锦江','Anshun Bridge',2],
  ['青羊区','Kuanzhai Alley',2],['武侯区','Wuhou Shrine',2],['成华区','East Station',3],

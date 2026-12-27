@@ -8,9 +8,9 @@ export const pause=ms=>new Promise(r=>setTimeout(r,ms))
 export async function openBrowser(){
  return chromium.launch({executablePath:process.env.BROWSER||bin+'/'+fs.readdirSync(bin).find(n=>/^chromium-\d+/.test(n))+'/chrome-win64/chrome.exe',headless:true,args:['--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-backgrounding-occluded-windows','--force-color-profile=srgb']})
 }
-export async function setup(browser,width,height){
+export async function setup(browser,width,height,options={}){
  let errors=[];
- const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:Number(process.env.DPR||1)})
+ const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:Number(process.env.DPR||1),...options})
  page.on('pageerror',e=>{console.log('ERROR',e.message,e.stack?.slice(0,220));errors.push(e.message)})
  page.on('console',m=>{if(m.type()==='error'||(m.type()==='warning'&&!m.text().includes('GPU stall'))){console.log(m.type(),m.text().slice(0,1800));if(m.type()==='error')errors.push(m.text().slice(0,620))}})
  page.on('requestfailed',rq=>{if(!rq.failure()?.errorText?.includes('ERR_ABORTED'))console.log(rq.url(),rq.failure())})

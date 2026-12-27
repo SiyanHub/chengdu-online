@@ -1,0 +1,175 @@
+/* Destination picker. Keep the scene completely still behind the road plan. */
+#driveGuide{
+ --paper:#fffdf9;--jade:#096861;--brick:#b94429;--label:#606c6a;--rule:#d9dfdb;
+ --px:23px;color-scheme:light;background:var(--paper);color:#1f3333;
+ width:min(1276px,94vw);height:min(854px,89dvh);max-width:none;max-height:none;
+ padding:0;margin:auto;border:0;border-radius:21px;overflow:hidden;
+ box-shadow:0 23px 92px #03101e5e;font:500 14px/1.5 var(--sans);font-variant-numeric:tabular-nums
+}
+#driveGuide::backdrop{background:#0e1922a3;backdrop-filter:blur(9px)}
+#driveGuide button:focus-visible,#driveGuide canvas:focus-visible{outline:2px solid #c4563a;outline-offset:-2px}
+#driveGuide button{transition:background .18s,color .18s;letter-spacing:normal}
+.guideWrap{
+ height:100%;display:grid;
+ grid-template-columns:clamp(304px,30%,377px) minmax(0,1fr);
+ grid-template-rows:auto minmax(0,1fr) auto;
+ grid-template-areas:"title map" "options map" "chosen map"
+}
+.guidePlace{grid-area:title;padding:18px var(--px) 0}
+.guideHeading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#driveGuideTitle{font:760 25px/1.45 var(--serif);letter-spacing:.035em;color:#142d2d}
+.guideHeading button,.guideFind button,.guidePick button{width:39px;height:39px;border-radius:50%}
+.guideHeading button{margin-right:-6px;color:#43534f}
+.guideHeading svg{width:21px;height:21px}
+.guideFind{margin:14px 0 0;background:#f2f2ed;border:1px solid transparent;display:flex;gap:9px;align-items:center;border-radius:12px;height:47px;padding:0 4px 0 13px;color:#61706b}
+.guideFind:focus-within{border-color:var(--jade);box-shadow:0 0 0 2px #105a5019;background:#fff}
+.guideFind>svg{flex:none}
+.guideFind input{height:100%;color:#233633;font:530 14px var(--sans);min-width:0;flex:1;user-select:text}
+.guideFind input::placeholder{color:#67726f}
+.guideFind input::-webkit-search-cancel-button{display:none}
+.guideOptions{grid-area:options;display:flex;min-height:0;min-width:0;flex-direction:column}
+.guideTabs{display:flex;gap:24px;flex:none;margin:0 var(--px) 7px;border-bottom:1px solid var(--rule)}
+.guideTabs button{position:relative;height:46px;color:var(--label);border-radius:0;padding:3px 0 0;font-size:13px}
+.guideTabs button[aria-pressed=true]{font-weight:740;color:var(--jade)}
+.guideTabs button[aria-pressed=true]:after{position:absolute;content:"";height:3px;inset:auto 0 -1px;background:currentColor;border-radius:5px}
+#driveResults{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 calc(var(--px) - 9px) 11px;min-height:0;flex:1;scrollbar-color:#9bada6 transparent}
+#driveResults p{display:flex;align-items:center;justify-content:center;height:100%;text-align:center;font-size:13px;padding:0 12px;color:var(--label)}
+#driveResults .guideResult{display:flex;justify-content:start;gap:12px;width:100%;padding:9px;margin:0 0 2px;border-radius:11px;text-align:left}
+.guideResult i{height:41px;width:41px;border-radius:11px;background:#eef0eb;overflow:hidden;color:#496861}
+.guideResult i img{height:100%;width:100%;object-fit:cover}
+.guideResult span,.guidePick>div,.guideDetail span{min-width:0;flex:auto;display:grid;gap:2px}
+.guideResult b,.guideResult small,.guidePick strong,.guidePick small,#driveTurn :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guideResult b{font-size:14px;font-weight:640}
+.guideResult small,.guideResult em,.guidePick small{font:500 12px/1.5 var(--sans);color:var(--label)}
+.guideResult em{flex:none}
+.guideResult[aria-pressed=true]{background:#e2f0e9;color:#0c5850}
+.guideResult[aria-pressed=true] i{background:#c8e4d7}
+.guideTo{grid-area:chosen;border-top:1px solid var(--rule);padding:17px var(--px) 21px;min-width:0;align-self:end;background:var(--paper)}
+.guidePick{display:flex;align-items:center;gap:11px}
+.guidePick i{color:var(--brick)}
+.guidePick i svg{width:23px;height:23px}
+.guidePick strong{font-size:16px;line-height:1.47}
+.guidePick button{background:#f0f1eb;color:#4a605c}
+.guidePick button[aria-pressed=true]{color:var(--brick);background:#f9eae2}
+.guidePick button[aria-pressed=true] svg{fill:currentColor}
+.guideNote{margin-top:10px;color:#9c482d;font-size:12px;line-height:1.6}
+.guideCommit{margin:14px 0 0;display:flex;gap:9px}
+.guideCommit button{height:47px;font-size:15px;font-weight:680;border-radius:12px}
+.guideCommit [data-stop]{flex:0 0 37%;background:#f2eeea;color:#773922}
+.guideCommit [data-on-foot]{flex:1;background:#e2eeea;color:#095049}
+.guideCommit [data-on-foot]:disabled{background:#e6e9e3;color:#535c58;opacity:1;cursor:default}
+.mapStart .guideCommit [data-begin]{flex:1}
+#streetPlan{gap:6px;background:#fff;color:#192f2e;height:34px;padding:0 12px;font-size:13px}
+#streetPlan kbd{font-size:11px;border-radius:4px;background:#e6e6e3;min-width:17px;line-height:18px}
+#streetPlan svg{width:16px;height:16px}
+#walkBar #walkPlan{color:#fefcfa}
+.guideCommit [data-begin]{flex:auto;background:var(--jade);color:#fff}
+.guideCommit [data-begin]:disabled{background:#d3dbd6;color:#526860;opacity:1;cursor:default}
+.guideView{grid-area:map;position:relative;overflow:hidden;isolation:isolate;background:#ebeae2}
+.guideView canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.guideView canvas:active{cursor:grabbing}
+.guideView:after{content:'';pointer-events:none;position:absolute;inset:0;box-shadow:inset 1px 0 #152d2211}
+.guideZoom{position:absolute;right:18px;bottom:47px;display:grid;background:var(--paper);border-radius:12px;box-shadow:0 3px 12px #19393a20,0 0 0 1px #0001}
+.guideZoom button{width:43px;height:44px;color:#304644}
+.guideZoom button+button{box-shadow:0 -1px #0001}
+.guideZoom [data-center]{color:var(--jade)}
+.guideRose{display:grid;justify-items:center;position:absolute;pointer-events:none;top:18px;right:18px;padding:3px;width:44px;background:#fffdfaeb;border-radius:14px;box-shadow:0 2px 10px #1c352e18;gap:1px;height:55px}
+.guideRose span{font-weight:750;font-size:12px}
+.guideRose i{width:16px;height:21px;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%);background:linear-gradient(90deg,#a23e28 50%,#d26143 50%)}
+.driveBar,.guideCredits{position:absolute;bottom:13px;font-size:11px;line-height:1.45;background:#fffef8ce;padding:2px 6px;border-radius:4px;pointer-events:none;color:#3b5150}
+.guideCredits{right:18px}
+.driveBar{left:17px;display:flex;flex-direction:column;align-items:center;font-weight:660;gap:1px}
+.driveBar:after{content:'';width:var(--scale,48px);border:solid #395451;border-width:0 1.5px 2px;height:4px}
+.mapWait{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#182f32ed;padding:8px 19px;border-radius:25px;color:#fff;font-size:13px;white-space:nowrap;pointer-events:none}
+#driveTurn{
+ position:absolute;top:calc(var(--top) + var(--height) + 18px);left:var(--gap);
+ width:clamp(241px,22vw,298px);display:flex;align-items:stretch;gap:0;
+ pointer-events:auto;overflow:hidden;color:#fff;background:#063e3beF;
+ border:1px solid #fff3;backdrop-filter:blur(15px);border-radius:17px;
+ box-shadow:0 4px 26px #0b1d2124
+}
+#driveTurn .guideDetail{justify-content:start;gap:13px;flex:1;min-width:0;text-align:left;min-height:80px;padding:12px 0 14px 15px}
+#driveTurn .guideDetail i{color:#91ffee}
+#driveTurn .guideDetail svg{width:32px;height:32px;stroke-width:2.5}
+#driveTurn b{font:780 20px/1.38 var(--sans)}
+#driveTurn small{font:540 12px/1.54 var(--sans);color:#d8eee8}
+#driveTurn [data-end]{width:40px;color:#d8eee8}
+#driveTurn em{position:absolute;inset:auto 0 0;height:3px;background:#87edd0;transform-origin:left;pointer-events:none}
+#driveTurn[data-status=error]{background:#793c2c}
+#driveTurn[data-status=error] .guideDetail i{color:#fff}
+#driveTurn[data-status=arrived] .guideDetail i{color:#ffb480}
+body.clean #driveTurn,body:has(#driveGuide[open]) #driveTurn,body:has(#matches:not([hidden])) #driveTurn{display:none}
+@media(hover:hover){
+ #driveResults .guideResult:hover,.guideZoom button:hover,.guideHeading button:hover,.guideFind button:hover{background:#e8eeea}
+ .guideCommit [data-begin]:enabled:hover{background:#075349}
+ #driveTurn button:hover{background:#fff1}
+}
+@media(pointer:coarse),(max-width:680px){
+ #streetPlan kbd{display:none}
+ #dropBar{font-size:13px;gap:7px;padding-left:11px}
+ body.driving:has(#driveTurn:not([hidden])) #status{top:auto;bottom:calc(22vh + 64px);max-width:86vw;font-size:12px;padding:8px 13px}
+ #driveTurn{top:calc(var(--cabTop) + 57px);left:auto;right:var(--gap);border-radius:14px;width:clamp(164px,52vw,237px)}
+ #driveTurn .guideDetail{min-height:63px;padding:8px 0 10px 12px;gap:8px}
+ #driveTurn .guideDetail svg{width:25px;height:25px}
+ #driveTurn [data-end]{width:34px}
+ #driveTurn b{font-size:16px}
+ #driveTurn small{font-size:11px}
+}
+@media(max-width:720px) and (min-height:501px){
+ #driveGuide{width:100%;height:100dvh;border-radius:0;--px:16px}
+ .guideWrap{grid-template-columns:100%;grid-template-rows:auto minmax(100px,1fr) auto auto;grid-template-areas:"title" "map" "options" "chosen";padding-top:env(safe-area-inset-top)}
+ .guidePlace{padding:10px var(--px) 12px}
+ .guideHeading{margin-bottom:5px}
+ #driveGuideTitle{font-size:21px}
+ .guideFind{margin-top:0;height:43px}
+ .guideFind input{font-size:16px}
+ .guideTabs{margin-bottom:6px}
+ .guideTabs button{height:40px;font-size:14px}
+ #driveResults{display:flex;flex:auto;gap:5px;scroll-snap-type:x proximity;scrollbar-width:none;padding:0 var(--px) 5px}
+ #driveResults p{width:100%;height:58px}
+ #driveResults .guideResult{width:auto;flex:0 0 auto;max-width:77vw;gap:9px;scroll-snap-align:center;background:#f2f2ee}
+ #driveResults .guideResult[aria-pressed=true]{background:#d5e9df}
+ .guideResult em{margin-left:4px}
+ .guideTo{padding:11px var(--px) max(14px,env(safe-area-inset-bottom))}
+ .guidePick strong{font-size:15px}
+ .guideCommit,.guideNote{margin-top:8px}
+ .guideCommit button{height:43px}
+ .guideCredits,.driveBar{bottom:7px;font-size:10px}
+ .guideZoom{right:12px;bottom:34px}
+ .guideRose{top:12px;right:12px}
+ .mapWait{font-size:12px;padding:7px 12px}
+}
+@media(max-width:680px) and (min-height:471px){
+ #driveTurn{right:calc(var(--gap) + 49px);top:calc(var(--cabTop) + 54px);width:clamp(157px,49vw,227px)}
+}
+@media(max-width:384px) and (min-height:471px){
+ #driveTurn{top:calc(var(--cabTop) + 92px);width:56vw;right:var(--gap)}
+}
+@media(pointer:coarse) and (max-width:465px){#walkBar #lookLevel{display:none}}
+@media(pointer:coarse) and (max-width:435px){#walkBar #walkLink{display:none}}
+@media(max-width:360px){#dropBar>i,#streetPlan svg{display:none}#streetPlan{padding:0 9px}}
+@media(max-height:570px){
+ #driveGuide{width:100%;height:100dvh;border-radius:0;--px:13px}
+ .guideWrap{grid-template-columns:clamp(260px,37%,310px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"title map" "options map" "chosen map"}
+ .guidePlace{padding-top:5px;padding-bottom:0}
+ #driveGuideTitle{font-size:19px}
+ .guideHeading{margin:0}
+ .guideFind{height:37px;margin-top:2px}
+ .guideTabs{margin-bottom:3px}
+ .guideTabs button{height:34px}
+ #driveResults{display:block;padding-bottom:5px}
+ #driveResults .guideResult{padding:5px;width:100%;max-width:100%}
+ .guideResult i{height:36px;width:36px}
+ .guideResult b{font-size:13px}
+ .guideTo{padding:8px var(--px)}
+ .guidePick strong{font-size:14px}
+ .guideCommit,.guideNote{margin-top:5px}
+ .guideCommit button{height:39px;font-size:14px}
+ .guideZoom button{width:38px;height:38px}
+ .guideRose{top:7px;right:18px}
+ #driveTurn .guideDetail{min-height:54px}
+}
+@media(max-height:490px) and (pointer:coarse){
+ #driveTurn{top:var(--cabTop);left:50%;right:auto;transform:translateX(-50%);width:clamp(177px,30vw,231px)}
+ #driveTurn .guideDetail{padding-left:8px}
+}

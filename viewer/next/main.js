@@ -12,6 +12,9 @@ import {Wayfinding,nearestStart} from './wayfinding.mjs';
 import {landings} from './landings.mjs';
 import {surfaceStats} from './field-loader.mjs'
 import {Play} from './play.js'
+import {Navigator} from './navigator.mjs'
+import {driveIndex} from './driveIndex.mjs'
+import {DriveGuide} from './driveGuide.mjs'
 import {EastRide,gatePose} from './eastRide.mjs'
 import {Flight} from './flight.mjs';
 import {cityEngine} from './engine.mjs';
@@ -633,7 +636,7 @@ async function main(){
   focusPoint(e)
  };
  window.addEventListener('keydown',e=>{
-  if($('journal').open)return
+  if($('journal').open||play?.navigation?.openNow)return
   if(e.key==='Escape'){
    if(ctr.holding){ctr.stop();keys.clear();return}
    if(landingTool?.active){landingTool.stop();return}
@@ -735,7 +738,13 @@ async function main(){
  host.railJourney={id:'rail',mark:'旅',title:'东站发车',place:'成都东站',icon:'rail',hour:'day',pose:gatePose,
   hint:'从 B15 检票',desc:'走到黄线内，等列车进站',range:10}
  host.rail=new EastRide(host)
+ host.makeNavigator=driver=>new Navigator(host,driver)
  play=new Play(host)
+ play.navigation=new DriveGuide(play,driveIndex({
+  landmarks,landings,whole,districts:c.districts,roads:wayfinding,precincts,estates,
+  inside:({x,n})=>ctx.isPointInPath(outlinePath,mapx(x),mapy(n)),
+  fromGeo:(lon,lat)=>local(lon,lat,c.origin),book:gazetteer,locations:()=>locations,searchable
+ }))
  let t0=0,lastMove=-1000
  const seenAt=new T.Vector3(),facing=new T.Quaternion()
  function changing(t){
@@ -853,6 +862,7 @@ async function main(){
  if(['sat','source','home'].includes(params.get('layer')))mode=params.get('layer');
  style();
  if(params.get('play')==='book')play.trip.open()
+ else if(params.get('play')==='map')play.navigation.open()
  else if(params.has('play')&&play.trip.start(params.get('play'),params.get('route'))){}
  else if(shop&&!shop.blocked||params.has('walk')){
   foot.start(exact?v:null)

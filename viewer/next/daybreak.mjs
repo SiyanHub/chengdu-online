@@ -83,6 +83,9 @@ export class EarlyFrames{
   world.traverseVisible(o=>{
    if(!o.isMesh||o.renderOrder===-999)return
    const a=o.material
+   // The controlled car, contact shadow and route are already interactive
+   // during shader warm-up. Preserve only their opted-in materials.
+   if(a?.userData?.drivePreview)return
    // Use the orchard atlas and the real leaf cutouts even in preview.
    // Rendering these through a flat, opaque override produces green cards.
    if(a?.isMeshLambertMaterial&&a.alphaTest>0&&a.map&&o.isInstancedMesh)return

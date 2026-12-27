@@ -15,6 +15,7 @@ export class Play{
   host.emit=(type,meta)=>this.emit(type,meta)
   this.events=[]
   this.drive=new Driving(host)
+  this.navigator=host.makeNavigator?.(this.drive)
   this.life=new StreetLife(host)
   this.activeType='';this.last=0;this.action=null
   this.button=$('useNearby')
@@ -147,12 +148,14 @@ export class Play{
   this.marker.style.transform='translate('+Math.round((p.x+1)*innerWidth*.5)+'px,'+Math.round((1-p.y)*innerHeight*.5)+'px)'
  }
  tick(dt){
-  if(this.trip.openNow)return true
+  if(this.trip.openNow||this.navigation?.openNow)return true
   if(!this.foot.active||this.foot.pending)return false
   const d=this.drive
   if(this.rail?.active)this.rail.tick(dt)
   else if(d.active)d.tick(dt)
   else this.life.tick(dt)
+  this.navigator?.tick(dt)
+  this.navigation?.tick()
   this.syncStreet()
   if(this.traffic.enabled)this.traffic.tick(dt,d)
   if(this.walkers.enabled)this.walkers.tick(dt,d)
@@ -174,6 +177,9 @@ export class Play{
   return true
  }
  reset(){
+  this.navigation?.close()
+  if(this.navigation)this.navigation.entry.pending=null
+  if(this.navigator?.state)this.navigation.stop()
   this.walkers.reset()
   this.traffic.clear()
   if(this.rail?.active)this.rail.exit()

@@ -189,6 +189,7 @@ export class Streets{
     const id=kind===1?key+':'+i:null
     if(id&&garage.hidden(id))continue
     if(this.traffic?.reserved(b,i,x,y,z))continue
+    if(this.navigation?.reserved(b,i,x,y,z,id))continue
     if(!v.add(x,y,z,angle,kind,u,n<=2&&d<610,0,0,d<62&&(x-cam.x)**2+(z-cam.z)**2<37**2))continue
     if(id)garage.observe(id,x,y,z,angle,u)
     spots.push([x,y,z,6.47,10,kind===1?5.08:7.73,angle])

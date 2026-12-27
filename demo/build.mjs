@@ -43,7 +43,7 @@ for(const name of ['THREE','LUCIDE']){
  const path='viewer/'+name+'-LICENSE.txt'
  out(path,read(path))
 }
-for(const file of readdirSync(v).filter(n=>n.endsWith('.css')&&n!=='eastRide.css'||n==='seal.svg'))out(v+file,read(v+file))
+for(const file of readdirSync(v).filter(n=>n.endsWith('.css')&&!['eastRide.css','driveGuide.css'].includes(n)||n==='seal.svg'))out(v+file,read(v+file))
 out(v+'stage.css',read('demo/stage.css'))
 const page=utf(v+'index.html').replaceAll('\r','')
 function section(a,b){
@@ -56,6 +56,7 @@ const pref=section('<!doctype',' <div id="lookup">')
  .replace('成都 Online · 三维城市模型','成都 Online · 灯下锦里')
  .replace('成都三维地图','灯下锦里互动街区')
  .replace('<link rel="stylesheet" href="./eastRide.css">','')
+ .replace('<link rel="stylesheet" href="./driveGuide.css">','')
  .replace('</head>','<link rel="stylesheet" href="./stage.css">\n</head>')
 const widgets=section('<aside id="inspect"','<div id="geoTools">')
  .replaceAll('查看全市','俯瞰整个街区').replace(/ *<button id="ruler"[^\n]+\n/,'')
@@ -73,7 +74,7 @@ const html=pref+
  section('<button class="glass" id="returnUI"',' <h2>成都三维城市模型')+
  '<h2>灯下锦里</h2><p>在街区里散步，或按 M 打开游记，挑个挑战。每米按真实尺度建模。武侯祠、锦里与安顺廊桥在这里相邻，位置和街道按游戏编排。</p>\n'+
  section(' <h3>自由飞行',' <p>也可输入').replace('<span>聚焦建筑</span><b>选中后 F / 双击</b>','<span>聚焦</span><b>双击目标</b>')+
- section('<h3>成都游记','<h3>查找楼栋')+
+ section('<h3>成都游记','<h3>查找楼栋').replace(/<p class="guideHelp">.*?<\/p>/,'')+
  '<a href="/SOURCES.md" target="_blank" rel="noopener">资料与署名 <i data-icon="arrow"></i></a>\n'+
  page.slice(page.lastIndexOf('</dialog>')).replace('正在载入三维模型','正在点亮锦里古街')
 out(v+'index.html',html)

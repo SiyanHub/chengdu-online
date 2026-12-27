@@ -205,6 +205,7 @@ function registration(slot){
 let atlas
 function enamel(color,lights,parked=false){
  const m=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:73,specular:0x232629})
+ m.userData.drivePreview=true
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,env,{uFinishColor:{value:new T.Color(color)},uRunning:{value:lights},uRegistration:{value:parked?(atlas??=registration()):null}})
   const varying='varying float vFinish;varying vec3 vLocalPosition,vPaint;varying vec2 vPlate;\n'
@@ -292,6 +293,7 @@ export class DriverCar{
    fragmentShader:'varying vec2 p;void main(){vec2 v=max(vec2(0.),abs(p)-vec2(.282,.202));float a=1.-smoothstep(.01,.205,length(v));gl_FragColor=vec4(.008,.01,.015,.67*a);}',
    transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-3
   }))
+  shadow.material.userData.drivePreview=true
   shadow.position.y=.025;root.add(shadow)
  }
  update(car,on,braking,lean,load){
