@@ -156,8 +156,12 @@ body.clean :is(#fieldTask,#sightFrame,#roadPin),body:not(.walking) :is(#fieldTas
  body.driving.journey .carActions{right:calc(var(--gap) + 54px)}
  body.driving.journey .carScale{margin:6px 0}
 }
-@media(max-width:386px) and (min-height:491px){
- body.driving.journey .carActions{right:var(--gap);top:calc(var(--top) + 162px)}
+@media(max-width:436px) and (min-height:471px){
+ body.driving.journey:not(.cabJob) #fieldTask{max-width:calc(100vw - 2 * var(--gap) - 109px)}
+ body.driving.journey:not(.cabJob) .carActions{right:calc(var(--gap) + 50px);top:calc(var(--top) + 56px)}
+ body.driving.journey:not(.cabJob) .carSwitches{flex-direction:column}
+ body.driving.journey:not(.cabJob) .carSwitches button{height:39px}
+ body.driving.journey:not(.cabJob) #driveTurn{top:calc(var(--top) + 207px);right:var(--gap)}
 }
 @media(max-height:490px) and (pointer:coarse){
  body.driving.journey .carInstruments{width:92px;bottom:calc(var(--thumb) + 71px)}

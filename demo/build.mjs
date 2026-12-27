@@ -43,7 +43,7 @@ for(const name of ['THREE','LUCIDE']){
  const path='viewer/'+name+'-LICENSE.txt'
  out(path,read(path))
 }
-for(const file of readdirSync(v).filter(n=>n.endsWith('.css')&&n!=='driveGuide.css'||n==='seal.svg'))out(v+file,read(v+file))
+for(const file of readdirSync(v).filter(n=>n.endsWith('.css')&&!['driveGuide.css','cabJob.css'].includes(n)||n==='seal.svg'))out(v+file,read(v+file))
 out(v+'stage.css',read('demo/stage.css'))
 const page=utf(v+'index.html').replaceAll('\r','')
 function section(a,b){
@@ -56,6 +56,7 @@ const pref=section('<!doctype',' <div id="lookup">')
  .replace('成都 Online · 三维城市模型','成都 Online · 蓉城漫游')
  .replace('成都三维地图','蓉城漫游互动街区')
  .replace('<link rel="stylesheet" href="./driveGuide.css">','')
+ .replace('<link rel="stylesheet" href="./cabJob.css">','')
  .replace('</head>','<link rel="stylesheet" href="./stage.css">\n</head>')
 const widgets=section('<aside id="inspect"','<div id="geoTools">')
  .replaceAll('查看全市','俯瞰整个街区').replace(/ *<button id="ruler"[^\n]+\n/,'')

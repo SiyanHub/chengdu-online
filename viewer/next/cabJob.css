@@ -1,0 +1,33 @@
+/* The job card and the standard driving directions share the viewport. */
+body.cabJob #goalName{color:#ffda89}
+body.cabJob #goalBar{background:#ffca61}
+body.cabJob.cabNear #goalBar,body.cabReview #goalBar{background:#68eac0}
+body.cabJob.driving #fieldTask{left:auto;right:var(--gap)}
+body.cabJob.driving #goalStep,body.cabJob #goalDesc{letter-spacing:0;font-variant-numeric:tabular-nums}
+body.cabJob.cabNear #driveTurn[data-status="arrived"]{display:none}
+body.cabJob.cabReview #fieldTask{background:#123f3ced}
+@media(pointer:coarse),(max-width:680px){
+ body.cabJob.driving #fieldTask{left:var(--gap);right:auto;width:198px}
+ body.cabJob.driving #goalStep{font-size:14px;line-height:1.5}
+}
+@media(max-width:680px) and (min-height:491px){
+ body.cabJob.driving #fieldTask{width:clamp(128px,calc(100vw - 213px),210px);padding-inline:10px}
+ body.cabJob.driving #goalName{font-size:12px;letter-spacing:0}
+ body.cabJob.driving #driveTurn{right:var(--gap);width:clamp(145px,47vw,227px);top:calc(var(--top) + 168px)}
+ body.cabJob.driving .carActions{top:calc(var(--top) + 73px);right:calc(var(--gap) + 49px)}
+ body.cabJob.driving #streetPlan svg{display:block}
+ body.cabJob.driving #streetPlan{padding:0}
+}
+@media(max-width:370px) and (min-height:491px){
+ body.cabJob.driving #fieldTask{padding-inline:8px}
+ body.cabJob.driving #questGlyph{display:none}
+ body.cabJob.driving #goalName{font-size:11px;margin-inline:0}
+ body.cabJob.driving .carSwitches button{width:33px}
+ body.cabJob.driving #goalStep{font-size:13px}
+ body.cabJob.driving #driveTurn{width:188px}
+}
+@media(max-height:490px){
+ body.cabJob.driving #fieldTask{width:188px;padding:5px 10px 10px}
+ body.cabJob.driving #goalStep{line-height:1.5}
+ body.cabJob.driving #driveTurn{width:188px}
+}

@@ -451,6 +451,10 @@ export class Navigator {
     }
   }
   for(let s=start;s<=end;s+=1.39)reserve(at(points,s))
+  // At a brief curb stop, reserve the next few seconds of the same lane
+  // before the player can see parked scenery beyond the current endpoint.
+  if(end>=total&&this.path.departure)
+   for(const p of this.path.departure)reserve({...p})
   // Allow room to brake or reroute after missing a turn. Apply the
   // extension only to traffic aligned with the incoming lane.
   for(const turn of this.path.turns){
@@ -596,6 +600,7 @@ export class Navigator {
    return false
   }
   const path=routeGeometry(result.rows,result.names,(x,n)=>groundLevel(host,x,n),car)
+  if(typeof target.approach==='function')target.approach(path,car)
   const last=path.points.at(-1)
   this.path=path
   path.reference=path.points.slice()

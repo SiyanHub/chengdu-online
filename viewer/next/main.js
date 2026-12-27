@@ -14,6 +14,7 @@ import {surfaceStats} from './field-loader.mjs'
 import {Play} from './play.js'
 import {Navigator} from './navigator.mjs'
 import {driveIndex} from './driveIndex.mjs'
+import {CabJob,cabJourney} from './cabJob.mjs'
 import {DriveGuide} from './driveGuide.mjs'
 import {EastRide,gatePose} from './eastRide.mjs'
 import {Flight} from './flight.mjs';
@@ -740,6 +741,8 @@ async function main(){
   hint:'从 B15 检票',desc:'走到黄线内，等列车进站',range:10}
  host.rail=new EastRide(host)
  host.makeNavigator=driver=>new Navigator(host,driver)
+ host.cabJourney=cabJourney
+ host.makeCab=p=>new CabJob(p)
  play=new Play(host)
  play.navigation=new DriveGuide(play,driveIndex({
   landmarks,landings,whole,districts:c.districts,roads:wayfinding,precincts,estates,

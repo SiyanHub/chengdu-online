@@ -30,6 +30,7 @@ export class Play{
   })
   this.marker=$('usable')
   this.trip=new Journal(this)
+  this.cab=host.makeCab?.(this)
   this.table=new TeaTable(this)
   this.walkers=new Walkers(host,{enabled:false})
   this.visitors=createVisitors(host)
@@ -62,7 +63,7 @@ export class Play{
  syncStreet(){
   const id=this.trip.active?.id
   const on=this.foot.active&&!this.rail?.active&&!document.body.classList.contains('clean')&&id!=='photo'&&id!=='drive'&&$('streets')?.checked!==false
-  const traffic=on&&this.activity.traffic,walkers=on&&this.activity.walkers
+  const traffic=on&&id!=='cab'&&this.activity.traffic,walkers=on&&this.activity.walkers
   if(this.traffic.enabled!==traffic){
    this.traffic.enabled=traffic
    if(!traffic)this.traffic.clear()
@@ -83,13 +84,17 @@ export class Play{
   if(!this.foot.active||this.foot.pending||this.drive.active||this.rail?.active)return
   if(this.life.active)this.life.exit()
   this.host.dismiss()
+  if(this.cab?.returning())return
   this.drive.call()
   this.update()
  }
  probe(){
   const d=this.drive,l=this.life,f=this.foot
   if(!f.active||f.pending)return null
-  if(d.active)return {owner:d,...d.probe()}
+  if(d.active){
+   const stop=this.cab?.probe()
+   return stop?{owner:this.cab,...stop}:{owner:d,...d.probe()}
+  }
   if(l.active)return {owner:l,...l.probe()}
   const train=this.rail?.probe()
   if(train)return {owner:this.rail,...train}

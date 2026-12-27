@@ -16,6 +16,8 @@ function load(){
   return v&&typeof v==='object'&&!Array.isArray(v)?v:{}
  }catch{return {}}
 }
+const stampMetric=(record,key,max)=>Math.min(max,Math.max(0,Math.round(Number(record?.[key])||0)))
+const special=id=>['rail','table','cab'].includes(id)
 const keyFor=(j,i)=>j.id==='drive'?'drive'+i:j.id
 const icons=(h,n)=>'<i>'+h.icon(n)+'</i>'
 export class Journal{
@@ -96,8 +98,9 @@ export class Journal{
   $('bookCounter').innerHTML='<strong>'+n+'</strong> / '+journeys.length
   const ride=h.railJourney
   const extra=ride?'<button class="extraTrip" data-journey="rail"><span>'+icons(h,'rail')+'</span><strong>成都东 · 乘车体验</strong><small>从 B15 检票，到站台等一班动车</small><b>'+(this.stamps.rail?'已收集车票':'番外')+'</b>'+icons(h,'arrow')+'</button>':''
-  const table='<button class="extraTrip" data-journey="table"><span>'+icons(h,'tea')+'</span><strong>茶馆 · 盖碗听牌</strong><small>三手川麻小挑战</small><b>'+(this.stamps.table?'最佳 '+this.stamps.table.perfect+' / 3':'番外')+'</b>'+icons(h,'arrow')+'</button>'
-  this.panel.innerHTML='<div id="journalGrid">'+progress+'</div><div id="sideTrips">'+extra+table+'</div>'
+  const table='<button class="extraTrip" data-journey="table"><span>'+icons(h,'tea')+'</span><strong>茶馆 · 盖碗听牌</strong><small>三手川麻小挑战</small><b>'+(this.stamps.table?'最佳 '+stampMetric(this.stamps.table,'perfect',3)+' / 3':'番外')+'</b>'+icons(h,'arrow')+'</button>'
+  const taxi=h.cabJourney?'<button class="extraTrip" data-journey="cab"><span>'+icons(h,'car')+'</span><strong>玉林 · 的士接客</strong><small>靠边接人，沿街送达四单</small><b>'+(this.stamps.cab?'最佳 '+stampMetric(this.stamps.cab,'score',100)+' 分':'番外')+'</b>'+icons(h,'arrow')+'</button>':''
+  this.panel.innerHTML='<div id="journalGrid">'+progress+'</div><div id="sideTrips">'+extra+table+taxi+'</div>'
   this.dialog.scrollTop=0
  }
  routes(){
@@ -120,7 +123,7 @@ export class Journal{
  }
  advance(){
   if(!this.active)return
-  if(['rail','table'].includes(this.active.id))return this.open()
+  if(special(this.active.id))return this.open()
   if(this.active.id==='drive'&&this.route<2)return this.start('drive',this.route+1)
   const i=journeys.indexOf(this.active)
   for(let k=1;k<journeys.length;k++){
@@ -132,7 +135,7 @@ export class Journal{
  start(id,route=0){
   if(this.host.dispatchJourney?.(id,route))return true
   const corner=this.host.teaCorner||journeys[1]
-  const j=id==='rail'?this.host.railJourney:id==='table'?{
+  const j=id==='cab'?this.host.cabJourney:id==='rail'?this.host.railJourney:id==='table'?{
    id,mark:'牌',title:'盖碗听牌',place:corner.place,icon:'tea',hour:corner.hour,
    pose:corner.pose,hint:'在茶桌边坐下',desc:'喝一口茶，试试三手川麻',range:10
   }:journeys.find(q=>q.id===id)
@@ -159,10 +162,12 @@ export class Journal{
   this.paint(j.hint,j.desc,0)
   host.setTime(j.hour)
   host.travel(j.pose,j.place)
+  if(j.id==='cab')this.play.cab.start()
   host.wake()
   return true
  }
  clear(){
+  this.play.cab?.clear()
   this.guide?.remove();this.guide=null
   this.active=null;this.focus=false;this.nextShot=false;this.wish=false;this.recording=null
   this.finished=false;this.last=''
@@ -195,7 +200,9 @@ export class Journal{
   this.guide?.remove();this.guide=null
   this.finished=true;this.focus=false
   const key=keyFor(j,this.route),prior=this.stamps[key]
-  const better=!prior||record.seconds>0&&record.seconds<prior.seconds||j.id==='table'&&record.perfect>(prior.perfect??0)
+  const better=!prior||record.seconds>0&&record.seconds<prior.seconds
+   ||j.id==='table'&&record.perfect>stampMetric(prior,'perfect',3)
+   ||j.id==='cab'&&record.score>stampMetric(prior,'score',100)
   const best=better?record:prior
   this.stamps[key]={...best,count:Math.min(99999,(Number(prior?.count)||0)+1)}
   try{localStorage.setItem(storeName,JSON.stringify(this.stamps))}catch{this.host.flash('当前仅在本次游玩中保留记录')}
@@ -206,8 +213,8 @@ export class Journal{
   this.card.classList.add('earned')
   this.paint(better?(prior?'刷新纪录':'获得「'+j.mark+'」章'):'再次完成',summary,1)
   $('questOutcome').hidden=false
-  if(j.id==='rail'||j.id==='table'){
-   this.paint(j.id==='rail'?'收下成都东站车票':'获得「牌」章',summary,1)
+  if(special(j.id)){
+   if(j.id==='rail')this.paint('收下成都东站车票',summary,1)
    $('advanceQuest').textContent='查看游记'
    $('totalSeals').textContent='番外'
    this.play.last=0;this.host.wake()
@@ -275,6 +282,7 @@ export class Journal{
  tick(dt){
   const j=this.active
   if(!j||this.finished)return
+  if(j.id==='cab'){this.play.cab.tick(dt);return}
   const d=this.play.drive,l=this.play.life
   if(j.id==='drive'){
    if(d.active&&this.guide&&d.car.key===originKey){

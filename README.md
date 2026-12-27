@@ -64,7 +64,9 @@ Copy-Item target/release/chengdu.exe '成都 Online.exe'
 & './成都 Online.exe'
 ```
 
-市域版可以按 **N** 直接在道路上选择起点或目的地，步行或驾车前往。参见[路线与操作](research/guide.md)、[住宅近景](research/dwellings.md)、[高层位置与修正](research/skyline.md)和[街巷访客](research/visitors.md)。
+市域版可以按 **N** 直接在道路上选择起点或目的地，步行或驾车前往。按 **M** 选[玉林的士](research/cab.md)，可在玉林东路、玉林街、倪家桥路和一环路之间接送四位乘客。此任务需要本地全城路网。
+
+参见[路线与操作](research/guide.md)、[住宅近景](research/dwellings.md)、[高层位置与修正](research/skyline.md)、[天祥广场和锦城一中](research/skyline_more.md)和[街巷访客](research/visitors.md)。
 
 模型以天府广场为原点，X 向东、Y 向上、Z 向南。每单位对应一米，地形块边长 4,096 米。建筑记录包含楼体分部，高度可能来自楼层换算或遥感估计。门窗、庭院、树木、车辆与人物含程序生成内容，不能据此判定真实门牌、居民、通行状况或工程尺寸。
 
