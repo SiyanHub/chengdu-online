@@ -11,11 +11,14 @@ import {textures,ocean,lakeGLSL} from './land.js';
 import {rooms,handmade} from './domestic.js';
 import {screens,towerLight} from './screens.js';
 import ceilingGroups from './gates.json';
-const refs=[
+const refs=typeof CHENGDU_ARCADE!=='undefined'&&CHENGDU_ARCADE?[]:[
  ['kuanzhai',-1172,703,975],
  ['daci',1720,-429,1170],
  ['home',10239,18193,1310],
  ['town',25167,-2206,1470],
+ ['oppochengdu',1417,-15795,2850],
+ ['shimaochengdu',2739,1454,2550],
+ ['shawan',-1622,3852,3550],
  ['wuhou',-1568,-1315,1360],
  ['east',7247,-3169,1500],
  ['garden2',7691.77436,-6910.68594,921],
