@@ -1,8 +1,10 @@
 import {Traffic} from './traffic.mjs'
 import {Walkers} from './walkers.mjs'
+import {createVisitors} from './visitors.mjs'
 import {Journal} from './journal.js'
 import {Driving} from './drive.js'
 import {StreetLife} from './life.js'
+import {TeaTable} from './teaTable.mjs'
 const $=id=>document.getElementById(id)
 const free=()=>!document.body.classList.contains('clean')&&!document.querySelector('dialog[open]')&&$('inspect').hidden&&$('matches').hidden
 const disabled=()=>document.activeElement?.matches('input,select,textarea,[contenteditable=true]')||document.querySelector('dialog[open]')
@@ -28,7 +30,9 @@ export class Play{
   })
   this.marker=$('usable')
   this.trip=new Journal(this)
+  this.table=new TeaTable(this)
   this.walkers=new Walkers(host,{enabled:false})
+  this.visitors=createVisitors(host)
   this.traffic=new Traffic(host)
   this.activity={traffic:true,walkers:true}
   const p=new URLSearchParams(location.search)
@@ -49,6 +53,11 @@ export class Play{
    })
   }
   this.syncStreet()
+ }
+ updateVisitors(dt){
+  const id=this.trip.active?.id
+  this.visitors.enabled=this.activity.walkers&&id!=='photo'&&id!=='drive'&&!this.rail?.active&&$('streets')?.checked!==false
+  if(!document.hidden&&!document.querySelector('dialog[open]'))this.visitors.update(dt)
  }
  syncStreet(){
   const id=this.trip.active?.id
@@ -122,6 +131,7 @@ export class Play{
   this.host.wake()
  }
  update(){
+  this.table.update()
   const a=this.action=this.probe()
   document.body.classList.toggle('driving',!!this.drive.active)
   document.body.classList.toggle('interacting',!!this.life.active)
@@ -149,7 +159,7 @@ export class Play{
   this.marker.style.transform='translate('+Math.round((p.x+1)*innerWidth*.5)+'px,'+Math.round((1-p.y)*innerHeight*.5)+'px)'
  }
  tick(dt){
-  if(this.trip.openNow||this.navigation?.openNow)return true
+  if(this.trip.openNow||this.navigation?.openNow||this.table.openNow)return true
   if(!this.foot.active||this.foot.pending)return false
   const d=this.drive
   if(this.rail?.active)this.rail.tick(dt)
@@ -184,6 +194,7 @@ export class Play{
    if(this.navigation.bearing.point)this.navigation.bearing.set(null)
   }
   if(this.navigator?.state)this.navigation.stop()
+  this.table.reset()
   this.walkers.reset()
   this.traffic.clear()
   if(this.rail?.active)this.rail.exit()

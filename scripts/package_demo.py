@@ -1,13 +1,15 @@
 """Rebuild portable Windows ZIP from an explicit file list, then verify its contents."""
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+import io
+import zipfile
 import re
 import hashlib
 import json
 from third_party import ROOT, collect
 
 SOURCE = ROOT / 'dist/jinli'
-BASE = 'Chengdu-Online-Jinli'
+BASE = 'Chengdu-Online-Roam'
 VERSION = re.search(r'^version\s*=\s*"([^"]+)"', (ROOT/'Cargo.toml').read_text(), re.M)[1]
 DEST = SOURCE.parent / f'{BASE}-{VERSION}-win-x64.zip'
 
@@ -21,13 +23,13 @@ def inventory():
             yield f.relative_to(ROOT).as_posix()
     for name in ('app.js', 'index.html', 'engine.wasm', 'seal.svg'):
         yield 'viewer/next/' + name
-    for name in 'drive flight journal life panels play stage ui walk'.split():
+    for name in 'drive eastRide flight journal life panels play stage teaTable ui walk'.split():
         yield f'viewer/next/{name}.css'
     for name in ('geometry','summary','roadboards'):
         yield f'city/v2/{name}.json'
     assets = json.loads((ROOT/'demo/art/manifest.json').read_bytes())
     for name in sorted(assets):
-        if name in {'wuhou.glb.br','anshun.glb.br'}:
+        if name in {k+'.glb.br' for k in ('wuhou','anshun','kuanzhai','daci','town','home','east')}:
             yield 'city/v2/places/' + name[:-3]
         elif re.fullmatch(r'(?:material|sky)/[A-Za-z0-9_]+\.(?:hdr|jpg|json)', name):
             yield 'city/v2/' + name
@@ -35,6 +37,9 @@ def inventory():
             raise ValueError(name)
     for i in range(10):
         yield f'city/v2/thumb/{i}.jpg'
+    for key, count in dict(daci=6, kuanzhai=6, home=5, town=8, east=6).items():
+        for i in range(count):
+            yield f'city/v2/thumb/{key}/{i}.jpg'
     for name in 'drive tea hoop lamp bench photo'.split():
         yield f'city/v2/journal/{name}.jpg'
 
@@ -45,8 +50,46 @@ def checked_path(path):
     return path
 
 
+def bundles(names):
+    """Use the desktop runtime's seekable, CRC-checked library with Python 3.14+.
+
+    The source-only web build keeps the loose files so earlier Python versions
+    can serve it, and package builds on older Python use the original inventory.
+    """
+    if not hasattr(zipfile, 'ZIP_ZSTANDARD'):
+        return {}
+    models = [n for n in names if n.startswith('city/v2/places/')]
+    if len(models) != 7:
+        raise ValueError('Expected seven district assets')
+    stream = io.BytesIO()
+    with ZipFile(stream, 'w', allowZip64=False) as inner:
+        for path in models:
+            data = checked_path(SOURCE / path).read_bytes()
+            if data[:4] != b'glTF' or not 0 < len(data) <= 192 * 1024**2:
+                raise ValueError(path)
+            item = ZipInfo(path[len('city/v2/'):], date_time=(2026,1,1,0,0,0))
+            item.create_system = 0
+            item.external_attr = 0x20
+            item.compress_type = zipfile.ZIP_ZSTANDARD
+            item.compress_level = 18
+            inner.writestr(item, data)
+    with ZipFile(stream, 'r') as z:
+        if z.namelist() != [p[len('city/v2/'):] for p in models]:
+            raise ValueError('Incorrect library members')
+        for name in z.namelist():
+            if z.read(name) != checked_path(SOURCE / 'city/v2' / name).read_bytes():
+                raise ValueError('Failed lossless verification ' + name)
+    for p in models:
+        names.remove(p)
+    return {'city/library/places.zip':stream.getvalue()}
+
+
 def package():
     names = sorted(inventory())
+    extras = bundles(names)
+    names = sorted(names + list(extras))
+    def read(name):
+        return extras[name] if name in extras else checked_path(SOURCE / name).read_bytes()
     if len(names) != len(set(names)):
         raise ValueError('Repeated input')
     checked_path(SOURCE / 'THIRD-PARTY.txt').write_bytes(collect().encode())
@@ -56,7 +99,7 @@ def package():
     with ZipFile(temporary, 'w') as zip:
         for name in names:
             p = checked_path(SOURCE / name)
-            data = p.read_bytes()
+            data = read(name)
             if not data:
                 raise ValueError('Empty asset ' + name)
             if p.suffix in {'.exe', '.wasm', '.js','.css','.txt','.md','.html','.json','.py','.svg'}:
@@ -71,13 +114,16 @@ def package():
             item = ZipInfo(f'{BASE}/{name}', date_time=(2026,1,1,0,0,0))
             item.create_system = 0
             item.external_attr = 0x20
-            zip.writestr(item, data, ZIP_DEFLATED, compresslevel=7)
+            if name in extras:
+                zip.writestr(item, data, zipfile.ZIP_STORED)
+            else:
+                zip.writestr(item, data, ZIP_DEFLATED, compresslevel=8)
             total += len(data)
     with ZipFile(temporary) as zip:
         if zip.namelist() != [BASE+'/'+n for n in names]:
             raise ValueError('ZIP inventory mismatch')
         for n in names:
-            if zip.read(BASE+'/'+n) != (SOURCE/n).read_bytes():
+            if zip.read(BASE+'/'+n) != read(n):
                 raise ValueError(n)
     digest = hashlib.sha256(temporary.read_bytes()).hexdigest()
     temporary.replace(DEST)

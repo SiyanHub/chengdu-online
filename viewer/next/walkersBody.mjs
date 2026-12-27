@@ -286,12 +286,13 @@ function luggage(t){
  }
  rounded(.786,.807,0,0,.013,.087,ink,.007)
 }
-export function body(style,far=false){
+export function body(style,far=false,accessorize=null){
  const t=new Tailor(far)
  const cut=style===traveler?0:style
  portrait(t,cut);torso(t,cut);bag(t,cut)
  for(const s of [-1,1])limbs(t,s,cut)
  if(style===traveler)luggage(t)
+ accessorize?.(t)
  const g=t.build()
  g.name='成都街头 · '+['连帽衫','斜挎包','鸭舌帽','针织衫','行李箱'][style]+(far?' 远景':' 近景')
  return g

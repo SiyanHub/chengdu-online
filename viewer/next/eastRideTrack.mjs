@@ -56,7 +56,7 @@ export function railProfile(mesh){
  return profile
 }
 
-function platformHeights(mesh){
+export function platformHeights(mesh,toLocal){
  const data=new Map()
  const p=mesh.geometry.attributes.position.array,o=mesh.position
  // The existing island spans x=24.4..33.2. Read its actual top edge so
@@ -64,26 +64,16 @@ function platformHeights(mesh){
  for(let i=0;i<p.length;i+=3){
   const h=o.y+p[i+1]
   if(h>12.4)continue
-  const [x,y]=local(o.x+p[i],o.z+p[i+2])
+  const [x,y]=toLocal(o.x+p[i],o.z+p[i+2])
   if(abs(x-33.2)>.035||abs(y-Math.round(y))>.012)continue
   data.set(Math.round(y),max(h,data.get(Math.round(y))??-Infinity))
  }
  return [...data].sort((a,b)=>a[0]-b[0])
 }
 
-export class EastTrack{
- static read(host){
-  const station=host.places.groups.get('east')
-  const rail=host.streets.loaded.get('2_-1')
-  if(!station?.visible||!rail?.visible)return null
-  const train=station.children.find(m=>m.userData.place?.eastTrain===15)
-  const deck=station.children.find(m=>m.name.includes('站台与无柱雨棚'))
-  if(!train||!deck)return null
-  const rows=railProfile(rail.children[0]),platform=platformHeights(deck)
-  if(!rows||platform.length<20)return null
-  return new EastTrack(rows,platform,train)
- }
- constructor(rows,platform,train){
+export class TrackProfile{
+ constructor(rows,platform,train,x=0,z=0){
+  this.originX=x;this.originZ=z
   this.rows=rows
   this.platform=platform
   this.staticTrain=train
@@ -106,5 +96,19 @@ export class EastTrack{
   const a=this.at(y-8.54),b=this.at(y+8.54),d=b.x-a.x
   const h=(a.h+b.h)*.5
   return {x:(a.x+b.x)*.5,y,h,pitch:Math.atan2(b.h-a.h,hypot(17.08,d)),yaw:Math.atan2(-d,17.08)}
+ }
+}
+
+export class EastTrack extends TrackProfile{
+ static read(host){
+  const station=host.places.groups.get('east')
+  const rail=host.streets.loaded.get('2_-1')
+  if(!station?.visible||!rail?.visible)return null
+  const train=station.children.find(m=>m.userData.place?.eastTrain===15)
+  const deck=station.children.find(m=>m.name.includes('站台与无柱雨棚'))
+  if(!train||!deck)return null
+  const rows=railProfile(rail.children[0]),platform=platformHeights(deck,local)
+  if(!rows||platform.length<20)return null
+  return new EastTrack(rows,platform,train,7247,3169)
  }
 }

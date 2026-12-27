@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {WalkGrid,EYE,WaterMask,worldMeshes,sequence} from './walknet.mjs'
 import {Obstacles,obstacleKey} from './solids.mjs'
-import {landings} from './landings.mjs'
+import {landings as cityLandings} from './landings.mjs'
+const landings=typeof CHENGDU_ARCADE!=='undefined'&&CHENGDU_ARCADE?{}:cityLandings
 const deg=Math.PI/180,clamp=T.MathUtils.clamp,$=id=>document.getElementById(id)
 const coarse=()=>matchMedia('(pointer:coarse)').matches
 const disabled=()=>document.activeElement?.matches('input,textarea,select,[contenteditable=true]')||document.querySelector('dialog[open]')
@@ -116,8 +117,9 @@ export class Walking {
   if(this.pending||!this.active)return
   const u=new URL(location.href)
   u.hash='';u.search=''
+  if(this.district)u.searchParams.set('district',this.district)
   if(this.base.store)u.searchParams.set('shop',this.base.store)
-  else u.searchParams.set('spot',this.base.index)
+  else if(Number.isInteger(this.base.index)&&this.base.index>=0)u.searchParams.set('spot',this.base.index)
   u.searchParams.set('walk',this.coords.join(','))
   u.searchParams.set('hour',document.body.dataset.hour)
   try{await navigator.clipboard.writeText(u.href);this.flash('已复制这个视角的本地链接')}
@@ -181,7 +183,7 @@ export class Walking {
     this.base.store='';this.base.match=false
    }
   }
-  if(!explicit&&!this.base.match&&preset===landings[1]){
+  if(preset&&!explicit&&!this.base.match&&preset===landings[1]){
    this.base.name='天府广场';this.base.match=true
   }
   if(manual?.faceToward){

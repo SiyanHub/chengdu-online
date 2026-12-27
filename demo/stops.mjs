@@ -13,9 +13,12 @@ const activities=[
  {place:'桂花球场',pose:[81,-47,90,10,.16,66]},
  {place:'锦里南街',pose:[-37.82,8.46,105,-8,.17,66]},
  {place:'桂花路口',pose:[-8,-7.22,182,-17,.18,66]},
- {title:'廊桥夜色',focus:[162,85,5.15],pose:[216.1,43.05,307.8,3,.16,62]}
+ {title:'廊桥夜色',place:'安顺廊桥',focus:[162,85,5.15],pose:[216.1,43.05,307.8,3,.16,62]}
 ]
-journeys.forEach((j,i)=>Object.assign(j,activities[i]))
+journeys.forEach((j,i)=>{
+ Object.assign(j,activities[i])
+ if(!j.title||!j.place||!j.pose)throw Error('缺少活动入口 '+j.id)
+})
 // label, subtitle, light preset, orbit about (x, north, metres, azimuth, depression, focus height, lens), walk
 export const spots=[
  ['锦里灯市','Jinli at dusk','night',[-51.17,80.21,18,.31,-6,4.25,64],[-51.069,62.307,359.69,6,.27,63]],

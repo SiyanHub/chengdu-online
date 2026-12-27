@@ -7,6 +7,7 @@ import {readFileSync as read,writeFileSync as write,mkdirSync,copyFileSync as co
 import {brotliCompressSync,constants} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import {strict as assert} from 'node:assert'
+import {produce} from './districtArt.mjs'
 const dir='demo/art/'
 mkdirSync(dir,{recursive:true})
 const digest=b=>createHash('sha256').update(b).digest('hex')
@@ -73,5 +74,6 @@ for(const kind of ['material','sky']){
  }
  save(kind+'/sources.json',Buffer.from(JSON.stringify(refs,null,2)+'\n'))
 }
+produce(save)
 write(dir+'manifest.json',JSON.stringify(record,null,2)+'\n')
 console.log('Exported',Object.keys(record).length,'assets')

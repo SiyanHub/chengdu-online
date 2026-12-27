@@ -43,7 +43,7 @@ for(const name of ['THREE','LUCIDE']){
  const path='viewer/'+name+'-LICENSE.txt'
  out(path,read(path))
 }
-for(const file of readdirSync(v).filter(n=>n.endsWith('.css')&&!['eastRide.css','driveGuide.css'].includes(n)||n==='seal.svg'))out(v+file,read(v+file))
+for(const file of readdirSync(v).filter(n=>n.endsWith('.css')&&n!=='driveGuide.css'||n==='seal.svg'))out(v+file,read(v+file))
 out(v+'stage.css',read('demo/stage.css'))
 const page=utf(v+'index.html').replaceAll('\r','')
 function section(a,b){
@@ -53,16 +53,15 @@ function section(a,b){
 }
 const pref=section('<!doctype',' <div id="lookup">')
  .replace('<html lang="zh-CN">','<html lang="zh-CN" data-album="chengdu.jinli.v1">')
- .replace('成都 Online · 三维城市模型','成都 Online · 灯下锦里')
- .replace('成都三维地图','灯下锦里互动街区')
- .replace('<link rel="stylesheet" href="./eastRide.css">','')
+ .replace('成都 Online · 三维城市模型','成都 Online · 蓉城漫游')
+ .replace('成都三维地图','蓉城漫游互动街区')
  .replace('<link rel="stylesheet" href="./driveGuide.css">','')
  .replace('</head>','<link rel="stylesheet" href="./stage.css">\n</head>')
 const widgets=section('<aside id="inspect"','<div id="geoTools">')
  .replaceAll('查看全市','俯瞰整个街区').replace(/ *<button id="ruler"[^\n]+\n/,'')
  .replace('地点集','街区漫游')
 const html=pref+
- '<div id="episode">灯下锦里<small>街区试玩</small></div><div id="matches" hidden></div>\n'+
+ '<button id="episode" class="glass" title="切换街区  B" aria-haspopup="dialog">换街区</button><div id="matches" hidden></div>\n'+
  section(' <div class="right">','<aside id="layersPanel"').replaceAll('地图图层','街区设置').replace('<span>图层</span>','<span>设置</span>')+
  '<aside id="layersPanel" class="glass box" aria-label="街区设置" hidden><div class="panel-head"><h2>街区设置</h2><button class="x" data-close aria-label="关闭"><i data-icon="x"></i></button></div><div class="switches">'+
  '<label><i data-icon="car"></i>街头车流<input type="checkbox" id="traffic" checked></label>'+
@@ -72,11 +71,11 @@ const html=pref+
  '</div><p class="note">自由步行时出现行人和车辆。驾车挑战与游记拍照时暂停街头活动。</p></aside>\n'+
  widgets+'<footer><a id="credit" href="/SOURCES.md" target="_blank" rel="noopener">独立游戏场景 · © OpenStreetMap 贡献者 · 资料</a></footer>\n'+
  section('<button class="glass" id="returnUI"',' <h2>成都三维城市模型')+
- '<h2>灯下锦里</h2><p>在街区里散步，或按 M 打开游记，挑个挑战。每米按真实尺度建模。武侯祠、锦里与安顺廊桥在这里相邻，位置和街道按游戏编排。</p>\n'+
+ '<h2>蓉城漫游</h2><p>按 B 换街区，按 M 打开游记，挑个挑战。每个场景保留建筑的米制尺寸，街区之间独立布景，外围道路和街坊按游戏编排。</p>\n'+
  section(' <h3>自由飞行',' <p>也可输入').replace('<span>聚焦建筑</span><b>选中后 F / 双击</b>','<span>聚焦</span><b>双击目标</b>')+
  section('<h3>成都游记','<h3>查找楼栋').replace(/<p class="guideHelp">.*?<\/p>/,'')+
  '<a href="/SOURCES.md" target="_blank" rel="noopener">资料与署名 <i data-icon="arrow"></i></a>\n'+
- page.slice(page.lastIndexOf('</dialog>')).replace('正在载入三维模型','正在点亮锦里古街')
+ page.slice(page.lastIndexOf('</dialog>')).replace('正在载入三维模型','正在载入街区')
 out(v+'index.html',html)
 const wasmPath=process.env.DEMO_WASM||v+'engine.wasm'
 const hasWasm=existsSync(wasmPath)
@@ -86,9 +85,16 @@ if(isDesktop){
  assert(hasWasm&&existsSync(exe),'Build both the WebAssembly core and the desktop application before packaging.')
  out('成都 Online.exe',read(exe))
 }
-out('start.py',utf('start.py').replace('成都 Online · 三维城市模型','成都 Online · 灯下锦里').replace('range(18761,18781)','range(18821,18841)').replace('near 18761','near 18821'))
+out('start.py',utf('start.py').replace('成都 Online · 三维城市模型','成都 Online · 蓉城漫游').replace('range(18761,18781)','range(18821,18841)').replace('near 18761','near 18821'))
 out('SOURCES.md',read('demo/ATTRIBUTION.md'))
 out('README.md',read('demo/README.md'))
-const result=await build({entryPoints:['demo/main.mjs'],bundle:true,minify:true,format:'esm',target:'es2022',write:false,legalComments:'inline',define:{HAS_WASM:JSON.stringify(hasWasm)}})
-out(v+'app.js',result.outputFiles[0].contents)
+const thumbs=readdirSync(art+'album/thumb',{recursive:true}).filter(n=>n.endsWith('.jpg')).map(f=>f.split(sep).join('/')).sort()
+const result=await build({entryPoints:['demo/main.mjs'],bundle:true,minify:true,format:'esm',target:'es2022',write:false,legalComments:'inline',define:{CHENGDU_ARCADE:'true',HAS_WASM:JSON.stringify(hasWasm),STAGE_THUMBS:JSON.stringify(thumbs)}})
+// Avoid pulling the city camera catalogue, parking routes or tile list
+// into the browser runtime when modules are reused between editions.
+const output=result.outputFiles[0]
+for(const s of ['-25930,31331','7247,-3169','-15795,','-3097.705','-3094.7','-586.876','-22410,','-44819,25735','-1732.16','gates-5_1','drive.bin','context.bin']){
+ assert(!output.text.includes(s),'Unexpected city catalogue data in arcade '+s)
+}
+out(v+'app.js',output.contents)
 console.log(relative(root,dest),hasWasm?'Rust + WebGL':'WebGL fallback',isDesktop?'Desktop':'Browser')

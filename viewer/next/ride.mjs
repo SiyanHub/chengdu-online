@@ -4,14 +4,14 @@ import {cityEngine} from './engine.mjs'
 const {max,min,hypot,sin,cos,atan2}=Math
 const clamp=T.MathUtils.clamp
 const $=id=>document.getElementById(id)
-export let originKey='0_-1:52440'
+export let originKey=typeof CHENGDU_ARCADE!=='undefined'&&CHENGDU_ARCADE?'':'0_-1:52440'
 export function setRoutes(key,options){
  if(typeof key!=='string'||options.length!==3||options.some(o=>o.points.length<3))throw Error('无效的路线')
  originKey=key
  rides.splice(0,rides.length,...options)
 }
 const start=[-586.876,-3095.15,6.5]
-export const rides=[
+export const rides=typeof CHENGDU_ARCADE!=='undefined'&&CHENGDU_ARCADE?[]:[
  {title:'玉林东路',name:'直行停靠',turn:0,points:[start,[-571,-3094.7,6.5],[-551,-3094.1,6.8],[-532,-3093.6,6.2]]},
  {title:'玉林北街',name:'路口左转',turn:-1,points:[start,[-567,-3094.62,6.2],[-558.12,-3085.31,6.7],[-559.47,-3049.33,6.4],[-561.2,-3013,6.2]]},
  {title:'玉林五巷',name:'右转穿巷',turn:1,points:[start,[-566,-3094.56,6.4],[-557.6,-3103,6.9],[-557,-3158.55,6.8],[-556.1,-3214,6.9],[-555.31,-3252.33,6.45]]}

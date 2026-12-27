@@ -66,7 +66,7 @@ pub fn run(root:&Path,home:String,check:bool,scene:usize,pocket:bool)->Result<()
  let rgba=include_bytes!(concat!(env!("OUT_DIR"),"/seal.rgba"));
  let size=if check{(1280.,772.)}else{(1412.,881.)};
  let window=WindowBuilder::new()
-  .with_title(if pocket{"成都 Online   ·   灯下锦里"}else{"成都 Online   ·   三维城市模型"})
+  .with_title(if pocket{"成都 Online   ·   蓉城漫游"}else{"成都 Online   ·   三维城市模型"})
   .with_theme(Some(Theme::Dark))
   .with_min_inner_size(LogicalSize::new(386.,440.))
   .with_inner_size(LogicalSize::new(size.0,size.1))

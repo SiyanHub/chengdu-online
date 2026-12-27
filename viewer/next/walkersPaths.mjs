@@ -3,6 +3,7 @@
 // replaces a street, supplies a new floor or asserts a real-world itinerary.
 import {pickChunk,prepare} from './walknet.mjs'
 
+import {arcade,gateX,gateZ} from './walkerFrame.mjs'
 const {abs,min,max,sin,cos}=Math
 const radians=Math.PI/180
 const overlaps=(x,z,r,a,b,u,v)=>x+r>=min(a,u)&&x-r<=max(a,u)&&z+r>=min(b,v)&&z-r<=max(b,v)
@@ -28,7 +29,7 @@ export function footways(host,x,z,y,r){
   })
  }
  if(host.lantern||places.groups.get('wuhou')?.visible){
-  const X=host.lantern?-106.96:-1573.96,N=host.lantern?32.76:-1409.24
+  const X=arcade?-106.96:-1573.96,N=arcade?32.76:-1409.24
   const way=frame('wuhou',X,N,-Math.atan(.047)/radians,'shrine')
   way('plaza',[[-26,-8.4],[-14,-10.2],[-6,-11.8],[10,-10],[24,-7.4],[31,-4.8],[42,.1],[50,1.77]],[-.78,.72])
   way('first',[[-1.15,5.6],[-1.15,52.4]],[0])
@@ -42,18 +43,29 @@ export function footways(host,x,z,y,r){
   for(const d of [-.86,.91])lane('lantern'+d,walk.map(([u,v])=>[u+d,v+d*(v<18?.58:0)]),[0])
  }
  if(host.lantern)return {paths,roads}
- if(places.groups.get('kuanzhai')?.visible){
+ // Smooth pedestrian strips follow either side of the independent set.
+ if(host.district&&host.wayfinding.edges)for(const e of host.wayfinding.edges){
+  for(const offset of [-7.48,7.48,10.44]){
+   const points=[]
+   for(let s=13;s<e.d-10;s+=3.5){
+    const [u,v]=e.at(s,offset)
+    points.push([u,v,host.ht(u,-v)-.055])
+   }
+   put('stroll-'+e.name+offset,'curb',points,.28)
+  }
+ }
+ if(!arcade&&places.groups.get('kuanzhai')?.visible){
   const way=frame('kuanzhai',-1000.23848,652.37948,-27.4,'alley')
   alleys.forEach((poly,i)=>way(i,poly,i===0?[-1.14,1.22]:[-.82,.87]))
  }
- if(places.groups.get('ifsmall')?.visible&&y<6){
+ if(!arcade&&places.groups.get('ifsmall')?.visible&&y<6){
   // ifs_mall.apron, bounded by windows on the east side, planters at -34.2.
   const way=frame('ifsmall',1427,-271.5,180+Math.atan2(150.3,96.1)/radians,'plaza')
   way('front',[[-168,0],[91,0]],[-32.21,-27.24,-23.66,-17.82,-13.59])
   for(const u of [-105.2,-38.2,5.21,39.98,69.5])way('across'+u,[[u,-32.1],[u,-12.1]],[0])
  }
  if(places.groups.get('east')?.visible){
-  const way=frame('east',7247,-3169,-22.22,'station')
+  const way=frame('east',gateX,-gateZ,-22.22,'station')
   for(const k of [-1,1]){
    // east_square.forecourt_height. Distinct concourse levels are resolved
    // against the live slabs, including the sloped transition to the city.
@@ -103,7 +115,7 @@ export function footways(host,x,z,y,r){
     const path=type===1&&half>=.73||type===2&&half>=2.42&&
      /步行|栈道|人行|游步|绿道|锦里|巷子/.test(host.foot.wayfinding.near(X+P[3*a],-Z-P[3*a+2])?.name||'')
     const curb=type>=4&&type<=7&&flags&128&&-U[2*a+1]-half>1.03
-    const yulin=type===5&&places.groups.get('yulin')?.visible&&abs(X+P[a*3]+347)<408&&
+    const yulin=!arcade&&type===5&&places.groups.get('yulin')?.visible&&abs(X+P[a*3]+347)<408&&
      abs(Z+P[a*3+2]-3076.32+.02681*(X+P[a*3]))<12
     if(!path&&!curb&&!yulin)continue
     if(abs(P[a*3+1]-h)>5||!overlaps(u,v,r+half+3,P[a*3],P[a*3+2],P[c*3],P[c*3+2]))continue

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {icon} from '../viewer/next/atlas.js'
+import {icon} from '../viewer/next/icons.mjs'
 import {initScene,readGLB} from '../viewer/next/render.js'
 import {install,Places,warmLandmarks} from '../viewer/next/places.js'
 import {castFirst} from '../viewer/next/picking.mjs'
@@ -12,12 +12,22 @@ import {Canopy} from '../viewer/next/trees.js'
 import {EarlyFrames} from '../viewer/next/daybreak.mjs'
 import {groundTextures,River} from '../viewer/next/land.js'
 import {cityEngine,startCore,runtime,usage,level} from '../viewer/next/engine.mjs'
-import {spots,wayfinding} from './stops.mjs'
+import {spots as originalStops,wayfinding as jinliRoads} from './stops.mjs'
 import {base,street,basketball,waterAt} from './roads.mjs'
 import {neighborhood} from './streetscape.mjs'
+import {station} from './station.mjs'
+import {district} from './districts.mjs'
+import {mountTrips,thumbnail} from './trips.mjs'
 const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s))
 const rad=Math.PI/180,clamp=T.MathUtils.clamp
 const params=new URLSearchParams(location.search)
+const stage=params.get('district')==='east'?station:district(params.get('district'))
+const setId=stage?.id||'jinli'
+const title=stage?.title||'灯下锦里'
+const spots=stage?.spots||originalStops
+const wayfinding=stage?.roads||jinliRoads
+const [minX,maxX,minZ,maxZ]=stage?.bounds||[-289,291,-233,237]
+const furthest=stage?Math.max(780,maxX-minX,maxZ-minZ):625
 const mobile=()=>innerWidth<720
 const vector=(x,h,z)=>new T.Vector3(x,h,z)
 all('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon))
@@ -34,13 +44,17 @@ function dismiss(){
  $('toolMenu').setAttribute('aria-expanded','false')
 }
 async function main(){
+ document.title='成都 Online · '+title
+ document.body.dataset.district=setId
+ $('startMsg').textContent='正在载入'+title
  const cfg={tiles:{'0_0':[1]},fonts:[new Map,new Map]}
  const boot=startCore(HAS_WASM,cfg,[-512,512,512,3,3,10],new Int16Array(9).buffer)
  const {renderer,scene,camera,light,setTime,draw,pass}=initScene($('space'),wake)
  const canvas=renderer.domElement
  const preview=new EarlyFrames(renderer,scene,camera)
  canvas.tabIndex=0;canvas.setAttribute('aria-label','拖动视角，按 G 步行，M 游记')
- const loading=Promise.all(['wuhou','anshun'].map(k=>readGLB('/city/v2/places/'+k+'.glb')))
+ const keysArt=stage?.art||['wuhou','anshun']
+ const loading=Promise.all(keysArt.map(k=>readGLB('/city/v2/places/'+k+'.glb')))
  groundTextures(wake)
  const warm=warmLandmarks(renderer,camera,scene,pass)
  const land=new T.Group(),blocks=new T.Group(),strips=new T.Group(),sports=new T.Group(),decor=new T.Group()
@@ -59,7 +73,7 @@ async function main(){
  const places=new Places(tiles)
  const points=[]
  for(let x=69;x<251;x+=13)for(let z=-123;z< -45;z+=12)points.push([x,z,-7.19])
- const river=new River(renderer,camera,scene,tiles,{'0_0':points})
+ const river=stage?null:new River(renderer,camera,scene,tiles,{'0_0':points})
  const streets=new Streets(tiles,{'0_0':1},wayfinding)
  streets.loaded.set('0_0',strips)
  const sport=tiles.sport={busy:false,loaded:new Map([['0_0',sports]])}
@@ -67,29 +81,30 @@ async function main(){
  const arch={forms:{object:null},fittings:{groups:new Map},pending:false}
  const plants=[],pools=[]
  const keys=new Set()
- const ht=(x,n)=>level(x,n)??0
+ const ht=stage?.floor||((x,n)=>level(x,n)??0)
  const ctr=new Flight(camera,canvas,ht,keys)
- ctr.maxDistance=625
+ ctr.maxDistance=furthest
  const aim=ctr.target
  const groupKey='stage'
  let play,foot,drop,pose=0,tag='',previous=null,first=true,lightName='',fromSpot=true
  // The strip mesh is visible to both collision systems. The trees use the
  // existing crown/atlas renderer and the local planting schedule.
- base(land,decor);street(strips,plants);basketball(sports)
+ if(!stage){base(land,decor);street(strips,plants);basketball(sports)}
  await document.fonts.ready
- neighborhood(blocks,decor,plants,pools)
+ if(!stage)neighborhood(blocks,decor,plants,pools)
  await boot
  document.documentElement.dataset.engine=runtime()
- const [lanes,bridge]=await loading
- for(const g of [lanes,bridge]){
+ const groups=await loading
+ if(stage)stage.build({land,blocks,strips,sports,decor,plants,pools,groups})
+ for(const [i,g]of groups.entries()){
   for(const m of g.children)install(m)
-  places.groups.set(g===lanes?groupKey:'arcade',g)
+  places.groups.set(stage?keysArt[i]:i===0?groupKey:'arcade',g)
  }
- const record=lanes.children[0].userData.place
+ const record=groups[0].children[0].userData.place
  record.planting=(record.planting||[]).concat(plants)
  record.pools=(record.pools||[]).concat(pools)
  places.synchronise()
- scene.add(land,blocks,strips,sports,decor,lanes,bridge)
+ scene.add(land,blocks,strips,sports,decor,...groups)
  scene.updateMatrixWorld(true)
  const setHour=hour=>{
   if(!['day','night','gold'].includes(hour))return
@@ -109,7 +124,7 @@ async function main(){
   if(foot?.active)foot.stop(false)
   dismiss();drop?.stop();keys.clear();ctr.stop()
   fromSpot=false;tag=name
-  $('place').textContent=tag;$('category').textContent='灯下锦里';$('english').textContent='Chengdu'
+  $('place').textContent=tag;$('category').textContent=title;$('english').textContent='Chengdu'
   camera.fov=fov;camera.updateProjectionMatrix()
   const a=b*rad,v=p*rad
   aim.set(x,h,-n)
@@ -121,7 +136,7 @@ async function main(){
   pose=i;const cameraPose=[...s[3]]
   if(camera.aspect<1.09){
    cameraPose[6]=Math.min(97,Math.atan(Math.tan(cameraPose[6]*rad*.5)*1.17/camera.aspect)*2/rad)
-   if(i===0||i===1||i===4)cameraPose[2]*=1.19
+   if(!stage&&(i===0||i===1||i===4)||stage&&cameraPose[2]>80)cameraPose[2]*=1.19
   }
   go(s[0],...cameraPose)
   if(!keepLight)setHour(s[2])
@@ -139,15 +154,15 @@ async function main(){
   return label
  }
  const shared={camera,aim,canvas,ctr,tiles,streets,sport,canopy,arch,keys,ht,wake,flash,wayfinding}
- foot=new Walking({...shared,around,
+ foot=new Walking({...shared,around,district:setId,
   read:()=>({name:tag,index:-1,landing:fromSpot?spots[pose][4]:undefined,match:fromSpot,az:ctr.bearing/rad,dist:ctr.far}),
   begin(){drop?.stop();dismiss()},
   beforeStop(){play?.reset()},captured:()=>play?.capture,
   dismiss,returnAt(x,n,a,h){go(around(x,n)||'街区漫游',x,n,83,a,43,h+1.64)}
  })
- foot.mask.water=waterAt
+ foot.mask.water=stage?stage.waterAt||(()=>false):waterAt
  drop=new LandingTool({...shared,foot,busy:()=>false,dismiss,toStreet(a){foot.start(a.coords,a)}})
- const host={lantern:true,...shared,scene,renderer,foot,places,icon,engine:cityEngine,setTime:setHour,dismiss,
+ const host={lantern:!stage,district:setId,...shared,scene,renderer,foot,places,icon,engine:cityEngine,setTime:setHour,dismiss,
   get photoReady(){return preview.finished},
   cancel(){drop.stop();dismiss();keys.clear();ctr.stop();document.activeElement?.blur()},
   travel(p,name){
@@ -158,7 +173,13 @@ async function main(){
    go('街区漫游',x,n,78,-yaw,45,3)
    foot.start([x,n,yaw,4,undefined,67])
   }}
+ stage?.attach?.(host)
+ host.railJourney??={id:'rail',remote:true}
+ const corner=spots.find(s=>s[0].includes('茶'))
+ if(corner)host.teaCorner={place:corner[0],pose:corner[4],hour:corner[2]}
+ const trips=mountTrips({host,id:setId,title,visit,stage})
  play=new Play(host)
+ trips.bind(play)
  function sample(x,y){
   ctr.cast(x,y)
   return tiles.intersect(ctr.ray,false,{extra:strips.children.concat(sports.children)})
@@ -198,7 +219,7 @@ async function main(){
  for(const [i,s]of spots.entries()){
   const b=document.createElement('button');b.dataset.i=i;b.onclick=()=>visit(i)
   const thumb=document.createElement('span');thumb.className='thumb'
-  thumb.style.backgroundImage='url(/city/v2/thumb/'+i+'.jpg)'
+  thumb.style.backgroundImage=thumbnail(setId,i)
   const label=document.createElement('b');label.textContent=s[0]
   b.append(thumb,label);$('sights').append(b)
  }
@@ -218,11 +239,11 @@ async function main(){
   const open=$('controls').classList.toggle('expanded')
   $('toolMenu').setAttribute('aria-expanded',open)
  }
- const refocus=(d=ctr.far,b=ctr.bearing/rad,p=ctr.slope/rad)=>go(tag,aim.x,-aim.z,clamp(d,3.2,625),b,p,aim.y,camera.fov)
+ const refocus=(d=ctr.far,b=ctr.bearing/rad,p=ctr.slope/rad)=>go(tag,aim.x,-aim.z,clamp(d,3.2,furthest),b,p,aim.y,camera.fov)
  $('north').onclick=()=>refocus(ctr.far,0)
  $('plus').onclick=()=>refocus(ctr.far*.72);$('minus').onclick=()=>refocus(ctr.far*1.39)
  $('pitch').onclick=()=>refocus(ctr.far,ctr.bearing/rad,ctr.slope>1.3?30:89.9)
- $('focus').onclick=()=>go('灯下锦里',0,6,mobile()?585:483,22,57,3,mobile()?79:53)
+ $('focus').onclick=()=>stage?go(title,...stage.focus):go(title,0,6,mobile()?585:483,22,57,3,mobile()?79:53)
  window.addEventListener('keydown',e=>{
   if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]')||e.target.matches('input,textarea'))return
   if(e.code==='Escape'){
@@ -258,9 +279,10 @@ async function main(){
  if(params.has('clean'))clean(true)
  const v=params.has('walk')?params.get('walk').split(',').map(Number):null
  if(params.get('play')==='book')play.trip.open()
+ else if(params.get('play')==='travel')trips.open()
  else if(params.has('play'))play.trip.start(params.get('play'),params.get('route'))
  else if(v){
-  if(v.length>=4&&v.length<=6&&v.every(Number.isFinite)&&Math.abs(v[0])<280&&Math.abs(v[1])<219)foot.start(v)
+  if(v.length>=4&&v.length<=6&&v.every(Number.isFinite)&&v[0]>minX&&v[0]<maxX&&-v[1]>minZ&&-v[1]<maxZ)foot.start(v)
   else foot.start()
  }
  let t0=0,after=0
@@ -268,14 +290,16 @@ async function main(){
  const update=t=>{
   requestAnimationFrame(update)
   const dt=clamp((t-t0)/1000,.0001,.09);t0=t
-  if(foot.active){if(!play.tick(dt))foot.tick(dt)}
+  if(trips.visible)keys.clear()
+  else if(foot.active){if(!play.tick(dt))foot.tick(dt)}
   else{
    ctr.tick(dt)
    const a=camera.position
-   const dx=clamp(a.x,-289,291)-a.x,dy=clamp(a.y,1.83,660)-a.y,dz=clamp(a.z,-233,237)-a.z
+   const dx=clamp(a.x,minX,maxX)-a.x,dy=clamp(a.y,ht(a.x,-a.z)+1.8,furthest+35)-a.y,dz=clamp(a.z,minZ,maxZ)-a.z
    if(dx||dy||dz){a.add(vector(dx,dy,dz));aim.add(vector(dx,dy,dz));ctr.update();wake()}
   }
-  if(!dirty&&pass.moving&&t>after&&!play.traffic.moving)wake()
+  play.updateVisitors(dt)
+  if(!dirty&&pass.moving&&t>after&&!play.traffic.moving&&!play.rail?.moving&&!play.visitors.moving)wake()
   if(!dirty){if(preview.finished&&!streets.busy&&!canopy.pending)pass.progress(t);return}
   dirty=false
   const d=Math.max(1,ctr.far)
@@ -284,13 +308,13 @@ async function main(){
   if(foot.pending)foot.ready()
   drop.render();play.project()
   light(aim,d,$('shadows').checked)
-  scene.fog.density=Math.max(scene.fog.density,lightName==='night'?.00206:.00239)
+  scene.fog.density=Math.max(scene.fog.density,(setId==='jinli'?(lightName==='night'?.00206:.00239):setId==='home'?.00118:.00154)*Math.min(1,875/furthest))
   const moving=prev.distanceToSquared(camera.position)>1e-6||1-Math.abs(q.dot(camera.quaternion))>1e-9
   if(moving&&t0>10&&(foot.active||ctr.engaged))after=t+125
   prev.copy(camera.position);q.copy(camera.quaternion)
   if(preview.finished){
-   river.update(aim,d,aim.x>0||d>90)
-   draw((t<after||play.traffic.moving)&&!play.trip.nextShot&&!document.body.classList.contains('clean'))
+   river?.update(aim,d,aim.x>0||d>90)
+   draw((t<after||play.traffic.moving||play.rail?.moving||play.visitors.moving)&&!play.trip.nextShot&&!document.body.classList.contains('clean'))
    play.trip.captureFrame()
   }else preview.paint()
   $('north').children[0].style.transform='rotate('+ctr.bearing+'rad)'
@@ -302,7 +326,7 @@ async function main(){
  warm.then(()=>{preview.finish();wake()})
  if(params.has('qa')){
   window.cityCore=usage
-  window.cityQA={tiles,camera,foot,renderer,scene,play,pass,wake,visit,ctr,go,streets,places,landing:drop,atlasUI:{setTime:setHour},edition:'jinli',
+  window.cityQA={tiles,camera,foot,renderer,scene,play,pass,wake,visit,ctr,go,streets,places,landing:drop,atlasUI:{setTime:setHour},edition:'jinli',district:setId,spots,trips,
    get ready(){return preview.finished&&!dirty&&!first&&!streets.busy&&!canopy.pending&&!foot.pending&&!ctr.engaged&&pass.settled},
    get report(){return {errors:tiles.errors,triangles:renderer.info.render.triangles,draws:renderer.info.render.calls,feet:foot.active?foot.coords:null,trees:canopy.total,places:places.groups.size,engine:runtime()}}
   }

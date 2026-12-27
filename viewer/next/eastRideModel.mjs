@@ -451,7 +451,7 @@ function guide(){
 export class EastTrain{
  constructor(scene,track){
   const root=this.root=new T.Group()
-  root.position.set(7247,0,3169)
+  root.position.set(track.originX,0,track.originZ)
   root.rotation.y=-angle
   root.name='成都东站 · 站台体验'
   this.track=track

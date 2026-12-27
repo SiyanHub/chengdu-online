@@ -90,7 +90,9 @@ function flush(m){
 }
 
 export class Crowd {
- constructor(scene,cap,small){
+ constructor(scene,cap,small,makeBody=body,styles=styleCount){
+  this.makeBody=makeBody
+  this.styles=styles
   this.threshold=small?12:18
   this.actors=new T.Group()
   this.actors.name='街头行人'
@@ -109,10 +111,10 @@ export class Crowd {
  // Build each reusable body only when needed. The same rig and colour row
  // move from one level to another, with hysteresis at the switching point.
  mesh(style,far){
-  const i=style+(far?styleCount:0)
+  const i=style+(far?this.styles:0)
   let m=this.batches[i]
   if(m)return m
-  const g=body(style,far)
+  const g=this.makeBody(style,far)
   m=batch(g,this.material,this.texture.image.height,g.name)
   m.receiveShadow=true;m.castShadow=!far;m.customDepthMaterial=this.depth
   this.actors.add(m)
@@ -143,6 +145,7 @@ export class Crowd {
    const m=this.mesh(p.style,p.far),index=m.count++,s=p.scale
    const offset=4*stride*slot
    const feet=bakePose(p,raw,offset)
+   p.gesture?.(raw,offset,p)
    for(let i=0;i<dyeCount;i++)p.colors[i].toArray(raw,offset+boneCount*16+i*4)
    matrix.makeRotationY(p.yaw).scale(vec.set(s*p.width,s,s)).setPosition(p.x,p.y,p.z)
    m.setMatrixAt(index,matrix)

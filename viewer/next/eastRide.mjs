@@ -11,7 +11,6 @@ const clamp=(a,l,h)=>max(l,min(a,h))
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
 const turn=(a,b,f)=>a+atan2(sin(b-a),cos(b-a))*f
 const button=(label,title,distance=0,point)=>({label,title,distance,point})
-const gate=world(26.93,-48.14,18.19)
 
 // The signs and controls are spatial, not a ticketing service. The regular
 // F prompt continues to work on desktop and as a touch button.
@@ -66,9 +65,14 @@ class Panel{
  }
 }
 
-export class EastRide {
- constructor(host){
+// Both the city and the independent station chapter share the same
+// passenger controls. Each supplies its own local frame and track source.
+export class StationRide {
+ constructor(host,place,readTrack){
   this.host=host
+  this.place=place
+  this.readTrack=readTrack
+  this.gate=place(26.93,-48.14,18.19)
   this.active=false
   this.stage='idle'
   this.aim=new Vector3()
@@ -78,6 +82,7 @@ export class EastRide {
  get distance(){return hypot(this.x-marker[0],this.y-marker[1])}
  probe(){
   const {foot,places}=this.host
+  const gate=this.gate
   if(!foot.active||foot.pending)return null
   if(!this.active){
    if(abs(foot.eye.x-gate.x)>7||abs(foot.eye.z-gate.z)>7||abs(foot.floor-17.1)>.74||!places.groups.get('east')?.visible)return null
@@ -124,7 +129,7 @@ export class EastRide {
    flash('载入乘车模块后可检票，请刷新页面再试')
    return false
   }
-  const track=EastTrack.read(this.host)
+  const track=this.readTrack(this.host)
   if(!track){
    flash('请打开街道和地标图层，等站场载入后再检票')
    return false
@@ -239,7 +244,7 @@ export class EastRide {
   const target=this.aim
   if(stage==='platform'){
    this.walk(dt)
-   world(this.x,this.y,track.top(this.y)+EYE,target)
+   this.place(this.x,this.y,track.top(this.y)+EYE,target)
    train.arrow(t,this.yaw,this.distance)
    const far=this.distance>1.83
    panel.dir.hidden=!far
@@ -261,14 +266,14 @@ export class EastRide {
      this.up=this.startUp+(.006-this.startUp)*ease
     }
    }
-   world(this.x,this.y,track.top(this.y)+EYE,target)
+   this.place(this.x,this.y,track.top(this.y)+EYE,target)
    panel.paint(stage,done?'车门已开，欢迎上车':door>0?'正在开门':this.speed<.02?'正在铺设渡板':'列车进站，请在黄线内等候',
     Math.round(this.speed)+' km/h',progress)
    if(done&&stage==='inbound')this.change('ready')
   }else if(stage==='board'){
    const f=smooth((t-.28)/1.54)
    const inside=train.cabin.localToWorld(target.set(-.156,2.754,doorZ))
-   target.lerpVectors(world(this.x,this.y,track.top(this.y)+EYE),inside,f)
+   target.lerpVectors(this.place(this.x,this.y,track.top(this.y)+EYE),inside,f)
    this.yaw=turn(this.startYaw,angle+pi/2,smooth(t/.36))+smooth((t-1.46)/.61)*pi/2
    this.up=this.startUp*(1-smooth(t/.36))
    panel.paint(stage,'正在前往靠窗座位','03 车',t/2.36,smooth((t-1.94)/.41))
@@ -315,4 +320,8 @@ export class EastRide {
   wake()
   return true
  }
+}
+
+export class EastRide extends StationRide {
+ constructor(host){super(host,world,EastTrack.read)}
 }

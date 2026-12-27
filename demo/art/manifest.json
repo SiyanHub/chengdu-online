@@ -70,5 +70,25 @@
   "sky/sources.json": {
     "size": 984,
     "sha256": "2ac60ee07687b8891df8be671c7fc8b4f28c5105d2ad6e51eb7d4156b83ae7e7"
+  },
+  "east.glb.br": {
+    "size": 1994592,
+    "sha256": "f240d2e90dd20eec39531198c7112584c43f391543c9471c12e9344bb8dad058"
+  },
+  "home.glb.br": {
+    "size": 8094433,
+    "sha256": "bbbe21800eee07ed1d6222adf2655f60a6595cf43d38819b9adf0a42ace19da4"
+  },
+  "town.glb.br": {
+    "size": 5172392,
+    "sha256": "b0e6587a26c03b2f34fcb289ffbeada9f7f185f67eb9e4ba3ad28031953d632d"
+  },
+  "daci.glb.br": {
+    "size": 4125802,
+    "sha256": "f7704aabd55f83da8038ea55c894de89aedf65e9fe219efbd7ee52d3d18e2c83"
+  },
+  "kuanzhai.glb.br": {
+    "size": 4431081,
+    "sha256": "9f04fd7269780974c2500f1f2c76ed083429520c84225158e9069d1ba945077c"
   }
 }

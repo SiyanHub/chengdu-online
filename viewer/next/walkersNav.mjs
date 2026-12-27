@@ -77,6 +77,7 @@ function* collect(grid,meshes,covered){
  }
 }
 
+import {gateX,gateZ} from './walkerFrame.mjs'
 function elevation(host,kind,x,z,h){
  if(h!==null)return h
  if(host.lantern)return .176
@@ -84,7 +85,7 @@ function elevation(host,kind,x,z,h){
  if(kind!=='station')return ground
  // Same raised forecourt and blend as east_square.forecourt_height.
  const a=-22.22*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
- const u=(x-7247)*c+(3169-z)*s,v=(3169-z)*c-(x-7247)*s
+ const u=(x-gateX)*c+(gateZ-z)*s,v=(gateZ-z)*c-(x-gateX)*s
  const target=u<0?7:17.1
  const r=clamp(u<0?(-u-248)/112:(u-275)/54),edge=clamp((abs(v)-(u<0?87:76))/20)
  return max(ground,target+(ground-target)*max(r,edge))

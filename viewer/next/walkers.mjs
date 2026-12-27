@@ -1,4 +1,5 @@
 import {Vector3} from 'three'
+import {arcade,gateX,gateZ} from './walkerFrame.mjs'
 import {StreetFlow} from './walkersFlow.mjs'
 
 const compass=['北','东北','东','东南','南','西南','西','西北']
@@ -19,18 +20,18 @@ function greeting(host,p){
   }
  }
  if(places.groups.get('east')?.visible&&p.route.kind==='station'){
-  const side=p.x<7247?-1:1
+  const side=p.x<gateX?-1:1
   const a=-22.22*Math.PI/180
-  near(side<0?'西广场进站口':'东广场进站口',7247+side*217*Math.cos(a),3169-side*217*Math.sin(a),300,'进站口就在前面，慢走！')
+  near(side<0?'西广场进站口':'东广场进站口',gateX+side*217*Math.cos(a),gateZ-side*217*Math.sin(a),300,'进站口就在前面，慢走！')
  }
  if((host.lantern||places.groups.get('wuhou')?.visible)&&!best){
-  const x=host.lantern?1467:0,z=host.lantern?-1442:0
+  const x=arcade?1467:0,z=arcade?-1442:0
   near('汉昭烈庙大门',x-1573.96,z+1409.24,95,'红墙中间这道门，就是汉昭烈庙的大门。')
   near('锦里南门',x-1515,z+1400.53,85,'看那排红灯笼，锦里南门就在这儿。')
   near('刘备殿',x-1568.82,z+1299.96,47,'走到大殿跟前，记得抬头看看匾额。')
   near('诸葛亮殿',x-1566.14,z+1243.48,57,'到诸葛亮殿了，屋脊上的双龙看见没？')
  }
- if(places.groups.get('ifsmall')?.visible&&p.route.kind==='plaza')
+ if(!arcade&&places.groups.get('ifsmall')?.visible&&p.route.kind==='plaza')
   near('爬墙熊猫',1422.1,268.4,146,'抬头看，熊猫在外墙上。')
  if(!best)for(const q of streets.streetLife?.source||[]){
   if(q.k===12||q.k===14||q.k===19)

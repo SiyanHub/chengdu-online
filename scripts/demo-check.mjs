@@ -61,6 +61,8 @@ try{
  await ready()
  await p.locator('#book').click()
  await pause(350);await snap('book')
+ assert.doesNotMatch(await p.locator('#journalPane').innerText(),/undefined|null|NaN/)
+ assert.equal(await p.locator('.leaf').count(),6)
  await p.locator('#bookClose').click()
  await p.evaluate(()=>{cityQA.visit(0);document.getElementById('onFoot').click()})
  await ready()

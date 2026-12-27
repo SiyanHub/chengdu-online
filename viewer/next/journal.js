@@ -96,7 +96,8 @@ export class Journal{
   $('bookCounter').innerHTML='<strong>'+n+'</strong> / '+journeys.length
   const ride=h.railJourney
   const extra=ride?'<button class="extraTrip" data-journey="rail"><span>'+icons(h,'rail')+'</span><strong>成都东 · 乘车体验</strong><small>从 B15 检票，到站台等一班动车</small><b>'+(this.stamps.rail?'已收集车票':'番外')+'</b>'+icons(h,'arrow')+'</button>':''
-  this.panel.innerHTML='<div id="journalGrid">'+progress+'</div>'+extra
+  const table='<button class="extraTrip" data-journey="table"><span>'+icons(h,'tea')+'</span><strong>茶馆 · 盖碗听牌</strong><small>三手川麻小挑战</small><b>'+(this.stamps.table?'最佳 '+this.stamps.table.perfect+' / 3':'番外')+'</b>'+icons(h,'arrow')+'</button>'
+  this.panel.innerHTML='<div id="journalGrid">'+progress+'</div><div id="sideTrips">'+extra+table+'</div>'
   this.dialog.scrollTop=0
  }
  routes(){
@@ -119,7 +120,7 @@ export class Journal{
  }
  advance(){
   if(!this.active)return
-  if(this.active.id==='rail')return this.open()
+  if(['rail','table'].includes(this.active.id))return this.open()
   if(this.active.id==='drive'&&this.route<2)return this.start('drive',this.route+1)
   const i=journeys.indexOf(this.active)
   for(let k=1;k<journeys.length;k++){
@@ -129,7 +130,12 @@ export class Journal{
   this.open()
  }
  start(id,route=0){
-  const j=id==='rail'?this.host.railJourney:journeys.find(q=>q.id===id)
+  if(this.host.dispatchJourney?.(id,route))return true
+  const corner=this.host.teaCorner||journeys[1]
+  const j=id==='rail'?this.host.railJourney:id==='table'?{
+   id,mark:'牌',title:'盖碗听牌',place:corner.place,icon:'tea',hour:corner.hour,
+   pose:corner.pose,hint:'在茶桌边坐下',desc:'喝一口茶，试试三手川麻',range:10
+  }:journeys.find(q=>q.id===id)
   if(!j)return false
   const host=this.host
   this.close()
@@ -189,7 +195,7 @@ export class Journal{
   this.guide?.remove();this.guide=null
   this.finished=true;this.focus=false
   const key=keyFor(j,this.route),prior=this.stamps[key]
-  const better=!prior||record.seconds>0&&record.seconds<prior.seconds
+  const better=!prior||record.seconds>0&&record.seconds<prior.seconds||j.id==='table'&&record.perfect>(prior.perfect??0)
   const best=better?record:prior
   this.stamps[key]={...best,count:Math.min(99999,(Number(prior?.count)||0)+1)}
   try{localStorage.setItem(storeName,JSON.stringify(this.stamps))}catch{this.host.flash('当前仅在本次游玩中保留记录')}
@@ -200,8 +206,8 @@ export class Journal{
   this.card.classList.add('earned')
   this.paint(better?(prior?'刷新纪录':'获得「'+j.mark+'」章'):'再次完成',summary,1)
   $('questOutcome').hidden=false
-  if(j.id==='rail'){
-   this.paint('收下成都东站车票',summary,1)
+  if(j.id==='rail'||j.id==='table'){
+   this.paint(j.id==='rail'?'收下成都东站车票':'获得「牌」章',summary,1)
    $('advanceQuest').textContent='查看游记'
    $('totalSeals').textContent='番外'
    this.play.last=0;this.host.wake()
@@ -213,6 +219,17 @@ export class Journal{
   this.host.wake()
  }
  signal(type,info){
+  if(type==='table'){
+   const {perfect}=info
+   if(!perfect)return
+   if(this.active?.id==='table'&&!this.finished)this.complete('三手听牌 · 最优 '+perfect+' / 3',{perfect})
+   else{
+    const old=this.stamps.table
+    this.stamps.table={perfect:Math.max(perfect,Number(old?.perfect)||0),count:Math.min(99999,(Number(old?.count)||0)+1)}
+    try{localStorage.setItem(storeName,JSON.stringify(this.stamps))}catch{}
+   }
+   return
+  }
   if(type==='rail'&&info.phase==='arrive'&&this.host.railJourney){
    // A spontaneous trip from the departure hall also earns a ticket.
    if(this.active?.id==='rail'&&!this.finished)this.complete('成都东 · 03 车 · 靠窗')
@@ -281,6 +298,13 @@ export class Journal{
    return
   }
   if(j.id==='photo'){this.frame(dist);return}
+  if(j.id==='table'){
+   if(this.play.table.canPlay())this.paint('开始听牌挑战','按 T 或点下方的听牌挑战',.36)
+   else if(l.mode==='tea'&&!l.rising)this.paint('先喝口茶','稍坐片刻，茶到就开牌',.32)
+   else if(dist>j.range)this.paint('回到茶桌边','距茶座 '+Math.round(dist)+' m · 可点重试',0)
+   else this.paint(j.hint,j.desc,0)
+   return
+  }
   if(dist>j.range){this.paint('返回'+j.place,'距起点 '+Math.round(dist)+' m · 可点重试',0);return}
   if(j.id==='bench'){
    if(this.delay&&l.active&&!l.rising&&l.mode==='sit'){
