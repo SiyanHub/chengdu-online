@@ -5,6 +5,21 @@
 #book small:empty{display:none}
 #book:hover{background:#ffe4d5}#book:focus-visible{outline:3px solid #ff825e}
 #journal{--paper:#f8f5ee;--red:#b83c23;--text:#222a2a;background:var(--paper);color:var(--text);color-scheme:light;margin:auto;width:min(864px,calc(100vw - var(--gap)*2));border:1px solid #fffa;border-radius:21px;padding:29px 31px 32px;overflow-y:auto;max-height:calc(100dvh - var(--top)*2);box-shadow:0 18px 96px #060b1180;scrollbar-width:thin}
+.eastJourney #fieldTask{display:none}
+#journal .extraTrip{margin-top:18px;width:100%;display:flex;justify-content:flex-start;align-items:center;gap:13px;color:#223331;border:1px solid #23393524;background:linear-gradient(111deg,#e1ebe5,#eef1e8);padding:14px 18px;border-radius:13px}
+#journal .extraTrip:hover,#journal .extraTrip:focus-visible{outline:2px solid #56726a;outline-offset:2px}
+#journal .extraTrip strong{font:740 17px/1.4 var(--serif);letter-spacing:.04em}
+#journal .extraTrip b{font-size:12px;letter-spacing:.04em;margin-left:auto;padding:3px 7px;border:1px solid #64807975;border-radius:4px}
+#journal .extraTrip small{font:500 13px/1.5 var(--sans);color:#475a54}
+#journal .extraTrip i{display:flex}
+#journal .extraTrip span svg{width:23px;height:23px}
+@media(max-width:700px){
+ #journal .extraTrip{gap:7px;margin-top:13px;padding:12px 9px}
+ #journal .extraTrip small{display:none}
+ #journal .extraTrip b{font-size:11px;padding:2px 5px}
+ #journal .extraTrip strong{font-size:14px}
+}
+@media(max-width:380px){#journal .extraTrip>i{display:none}}
 #journal::backdrop{background:rgba(6,13,18,.5);backdrop-filter:blur(8px)}
 #journal[open]{animation:openJournal .24s cubic-bezier(.19,1,.22,1) both}
 @keyframes openJournal{0%{opacity:0;transform:translateY(8px) scale(.99)}100%{opacity:1;transform:none}}

@@ -94,7 +94,9 @@ export class Journal{
   $('journalName').textContent='成都游记'
   $('bookLead').textContent=n===journeys.length?'六枚印章已集齐，随时可以再逛一圈':'选一处出发，集齐六枚成都印章'
   $('bookCounter').innerHTML='<strong>'+n+'</strong> / '+journeys.length
-  this.panel.innerHTML='<div id="journalGrid">'+progress+'</div>'
+  const ride=h.railJourney
+  const extra=ride?'<button class="extraTrip" data-journey="rail"><span>'+icons(h,'rail')+'</span><strong>成都东 · 乘车体验</strong><small>从 B15 检票，到站台等一班动车</small><b>'+(this.stamps.rail?'已收集车票':'番外')+'</b>'+icons(h,'arrow')+'</button>':''
+  this.panel.innerHTML='<div id="journalGrid">'+progress+'</div>'+extra
   this.dialog.scrollTop=0
  }
  routes(){
@@ -117,6 +119,7 @@ export class Journal{
  }
  advance(){
   if(!this.active)return
+  if(this.active.id==='rail')return this.open()
   if(this.active.id==='drive'&&this.route<2)return this.start('drive',this.route+1)
   const i=journeys.indexOf(this.active)
   for(let k=1;k<journeys.length;k++){
@@ -126,7 +129,7 @@ export class Journal{
   this.open()
  }
  start(id,route=0){
-  const j=journeys.find(q=>q.id===id)
+  const j=id==='rail'?this.host.railJourney:journeys.find(q=>q.id===id)
   if(!j)return false
   const host=this.host
   this.close()
@@ -197,12 +200,30 @@ export class Journal{
   this.card.classList.add('earned')
   this.paint(better?(prior?'刷新纪录':'获得「'+j.mark+'」章'):'再次完成',summary,1)
   $('questOutcome').hidden=false
+  if(j.id==='rail'){
+   this.paint('收下成都东站车票',summary,1)
+   $('advanceQuest').textContent='查看游记'
+   $('totalSeals').textContent='番外'
+   this.play.last=0;this.host.wake()
+   return
+  }
   $('advanceQuest').textContent=j.id==='drive'&&this.route<2?'下一条路线':total===journeys.length?'查看游记':'下一站'
   $('totalSeals').textContent=total+' / '+journeys.length
   this.play.last=0
   this.host.wake()
  }
  signal(type,info){
+  if(type==='rail'&&info.phase==='arrive'&&this.host.railJourney){
+   // A spontaneous trip from the departure hall also earns a ticket.
+   if(this.active?.id==='rail'&&!this.finished)this.complete('成都东 · 03 车 · 靠窗')
+   else{
+    const count=Number(this.stamps.rail?.count)||0
+    this.stamps.rail={count:Math.min(99999,count+1)}
+    try{localStorage.setItem(storeName,JSON.stringify(this.stamps))}catch{}
+    this.host.flash('成都东站车票已收入游记',3300)
+   }
+   return
+  }
   const j=this.active
   if(!j||this.finished)return
   if(j.id==='drive'){
@@ -252,6 +273,13 @@ export class Journal{
    return
   }
   const dist=distance(j,this.foot.eye.x,-this.foot.eye.z)
+  if(j.id==='rail'){
+   if(!this.play.rail.active){
+    if(dist>j.range)this.paint('回到 B15 检票口','距起点 '+Math.round(dist)+' m · 可点重试',0)
+    else this.paint(j.hint,j.desc,0)
+   }
+   return
+  }
   if(j.id==='photo'){this.frame(dist);return}
   if(dist>j.range){this.paint('返回'+j.place,'距起点 '+Math.round(dist)+' m · 可点重试',0);return}
   if(j.id==='bench'){

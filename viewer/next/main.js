@@ -11,6 +11,7 @@ import {LandingTool} from './landing.js'
 import {Wayfinding,nearestStart} from './wayfinding.mjs';
 import {landings} from './landings.mjs';
 import {Play} from './play.js'
+import {EastRide,gatePose} from './eastRide.mjs'
 import {Flight} from './flight.mjs';
 import {cityEngine} from './engine.mjs';
 import {get,config,initScene,vec,sourceCode} from './render.js';
@@ -730,6 +731,9 @@ async function main(){
     go('自由浏览',x,n,110,-yaw,44,4,0)
     foot.start([x,n,yaw,4,undefined,67])
   }}
+ host.railJourney={id:'rail',mark:'旅',title:'东站发车',place:'成都东站',icon:'rail',hour:'day',pose:gatePose,
+  hint:'从 B15 检票',desc:'走到黄线内，等列车进站',range:10}
+ host.rail=new EastRide(host)
  play=new Play(host)
  let t0=0,lastMove=-1000
  const seenAt=new T.Vector3(),facing=new T.Quaternion()
@@ -737,7 +741,7 @@ async function main(){
   const moving=camera.position.distanceToSquared(seenAt)>.0000001||1-Math.abs(facing.dot(camera.quaternion))>1e-10
   facing.copy(camera.quaternion);seenAt.copy(camera.position)
   if(moving&&(anim||isUser||foot.active||ctr.engaged))lastMove=t
-  return (t-lastMove<122||play.traffic?.moving)&&!play.trip.nextShot&&!document.body.classList.contains('clean')
+  return (t-lastMove<122||play.traffic?.moving||play.rail?.moving)&&!play.trip.nextShot&&!document.body.classList.contains('clean')
  }
  function animate(t){
   requestAnimationFrame(animate);const dt=clamp((t-t0)/1000,.0001,.092);t0=t;
@@ -758,7 +762,7 @@ async function main(){
    ctr.tick(dt)
    if(dirty&&!ctr.busy)ctr.update()
   }
-  if(pass.moving&&t-lastMove>=122&&!play.traffic?.moving)dirty=true
+  if(pass.moving&&t-lastMove>=122&&!play.traffic?.moving&&!play.rail?.moving)dirty=true
   if(!dirty){
    if(preview.finished&&!isUser&&!loading&&!tiles.busy&&!tiles.jobs.length&&!arch.pending&&!canopy.pending&&!streets.busy&&!grounds.busy&&!sport.busy&&!places.busy)pass.progress(t);
    return;

@@ -1,0 +1,41 @@
+/* Passenger controls are mounted on entry only. */
+.eastJourney :is(#walkBar,#trail,#walkHelp),.eastJourney:not(.eastOnPlatform) #stick,
+body.clean #eastPassenger{display:none}
+#eastPassenger{position:fixed;inset:0;z-index:4;pointer-events:none;color:#faf8f3}
+#eastPassenger .eastCard{
+ position:absolute;bottom:max(42px,calc(22px + env(safe-area-inset-bottom)));left:var(--gap);
+ pointer-events:auto;min-width:276px;padding:15px 17px 10px;border-radius:17px;
+ border:1px solid #e1eafd4a;background:linear-gradient(125deg,#172531f0,#15232bee);
+ box-shadow:0 6px 24px #0f1d2736;backdrop-filter:blur(12px)
+}
+#eastPassenger .eastLine,#eastPassenger .eastActions{display:flex;align-items:center;gap:9px}
+#eastPassenger .eastLine b{font:650 19px/1.22 var(--serif);letter-spacing:.055em}
+#eastPassenger .eastPill{background:#ffe1c7;color:#683310;font-size:11px;font-weight:710;padding:4px 6px;border-radius:6px}
+#eastPassenger .eastRoute{font-weight:590;font-size:13px;color:#f3e6d8}
+#eastPassenger .eastData{margin-left:auto;display:flex;gap:5px;align-items:center}
+#eastPassenger .eastSpeed{font:700 14px/20px Manrope,var(--sans);font-variant-numeric:tabular-nums}
+#eastPassenger .eastDir{width:14px;height:14px;background:#ffb375;clip-path:polygon(50% 0,96% 98%,50% 74%,4% 98%)}
+#eastPassenger .eastTask{font:530 14px/22px var(--sans);margin-top:11px;letter-spacing:.04em}
+#eastPassenger .eastBar{height:3px;background:#d9e4f029;margin:8px 0;border-radius:5px;overflow:hidden}
+#eastPassenger .eastBar span{display:block;width:100%;height:100%;background:#ffb375;transform-origin:left}
+#eastPassenger .eastActions{gap:6px}
+#eastPassenger button{min-height:30px;padding:4px 8px;background:#ffffff15;color:#f9f4ed;font:570 12px/1.35 var(--sans);border-radius:8px}
+#eastPassenger button:hover{background:#ffffff32}
+#eastPassenger button:focus-visible{outline:2px solid #ffc28a}
+#eastPassenger .eastLook{margin-left:auto;font-size:12px;color:#d0d9de}
+#eastPassenger .eastFlash{position:absolute;inset:0;background:#101b24;opacity:0;pointer-events:none}
+@media(max-width:870px),(hover:none){
+ #eastPassenger .eastCard{
+   top:calc(var(--top) + var(--height) + 12px);bottom:auto;left:var(--gap);
+   min-width:min(260px,100vw - 2*var(--gap));padding:11px 13px 9px;border-radius:14px
+ }
+ #eastPassenger .eastLine b{font-size:16px}
+ #eastPassenger .eastTask{margin-top:6px;line-height:19px;font-size:13px}
+ #eastPassenger .eastBar{margin:8px 0 6px}
+ #eastPassenger button{min-height:34px}
+}
+@media(max-height:540px){
+ #eastPassenger .eastCard{min-width:242px;padding:8px 10px}
+ #eastPassenger .eastPill,#eastPassenger .eastLook{display:none}
+ #eastPassenger .eastActions button{min-height:26px}
+}
