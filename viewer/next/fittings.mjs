@@ -194,6 +194,21 @@ function artwork(m){
 export function fitting(label){
  const m=new Mold()
  switch(label){
+  case 'fanGuard':{
+   // A single indexed fitting is instanced on the nearest residential
+   // condensers. Its rim touches the same fan circle as the box shader.
+   const wire=0x9e9f97,paint=0xcacac1
+   m.stick([0,0,-.004],[0,0,.038],.044,wire,.043,12)
+   m.stick([0,0,.034],[0,0,.049],.032,paint,.031,12)
+   for(const [r,z,d] of [[.245,.006,.013],[.172,.023,.0048],[.096,.031,.0048]]){
+    m.add(new T.TorusGeometry(r,d,5,24).translate(0,0,z),paint)
+   }
+   for(let j=0;j<10;j++){
+    const a=j*TAU/10
+    m.stick([.038*cos(a),.038*sin(a),.034],[.245*cos(a),.245*sin(a),.012],.0047,wire,.0042,5)
+   }
+   break
+  }
   case 'ivy':falling(m,73,0xdee2a2);break
   case 'verbena':falling(m,41,0xe67371);break
   case 'jadevine':falling(m,96,0xf2b342);break

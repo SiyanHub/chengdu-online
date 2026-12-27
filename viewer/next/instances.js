@@ -8,6 +8,7 @@ import {Fixtures} from './fixtures.js';
 import {windowPools} from './pools.js';
 import {sampler} from './level.mjs';
 import {linkPorch} from './foyer.mjs'
+import {dwellingView} from './dwelling.mjs'
 import {footprint,decorate} from './envelope.mjs';
 const colorLUT=new Map();
 export function linear(k){
@@ -127,6 +128,7 @@ export class Architecture {
    }
   }
   list.sort((a,b)=>a[0]-b[0]);
+  const detailView=dwellingView(cam,l.limit)
   for(const [s,g,i,q] of list){
    const h=getStructure(g,i);if(!h)continue;
    const load=l.p/l.limit;
@@ -134,7 +136,7 @@ export class Architecture {
    let level=load>.92?0:load>.72?Math.min(1,q):load>.56?Math.min(q,2):q;
    const before=l.p,oldGlass=l.glass.count,oldMarks=this.signs.words.length,oldLamps=this.outlets.length,oldParts=this.fittings.records.length;
    if(level>1)h.sample=this.surface;
-   decorate(h,level,l.box,cam,0,this.signs.write);
+   decorate(h,level,l.box,detailView,0,this.signs.write);
    if(l.p>=l.limit){l.p=before;l.glass.count=oldGlass;this.signs.words.length=oldMarks;this.outlets.length=oldLamps;this.fittings.records.length=oldParts;break}
    if(l.p!==before)this.total++
   }

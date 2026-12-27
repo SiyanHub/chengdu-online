@@ -2,9 +2,10 @@
    No personal data or fabricated apartment numbers are printed here. */
 import {sampleWall} from './level.mjs'
 import {finishes} from './aptstyle.mjs'
+import {enamel} from './dwellingDoor.mjs'
 const black=0x293638,brass=0xba9661,lamp=0xffe3b8,chalk=0xd7d3c7
 export function styleEntrance(a){
- const {h,e,x,w,at,code,base,height,hd,cap,trimW,transom,span,bay,depth,front,near,close,elder,r,onCol}=a
+ const {h,e,x,w,at,code,base,height,hd,cap,trimW,transom,span,bay,depth,front,near,close,elder,r,onCol,pier}=a
  const t=transom-base
  const ochre=code===20,round=code===21,snow=code===22,fine=code===23
  const modern=ochre||round||snow||fine
@@ -87,7 +88,7 @@ export function styleEntrance(a){
   }
  }else{
   const tints=rev?[0x1b5440,0x234e49,0x457568]:code===24?[0x314136,0x75503b,0x615046]:[0x203e41,0x444e60,0x405a4d]
-  const tint=tints[h.seed%3]
+  const tint=pier===undefined?tints[h.seed%3]:enamel(h)
   const panel=code===24?0x846754:rev?0x43614a:0x59767b
   at(x,base+.394,.306,span,.703,.057,tint,42)
   at(x,base+.112,.334,span,.158,.044,metal,23)
@@ -118,15 +119,17 @@ export function styleEntrance(a){
   }
   if(!close)return
   // A bank of anonymous mailboxes on one side, in the solid part of the wall.
-  const s=(x>e.len*.499?-1:1),x0=x+s*(w*.5+.504)
-  if(x0>.466&&x0<e.len-.466&&!e.vendors?.some(v=>Math.abs(x0-v.x)<.434+v.w*.5)){
-   at(x0,base+.785,.221,.742,.873,.411,0x565f5b,23)
-   at(x0,base+1.224,.228,.781,.039,.475,tint,23,0,-.046)
-   for(let k=0;k<2;k++)for(let i=0;i<5;i++){
-    const cx=x0+(k-.5)*.352,cy=base+.453+i*.166
-    at(cx,cy,.442,.343,.158,.04,r(517+k,i)>.36?panel:0x7c8680,23)
-    at(cx,cy+.033,.462,.236,.024,.017,black,23)
-    at(cx+.114,cy-.031,.47,.023,.024,.032,brass,23)
+  const s=(x>e.len*.499?-1:1),x0=pier?.x??x+s*(w*.5+.504)
+  if(pier||pier===undefined&&x0>.466&&x0<e.len-.466&&!e.vendors?.some(v=>Math.abs(x0-v.x)<.434+v.w*.5)){
+   const width=pier?.width??.781,cols=width<.562?1:2,unit=pier?(width-.073)/cols:.352
+   const bottom=base+(pier?.624:.453)
+   at(x0,bottom+.332,pier?.153:.221,width-.039,.873,pier?.341:.411,0x565f5b,23)
+   at(x0,bottom+(pier?.781:.771),pier?.184:.228,width,.039,pier?.411:.475,tint,23,0,-.046)
+   for(let k=0;k<cols;k++)for(let i=0;i<5;i++){
+    const cx=x0+(k-(cols-1)*.5)*unit,cy=bottom+i*.166
+    at(cx,cy,pier?.333:.442,pier?unit-.011:.343,.158,pier?.042:.04,r(517+k,i)>.36?panel:0x7c8680,23)
+    at(cx,cy+.033,pier?.355:.462,pier?unit*.681:.236,.024,.017,black,23)
+    at(cx+(pier?unit*.321:.114),cy-.031,pier?.363:.47,.023,.024,.032,brass,23)
    }
   }
  }

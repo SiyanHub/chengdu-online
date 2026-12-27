@@ -3,6 +3,7 @@
    Corner panels are yawed in world space, including in metric GLB exports. */
 import {finishes} from './aptstyle.mjs'
 import {personal} from './alley.mjs'
+import {allow} from './dwelling.mjs'
 
 const ash=0x696864,pewter=0xa2a4a2,ink=0x353e42,teal=0x93bac1
 const shades=[0x45585a,0x56757d,0x355863,0x465c56,0x657c78]
@@ -95,7 +96,20 @@ export function loggia(o){
     const run=Math.max(a[1],b[1])-toe+.037
     at(m+x,y+.031,z-run*.5,b[0]-a[0]+.003,rim-.007,run,frame,16,0,0,null,0,b[1]-a[1])
    }
-   at(m+x,y+.036,z,len+.075,rim+.037,.23,frame,16,0,0,null,yaw)
+   const v=o.detailWall
+   at(m+x,y+.036,z,len+.075,rim+.037,.23,frame,v&&d<38?64:16,0,0,null,yaw)
+   if(v&&d<17.5*v.near&&len>.395&&allow(v.b,open?6:2)){
+    const u=Math.cos(yaw),q=Math.sin(yaw)
+    const y0=y+.044-rim*.5
+    at(m+x-.098*q,y0,z+.098*u,len+.018,.036,.073,metal,62,0,0,null,yaw)
+    at(m+x-.111*q,y0+.045,z+.111*u,len+.04,.024,.035,white,62,0,0,null,yaw)
+    if(open)for(const s of [-1,1]){
+     const a=s*(len*.5-.138),p=m+x+a*u,r=z+a*q
+     const t=y+rim*.5+apron
+     at(p,t+.016,r,.094,.18,.126,metal,62,0,0,null,yaw)
+     at(p-.057*q,t+.049,r+.057*u,.039,.043,.044,white,62,0,0,null,yaw)
+    }
+   }
    if(yulin||round&&!open){
     at(m+x,y+.512,z,len+.037,.803,.145,finish,yulin&&infill?51:16,0,0,null,yaw)
     if(focus||yulin){

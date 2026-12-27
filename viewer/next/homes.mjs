@@ -7,9 +7,11 @@ import {mountAlong} from './fittings.mjs'
 import {coat,earlier,finishes} from './aptstyle.mjs'
 import {ventedStair,rainhood,cage,rack,wiring,personal} from './alley.mjs'
 import {foyer} from './foyer.mjs'
-import {overlaps,publicDoor} from './storefront.mjs'
+import {overlaps} from './storefront.mjs'
 import {threshold} from './level.mjs'
 import {variant,TAG} from './roofs.mjs';
+import {relief,inset} from './dwellingSkin.mjs'
+import {houseDetail,roofEdge,casing,balcony as balconyEdge,machine,mailboxPier,regular} from './dwelling.mjs'
 export function opening(h,side,k){
  const {mode,seed,epoch,main}=h;
  const tower=mode===3,small=mode===1,wide=side.bays>=6;
@@ -46,13 +48,20 @@ export function domestic(h,e,j,lod,at,eye,mark){
  const finish=swatch?.[0]??accent[band],plinth=swatch?.[3]??colors[(band+2)%6];
  const screen=design===17||design===26;
  const primary=h.porch?.j===j;
+ const apartment=regular(h)
+ // On a documented entry wall, the storefront has already provided a door.
+ // Also reserve the full canopy width when a shop adjoins the entrance.
+ const occupied=apartment&&primary&&(overlaps(e,h.porch.x,h.porch.w+.812)||
+   h.fronts?.some(a=>a[3]==='entry'))
  const low=Math.max(0,Math.ceil((foot-base)/fd-.003));
  const high=Math.max(low,Math.min(floors,Math.floor((top-base)/fd+.043)));
  if(lod<1||H<2.15||fd>6.15||W<1.79||D<1.33)return;
+ const detailWall=houseDetail(h,e,lod,eye)
  const frieze=!small&&height>7.12;
  if(lod>=2){
-  at(mid,foot+.286,.035,W,.73,.082,plinth,16);
+  at(mid,foot+.286,.035,W,.73,.082,plinth,detailWall?63:16);
   at(mid,top-.199,.131,W+.196,.168,.337,trim);
+  if(detailWall)roofEdge(detailWall,h,e,at,trim,old)
   if(frieze){
    at(mid,foot+fd-.129,.046,W,.167,.159,skin);
    if(newer&&tower)for(const y of [top-3*fd,foot+3*fd])if(y>=foot+4&&y<=top-4)at(mid,y,.073,W,.15,.248,trim)
@@ -70,7 +79,9 @@ export function domestic(h,e,j,lod,at,eye,mark){
    for(let l of [-1,1])at(q+l*D*(old?.388:.351),foot+H*.5,old?.125:.087,old?.138*D:.223,H,old?.363:.28,old?finish:band===3?trim:finish,old?49:16);
    if(lod>1)at(q,top-.073,.169,D*.923,.24,.42,trim);
   }
-  if(!balcony&&!late(design)&&frieze&&!overlaps(e,q-D*.452,.163)&&(slot.slot===period-1&&D>2.07||k===0&&L>4&&r(29,j)>.47)&&lod>1){
+  if(!balcony&&!late(design)&&frieze&&!overlaps(e,q-D*.452,.163)&&
+    (!apartment||!primary||Math.abs(h.porch.x-q+D*.452)>h.porch.w*.5+.224)&&
+    (slot.slot===period-1&&D>2.07||k===0&&L>4&&r(29,j)>.47)&&lod>1){
    const sx=q-D*.452;
    at(sx,foot+H*.48,.176,.095,.96*H,.098,steel,23);
    if(close){
@@ -79,10 +90,18 @@ export function domestic(h,e,j,lod,at,eye,mark){
    }
   }
   if(balcony){
+   // The open stack starts one storey up. At pavement level the wall
+   // still displays individual bays. Finish these, without crossing a
+   // portal or the front of a vendor unit.
+   if(detailWall&&!late(design)&&low===0&&!overlaps(e,q,D)&&
+     (!primary||Math.abs(q-h.porch.x)>h.porch.w*.5+D*shape+.242)){
+    const lo=base+.325*fd,hi=base+.856*fd,delta=Math.hypot(distance,(lo+hi)*.5-eye.y)
+    casing(detailWall,at,r,k,0,j,q,D*shape*2,lo,hi,delta,3,old,.167,prop,false,old)
+   }
    if(slot.slot!==0)continue;
    const m=q+.5*D*(span-1),w=D*span-.173;
    if(design>=19&&design<=23){
-    loggia({h,e,j,lod,at,eye,prop,code:design,k,m,w,low:Math.max(1,low),high,fd,close,near,distance,r})
+    loggia({h,e,j,lod,at,eye,prop,code:design,k,m,w,low:Math.max(1,low),high,fd,close,near,distance,r,detailWall})
     continue
    }
    const ext=Math.min(tower?1.348:1.063,D*.442);
@@ -102,7 +121,12 @@ export function domestic(h,e,j,lod,at,eye,mark){
     const colors=style===0?0x91a0a1:style===1?skin:style===2?0x5d767c:0x62777d;
     const enclosed=rd<(old?(design===24?.51:.628):walkup?.414:band===2?.311:.107);
     const run=near&&Math.abs((eye?.y??y)-y)<183;
-    at(m,y+.079,ext*.489,w+.251,.218,ext+.174,trim);
+    at(m,y+.079,ext*.489,w+.251,.218,ext+.174,trim,detailWall&&Math.abs(y-eye.y)<40?64:0);
+    if(detailWall){
+     const delta=Math.hypot(distance,y+.86-eye.y)
+     const clear=f>1||!overlaps(e,m,w+.51)&&(!primary||Math.abs(m-h.porch.x)>(w+h.porch.w)*.5+.233)
+     if(clear)balconyEdge(detailWall,at,r,k,f,j,m,y,w,fd,ext,old,enclosed,delta,prop,clear)
+    }
     if(enclosed){
      at(m,y+.561,ext-.011,w-.071,.816,.149,old?trim:finish,old?49:16);
      if(old)for(const s of [-1,1])at(m+s*(w*.5-.073),y+.564,ext*.469,.13,.817,ext+.063,trim,49);
@@ -141,7 +165,7 @@ export function domestic(h,e,j,lod,at,eye,mark){
   }
   if(late(design)){
    const walk=primary&&Math.abs(q-h.porch.x)<h.porch.w*.5+D*.478+.063
-   newBay({h,e,j,lod,at,eye,k,q,D,low,high,fd,near,close,distance,walk,overlap:overlaps(e,q,D),slot,code:design})
+   newBay({h,e,j,lod,at,eye,k,q,D,low,high,fd,near,close,distance,walk,overlap:overlaps(e,q,D),slot,code:design,detailWall})
    continue
   }
   if(lod<=1)continue;
@@ -160,12 +184,19 @@ export function domestic(h,e,j,lod,at,eye,mark){
    const r0=r(8399+k,f,j);
    const sh=close&&Math.abs((eye?.y??y)-y)<116;
    let ext=bayWindow?(newer?.366:.282):stairs?.117:.151;
+   const caged=old&&!stairs&&r0<(f<2?.875:design===24?.58:.334)
+   const mounted=allowAC&&near&&f>=1&&r0<(newer?.61:.724)&&
+    (!apartment||f>1||!walk&&!overlaps(e,q,D))
    if(screen&&stairs&&f>0&&detail){
     ventedStair(at,q,y,D,fd,swatch[4],sh&&distance<38,finish);
     continue;
    }
    if(detail){
-    at(q,lo-.076,.43*ext,D*shape*2+.193,.143,ext+.123,trim);
+    at(q,lo-.076,.43*ext,D*shape*2+.193,.143,ext+.123,trim,detailWall&&Math.abs(lo-eye.y)<40?61:0);
+    if(detailWall&&!stairs){
+     const delta=Math.hypot(distance,(lo+hi)*.5-eye.y)
+     casing(detailWall,at,r,k,f,j,q,right-left,lo,hi,delta,bayWindow||band===3?3:2,old,ext,prop,caged,!mounted&&old)
+    }
     if(bayWindow&&near){
      at(q,hi+.084,.44*ext,D*shape*2+.219,.144,ext+.129,skin);
      // Exposed chamfer jambs instead of replacing the lit, shaded aperture.
@@ -175,7 +206,6 @@ export function domestic(h,e,j,lod,at,eye,mark){
      if(!bayWindow)at(q,hi+.061,.073,right-left+.18,.108,.211,trim);
      if(old){
       const ironwork=distance<39;
-      const caged=r0<(f<2?.875:design===24?.58:.334)
       if(caged)cage(at,q,lo-.065,hi+.023,.294+.146*r(k,j),right-left+.133,r(1367,k,f),ironwork,swatch[2]);
       if(f&&r(692,k,j*200+f)<(design===25?.863:.579))rainhood(at,q,hi+.075,.634+.437*r(174,k,j),right-left+.388,r(92,k,j+f*412),ironwork);
      }else if(f<=1&&!small&&r0>.458){
@@ -188,22 +218,23 @@ export function domestic(h,e,j,lod,at,eye,mark){
      }
     }
    }
-   if(allowAC&&near&&f>=1&&r0<(newer?.61:.724)){
+   if(mounted){
     const t=lo-y;
     const w=Math.min(.864,t*.957);
     let xx=q+(seed%2?1:-1)*Math.min(.236*D,D*shape-w*.527);
-    const hgt=Math.min(.581,w*.681);
+    const hgt=Math.min(.581,w*.681,fd*.325-.332);
     const air=make(airs,r(16,k+25*f,j));
     const step=lo-.179-hgt;
-    at(xx,step+hgt*.5,.276,w,hgt,.412,air,11);
-    if(sh&&old&&distance<41)rack(at,xx,step,w,hgt,seed%2?1:-1,right,swatch[2]);
+    at(xx,step+hgt*.5,.276,w,hgt,.412,air,detailWall&&Math.abs(step-eye.y)<40?60:11);
+    const mountDetail=detailWall&&machine(detailWall,at,xx,step,w,hgt,seed%2?1:-1,air,Math.hypot(distance,eye.y-step),prop)
+    if(sh&&old&&distance<41)rack(at,xx,step,w,hgt,seed%2?1:-1,right,swatch[2],mountDetail);
     else at(xx,step-.063,.254,w+.156,.125,.612,steel,23);
     if(sh&&newer&&seed%5===1)at(xx,step+hgt*.5,.531,w+.082,hgt+.016,.069,zinc,24)
    }
   }
  }
  if(old&&lod>3&&(!eye||Math.abs(eye.y-base)<43))wiring(h,e,j,at,eye,prop,r,design);
- if(primary&&lod>=2)foyer(h,e,j,lod,at,eye,mark)
+ if(primary&&!occupied&&lod>=2)foyer(h,e,j,lod,at,eye,mark,detailWall,walkup&&lod>3?mailboxPier(h,e,opening):undefined)
 }
 
 export const housingGLSL=`
@@ -334,6 +365,7 @@ export const housingGLSL=`
     apron=mix(apron,clay?vec3(.458,.361,.299):dark*.421,focus*grout0*.664);
     if(recent){accent=dark;porcelain=ochre?vec3(.133,.086,.049):ash?vec3(.211,.235,.249):vec3(.056,.071,.08);}
    }
+   ${relief}
    float shadow=empty-border;
    apron*=1.-.286*shadow;
    if(blank||f<0.||f>=levels){
@@ -386,6 +418,7 @@ export const housingGLSL=`
     surface=mix(surface,porcelain,max(ledge*.762,rail*.591));
     surface=mix(surface,mix(vec3(.094,.128,.144),accent,.184),guard*(.628+.159*smallLine));
     wallLight=lit*opening*(1.-.83*guard)*(1.-.379*topShade);
+    ${inset}
    }
    vec3 distant=base*(small?.834:tower?.572:.662);
    surface=mix(distant,surface,detailLevel);

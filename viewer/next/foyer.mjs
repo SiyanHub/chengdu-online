@@ -6,6 +6,7 @@ import {styleEntrance} from './vestibules.mjs'
 import {threshold,sampleWall,steps} from './level.mjs'
 import {mountAlong} from './fittings.mjs'
 import {variant} from './roofs.mjs'
+import {portal,slimLobby} from './dwellingDoor.mjs'
 export function linkPorch(h,data,i=0){
  if(!h||!data)return
  h.porch=null
@@ -50,7 +51,7 @@ export function nameplate(h,e,at,mark,x,y,d,w=.712,H=.36,modern=false){
  for(const side of [-1,1])at(x+side*(.5*w-.031),y,d+.041,.017,.017,.014,nickel)
  mark(e.sx+x*e.ux-e.uz*(d+.041),y,e.sz+x*e.uz+e.ux*(d+.041),e.ux,e.uz,label,w-.115,bh*.728,ink,modern?.326:.13,.009,false,.074,false,1.58)
 }
-export function foyer(h,e,j,lod,at,eye,mark){
+export function foyer(h,e,j,lod,at,eye,mark,d,pier){
  const p=h.porch
  if(!p||p.j!==j||lod<2)return
  const {x,w,clear,cx,cz,ux:u,uz:v}=p
@@ -69,7 +70,8 @@ export function foyer(h,e,j,lod,at,eye,mark){
  const canopy=Math.min(tower?3.174:elder?2.67:2.831,h.base+fd-.201-base)
  // A basement on a slope may require its own design. Do not force an entrance
  // through a floor line, or put a half-height door on an unwalkable verge.
- if(canopy<1.81||base<h.base-1.153||Math.abs(door.grade)>.748||Math.abs(base-door.y)>.523)return
+ if(base<h.base-1.153||Math.abs(door.grade)>.748||Math.abs(base-door.y)>.523)return
+ if(canopy<1.81)return slimLobby(h,e,at,mark,lod,door,pavement,fd,nameplate,d)
  const height=Math.max(1.817,canopy)
  const hd=base+height
  const modern=tower||town||recent||h.epoch>1&&!elder
@@ -161,7 +163,8 @@ export function foyer(h,e,j,lod,at,eye,mark){
    }
   }
  }else at(x,hd-.064,.771*depth,Math.min(1.07,w*.6),.079,.201,honey,1)
- if(!tiny)styleEntrance({h,e,x,w,at,code,base,height,hd,cap,trimW,transom,span,bay,depth,front,near,close,elder,r,onCol})
+ if(!tiny)styleEntrance({h,e,x,w,at,code,base,height,hd,cap,trimW,transom,span,bay,depth,front,near,close,elder,r,onCol,pier})
+ if(close&&d)portal({d,h,at,x,w,front,hd,depth,base,transom,span,height,elder,trimW})
  if(mark?.lamp&&near)mark.lamp(cx-v*depth*.679,hd-.187,cz+u*depth*.679,w+.369,u,v,modern?1:0,modern?.338:.211)
  const len=Math.min(clear-.02,depth+.245)
  const t=steps(h,e,at,x,base+.016,w+.241,.027,len,modern?0x928d81:0xaaa391,near)
@@ -190,7 +193,7 @@ export function foyer(h,e,j,lod,at,eye,mark){
  if(close){
   // Intercom, path light and small access strip. No apartment or household IDs.
   const ox=x+(w*.47)
-  at(ox,base+1.317,front+.054,.146,.268,.06,0x373b38,23)
+  at(ox,base+1.317,front+.036,.146,.268,.113,0x373b38,23)
   at(ox,base+1.372,front+.09,.098,.071,.02,0x788d87,14)
   for(let i=0;i<3;i++)at(ox,base+1.322-.037*i,front+.09,.09,.013,.022,nickel,23)
   if(modern||!tiny)at(ox,base+1.413,front+.101,.032,.01,.017,0x93c5a6,5)

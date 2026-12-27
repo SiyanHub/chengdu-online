@@ -4,6 +4,7 @@ import {envGLSL} from './atmosphere.js'
 import {noise} from './facade.js';
 import {shopSurface} from './shoplight.js';
 import {rooms} from './domestic.js';
+import {parts as dwellingParts} from './dwellingSkin.mjs'
 import {poolGLSL,poolUniforms} from './pools.js';
 export const partsUniforms=poolUniforms;
 export const varyParts=`
@@ -40,6 +41,7 @@ export const shaders=varyParts+noise+poolGLSL+rooms+envGLSL+`
   float dark=max(stripes(q.x,.011,fw.x),stripes(q.y,.017,fw.y));
   float lamella=stripes(q.y*13.,.17,fw.y*13.);
   float bands=stripes(q.x*18.,.129,fw.x*18.);
+  ${dwellingParts}
   if(t<11.5){
    return wallFace.z>.5?mix(c*.76,compressor(c,q),reveal):c*(.851+.14*height-.132*lamella);
   }

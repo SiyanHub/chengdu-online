@@ -2,6 +2,7 @@
    as the procedural aperture in homes.mjs. These are architectural study
    variants, not surveyed window positions. Use actual metres throughout. */
 import {finishes} from './aptstyle.mjs'
+import {allow} from './dwelling.mjs'
 export const late=c=>c>=20&&c<=23
 export function modernGrid(code,stairs,bay,slot,span,k){
  const air=!stairs&&slot===span
@@ -86,6 +87,33 @@ export function newBay(args){
    }
   }
   if(focused){
+   const d=args.detailWall
+   if(d&&Math.hypot(distance,diff)<d.near*17.3){
+    if(air&&capW>.302&&allow(d.b,9)){
+     // Fins are fastened to the projected intake, not to the window.
+     const span=snow?.321:ochre?.518:ash?.273:.426
+     const z=.917*span,run=capW+.012,H=Math.min(1.37,fd*.435)
+     at(p,y+.517*fd,z+.011,run,H,.058,intake,66)
+     for(let i=0;i<6;i++)at(p,y+.517*fd+H*((i+.5)/6-.5),z+.047,
+       run,.019,.098,trim,62,0,-.041)
+     for(const s of [-1,1])at(p+s*(capW*.5-.024),y+.517*fd,z+.057,.043,H+.084,.09,bright,62)
+    }
+    if(!bay&&!stairs&&stood<.66&&allow(d.b,6)){
+     for(const s of [-1,1]){
+      const a=c+s*(w*.5-.093)
+      at(a,l+.096,.178,.081,.151,.093,bright,62)
+      at(a,l+.015,.112,.074,.075,.237,trim,62)
+      at(a,l+.102,.224,.037,.031,.036,metal,62)
+     }
+    }else if(!stairs&&winH>1.112&&allow(d.b,4)){
+     const col=ash||ochre?bright:trim
+     const handle=bay&&!snow&&!fine?c+.1667*w:c
+     const y0=l+.417*winH
+     at(handle,y0,.094,.036,.232,.082,col,62)
+     for(const s of [-1,1])at(handle,y0+s*.086,.042,.032,.036,.123,trim,62)
+     at(c,l+.064,.053,w+.023,.032,.124,col,62)
+    }
+   }
    const hh=(l+t)*.5
    for(const s of [-1,1])at(c+s*(w*.5-.018),hh,.048,.052,winH,.137,trim,23)
    if(fine||snow||stairs){

@@ -26,8 +26,8 @@ export function rainhood(at,q,h,d,w,r,braced=true){
  if(!braced)return
  for(const side of [-1,1]){
   const off=q+(w*.5-.176)*side
-  at(off,Y-.06,.453*d,.034,.044,d,zinc,23,0,-dip)
-  at(off,Y-.287,.373*d,.031,.033,d*.807,iron,23,0,.241)
+  at(off,Y-.047,.453*d,.034,.044,d,zinc,23,0,-dip)
+  at(off,Y-.253,.373*d,.031,.033,d*.807,iron,23,0,.294)
   at(off,Y-.146,.061,.047,.546,.077,rust,23)
  }
 }
@@ -45,14 +45,17 @@ export function cage(at,x,lo,hi,d,w,r0,near,ledge=0){
 }
 // Post-installed racks, runoff and lines for the outdoor condenser. Scaled with
 // the window. No increase to the footprint or floor/household count.
-export function rack(at,x,y,w,h,sign,edge,c){
+export function rack(at,x,y,w,h,sign,edge,c,connected=false){
  const d=.272
  for(const s of [-1,1]){
   const u=x+s*w*.367
-  at(u,y-.23,.059,.058,.581,.082,c,23)
-  at(u,y-.063,d,.057,.075,.624,c,23)
-  at(u,y-.286,.27,.047,.059,.417,c,23,0,.322)
+  // Keep the diagonal above the rainhood on the storey below. Feet
+  // contact the bracket even when the service line is outside its LOD.
+  at(u,y-.092,.037,.058,.312,.103,c,23)
+  at(u,y-(connected?.054:.037),d,.057,.075,.624,c,23)
+  at(u,y-.156,.27,.047,.052,.417,c,23,0,.181)
  }
+ if(connected)return
  const q=x+sign*(w*.5+.02),u=x+sign*(w*.5+.116)
  at(q,y+.174,.205,.077,.155,.158,dull,23)
  at(u,y+.125,.213,.15,.055,.053,0xcdba9f,23)
