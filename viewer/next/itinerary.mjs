@@ -81,7 +81,8 @@ const visits=[
  ["洛带 · 二楼走廊",25211.541,-2234.64,6,-65,13.2,4.721,"龙泉驿区","Upper Gallery",2,6,"day",74],
  ["OPPO 成都研发中心",1417,-15795,312,-116,14,108,"高新区","OPPO R&D Tower",1,206,"day",45],
  ["成都世茂大厦",2734,1455,297,-101,9,99,"成华区","Shimao Tower",1,188,"night",47],
- ["沙湾 · 世纪空间",-1610,3850,446,48,21,120,"金牛区","Century Towers",1,243.9,"day",42]
+ ["沙湾 · 世纪空间",-1610,3850,446,48,21,120,"金牛区","Century Towers",1,243.9,"day",42],
+ ["东方希望天祥广场",197,-11654,352,55,16,114,"高新区","Tianxiang Square",1,219,"day",45]
 ];
 export const extraScenes=visits.map(v=>v.slice(0,7));
 export const extraInfo=visits.map(v=>v.slice(7,10));

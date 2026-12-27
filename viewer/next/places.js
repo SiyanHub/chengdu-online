@@ -19,6 +19,8 @@ const refs=typeof CHENGDU_ARCADE!=='undefined'&&CHENGDU_ARCADE?[]:[
  ['oppochengdu',1417,-15795,2850],
  ['shimaochengdu',2739,1454,2550],
  ['shawan',-1622,3852,3550],
+ ['tianxiang',197,-11654,2840],
+ ['jinchengyi',1094,-15247,1860],
  ['wuhou',-1568,-1315,1360],
  ['east',7247,-3169,1500],
  ['garden2',7691.77436,-6910.68594,921],

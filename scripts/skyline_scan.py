@@ -18,7 +18,7 @@ def write(name,data):
  (ROOT/name).write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False),encoding='utf8')
 def load(name):
  return json.loads((ROOT/name).read_text(encoding='utf8'))
-OVERLAYS={'oppochengdu.glb','shimaochengdu.glb','shawan.glb'}
+OVERLAYS={'oppochengdu.glb','shimaochengdu.glb','shawan.glb','tianxiang.glb','jinchengyi.glb'}
 def places(include_overlays=False):
  high=[];masks={};milestones=[]
  for file in [Path('city/Construction.glb'),*sorted(Path('city/v2/places').glob('*.glb'))]:
