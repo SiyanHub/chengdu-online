@@ -1,0 +1,839 @@
+{
+  "sources": [
+    "daci",
+    "solid",
+    "ground",
+    "streets"
+  ],
+  "triangles": 435576,
+  "errors": 0,
+  "warnings": 0,
+  "masks": 77,
+  "attempts": 99,
+  "samples": 70171,
+  "passed": 99,
+  "seats": [
+    {
+      "x": 1743.9123,
+      "n": -370.4005,
+      "seatDelta": -0.001,
+      "cupDelta": 0,
+      "canStand": true
+    },
+    {
+      "x": 1744.5604,
+      "n": -370.7365,
+      "seatDelta": -0.001,
+      "cupDelta": 0,
+      "canStand": true
+    },
+    {
+      "x": 1748.845,
+      "n": -372.9574,
+      "seatDelta": -0.001,
+      "cupDelta": 0,
+      "canStand": true
+    },
+    {
+      "x": 1749.4931,
+      "n": -373.2933,
+      "seatDelta": -0.001,
+      "cupDelta": 0,
+      "canStand": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "w576634313",
+      "m": 105.23,
+      "steps": 769,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.072
+    },
+    {
+      "id": "w576634313/L",
+      "m": 105.18,
+      "steps": 769,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0661
+    },
+    {
+      "id": "w576634313/R",
+      "m": 105.28,
+      "steps": 769,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.2178
+    },
+    {
+      "id": "w620291494",
+      "m": 120.22,
+      "steps": 879,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.1515
+    },
+    {
+      "id": "w620291494/L",
+      "m": 120.3,
+      "steps": 879,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.2145
+    },
+    {
+      "id": "w620291494/R",
+      "m": 120.14,
+      "steps": 879,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.2145
+    },
+    {
+      "id": "w620291495",
+      "m": 196.95,
+      "steps": 1442,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.1524
+    },
+    {
+      "id": "w620291495/L",
+      "m": 196.95,
+      "steps": 1442,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.2191
+    },
+    {
+      "id": "w620291495/R",
+      "m": 196.96,
+      "steps": 1442,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.218
+    },
+    {
+      "id": "w620291496",
+      "m": 37.75,
+      "steps": 272,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.1519
+    },
+    {
+      "id": "w620291496/L",
+      "m": 37.75,
+      "steps": 272,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.2209
+    },
+    {
+      "id": "w620291496/R",
+      "m": 37.75,
+      "steps": 272,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.2209
+    },
+    {
+      "id": "w620291497",
+      "m": 199.53,
+      "steps": 1455,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0955
+    },
+    {
+      "id": "w620291497/L",
+      "m": 199.49,
+      "steps": 1451,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0947
+    },
+    {
+      "id": "w620291497/R",
+      "m": 199.56,
+      "steps": 1455,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0845
+    },
+    {
+      "id": "w625875294",
+      "m": 257.7,
+      "steps": 1887,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.1511
+    },
+    {
+      "id": "w625875294/L",
+      "m": 257.71,
+      "steps": 1894,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.2141
+    },
+    {
+      "id": "w625875294/R",
+      "m": 257.69,
+      "steps": 1887,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.214
+    },
+    {
+      "id": "w653814051",
+      "m": 90.72,
+      "steps": 665,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0915
+    },
+    {
+      "id": "w653814051/L",
+      "m": 90.72,
+      "steps": 665,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0769
+    },
+    {
+      "id": "w653814051/R",
+      "m": 90.72,
+      "steps": 665,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0769
+    },
+    {
+      "id": "w653814052",
+      "m": 88.4,
+      "steps": 650,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0704
+    },
+    {
+      "id": "w653814052/L",
+      "m": 88.41,
+      "steps": 650,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0798
+    },
+    {
+      "id": "w653814052/R",
+      "m": 88.4,
+      "steps": 650,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0774
+    },
+    {
+      "id": "w653814053",
+      "m": 134.31,
+      "steps": 978,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0872
+    },
+    {
+      "id": "w653814053/L",
+      "m": 133.63,
+      "steps": 968,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0635
+    },
+    {
+      "id": "w653814053/R",
+      "m": 135,
+      "steps": 978,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0635
+    },
+    {
+      "id": "w653814055",
+      "m": 206.15,
+      "steps": 1516,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0766
+    },
+    {
+      "id": "w653814055/L",
+      "m": 205.47,
+      "steps": 1516,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0766
+    },
+    {
+      "id": "w653814055/R",
+      "m": 206.84,
+      "steps": 1521,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0766
+    },
+    {
+      "id": "w653814057",
+      "m": 337.17,
+      "steps": 2463,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0911
+    },
+    {
+      "id": "w653814057/L",
+      "m": 337.16,
+      "steps": 2473,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0825
+    },
+    {
+      "id": "w653814057/R",
+      "m": 337.17,
+      "steps": 2468,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0821
+    },
+    {
+      "id": "w653814110",
+      "m": 104.46,
+      "steps": 758,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0723
+    },
+    {
+      "id": "w653814110/L",
+      "m": 103.04,
+      "steps": 752,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0734
+    },
+    {
+      "id": "w653814110/R",
+      "m": 105.87,
+      "steps": 780,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0733
+    },
+    {
+      "id": "w653814111",
+      "m": 18.51,
+      "steps": 136,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.005
+    },
+    {
+      "id": "w653814111/L",
+      "m": 18.51,
+      "steps": 136,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.065
+    },
+    {
+      "id": "w653814111/R",
+      "m": 18.51,
+      "steps": 136,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.065
+    },
+    {
+      "id": "w653814112",
+      "m": 66.63,
+      "steps": 490,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0703
+    },
+    {
+      "id": "w653814112/L",
+      "m": 67.61,
+      "steps": 497,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0791
+    },
+    {
+      "id": "w653814112/R",
+      "m": 65.65,
+      "steps": 483,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0703
+    },
+    {
+      "id": "w653814120",
+      "m": 157.5,
+      "steps": 1155,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0912
+    },
+    {
+      "id": "w653814120/L",
+      "m": 157.5,
+      "steps": 1155,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0702
+    },
+    {
+      "id": "w653814120/R",
+      "m": 157.5,
+      "steps": 1155,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0702
+    },
+    {
+      "id": "w653870412",
+      "m": 38.87,
+      "steps": 280,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0665
+    },
+    {
+      "id": "w653870412/L",
+      "m": 38.87,
+      "steps": 280,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0704
+    },
+    {
+      "id": "w653870412/R",
+      "m": 38.87,
+      "steps": 280,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0695
+    },
+    {
+      "id": "w837186672",
+      "m": 53.26,
+      "steps": 391,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0663
+    },
+    {
+      "id": "w837186672/L",
+      "m": 53.81,
+      "steps": 393,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0622
+    },
+    {
+      "id": "w837186672/R",
+      "m": 52.71,
+      "steps": 389,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0867
+    },
+    {
+      "id": "w837186676",
+      "m": 43.32,
+      "steps": 315,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0711
+    },
+    {
+      "id": "w837186676/L",
+      "m": 43.32,
+      "steps": 315,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0702
+    },
+    {
+      "id": "w837186676/R",
+      "m": 43.32,
+      "steps": 315,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0609
+    },
+    {
+      "id": "w837186678",
+      "m": 70.82,
+      "steps": 513,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0929
+    },
+    {
+      "id": "w837186678/L",
+      "m": 70.96,
+      "steps": 525,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0719
+    },
+    {
+      "id": "w837186678/R",
+      "m": 70.68,
+      "steps": 513,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0713
+    },
+    {
+      "id": "w1245952724",
+      "m": 115.24,
+      "steps": 849,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.1449
+    },
+    {
+      "id": "w1245952724/L",
+      "m": 115.25,
+      "steps": 849,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.2116
+    },
+    {
+      "id": "w1245952724/R",
+      "m": 115.23,
+      "steps": 849,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.2161
+    },
+    {
+      "id": "w1339072474",
+      "m": 8.66,
+      "steps": 64,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0075
+    },
+    {
+      "id": "w1339072474/L",
+      "m": 8.66,
+      "steps": 64,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0675
+    },
+    {
+      "id": "w1339072474/R",
+      "m": 8.66,
+      "steps": 64,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0699
+    },
+    {
+      "id": "w1339072475",
+      "m": 14.42,
+      "steps": 105,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.1577
+    },
+    {
+      "id": "w1339072475/L",
+      "m": 14.42,
+      "steps": 105,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.1577
+    },
+    {
+      "id": "w1339072475/R",
+      "m": 14.42,
+      "steps": 105,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.1577
+    },
+    {
+      "id": "gate",
+      "m": 130.14,
+      "steps": 960,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0816
+    },
+    {
+      "id": "gate/L",
+      "m": 130.81,
+      "steps": 963,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0815
+    },
+    {
+      "id": "gate/R",
+      "m": 129.48,
+      "steps": 951,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0815
+    },
+    {
+      "id": "back",
+      "m": 86.56,
+      "steps": 638,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0671
+    },
+    {
+      "id": "back/L",
+      "m": 86.6,
+      "steps": 641,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.067
+    },
+    {
+      "id": "back/R",
+      "m": 86.52,
+      "steps": 632,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0671
+    },
+    {
+      "id": "tea",
+      "m": 70.69,
+      "steps": 517,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.038
+    },
+    {
+      "id": "tea/L",
+      "m": 70.05,
+      "steps": 514,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.038
+    },
+    {
+      "id": "tea/R",
+      "m": 71.33,
+      "steps": 523,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.033
+    },
+    {
+      "id": "store",
+      "m": 92.9,
+      "steps": 678,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0825
+    },
+    {
+      "id": "store/L",
+      "m": 91.61,
+      "steps": 666,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0645
+    },
+    {
+      "id": "store/R",
+      "m": 94.18,
+      "steps": 690,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0645
+    },
+    {
+      "id": "north-west",
+      "m": 67.6,
+      "steps": 503,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0271
+    },
+    {
+      "id": "north-west/L",
+      "m": 66.97,
+      "steps": 489,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0271
+    },
+    {
+      "id": "north-west/R",
+      "m": 68.24,
+      "steps": 503,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0271
+    },
+    {
+      "id": "north-east",
+      "m": 78.88,
+      "steps": 574,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.2059
+    },
+    {
+      "id": "north-east/L",
+      "m": 79.52,
+      "steps": 586,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.2114
+    },
+    {
+      "id": "north-east/R",
+      "m": 78.24,
+      "steps": 574,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.1421
+    },
+    {
+      "id": "side-west",
+      "m": 11.26,
+      "steps": 84,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0819
+    },
+    {
+      "id": "side-west/L",
+      "m": 11.26,
+      "steps": 84,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0819
+    },
+    {
+      "id": "side-west/R",
+      "m": 11.26,
+      "steps": 84,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0819
+    },
+    {
+      "id": "side-east",
+      "m": 11.13,
+      "steps": 81,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0794
+    },
+    {
+      "id": "side-east/L",
+      "m": 11.13,
+      "steps": 81,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0794
+    },
+    {
+      "id": "side-east/R",
+      "m": 11.13,
+      "steps": 81,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0794
+    },
+    {
+      "id": "pond-west",
+      "m": 86.4,
+      "steps": 633,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0768
+    },
+    {
+      "id": "pond-west/L",
+      "m": 87.5,
+      "steps": 637,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0769
+    },
+    {
+      "id": "pond-west/R",
+      "m": 85.29,
+      "steps": 628,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0585
+    },
+    {
+      "id": "pond-east",
+      "m": 76.33,
+      "steps": 555,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0399
+    },
+    {
+      "id": "pond-east/L",
+      "m": 75.55,
+      "steps": 557,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.064
+    },
+    {
+      "id": "pond-east/R",
+      "m": 77.12,
+      "steps": 567,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.072
+    },
+    {
+      "id": "mansion",
+      "m": 16.07,
+      "steps": 120,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0809
+    },
+    {
+      "id": "mansion/L",
+      "m": 16.07,
+      "steps": 120,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0844
+    },
+    {
+      "id": "mansion/R",
+      "m": 16.07,
+      "steps": 120,
+      "failed": 0,
+      "gaps": 0,
+      "maxRise": 0.0809
+    }
+  ]
+}

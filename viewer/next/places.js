@@ -13,6 +13,7 @@ import {screens,towerLight} from './screens.js';
 import ceilingGroups from './gates.json';
 const refs=[
  ['kuanzhai',-1172,703,975],
+ ['daci',1720,-429,1170],
  ['wuhou',-1568,-1315,1360],
  ['east',7247,-3169,1500],
  ['garden2',7691.77436,-6910.68594,921],
