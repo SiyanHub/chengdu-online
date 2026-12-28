@@ -26,6 +26,7 @@ const refs=typeof CHENGDU_ARCADE!=='undefined'&&CHENGDU_ARCADE?[]:[
  ['resblock24',5095,-875,2080],
  ['resblockflamenco',-16612,15440,2150],
  ['nature',7520,2300,2250],
+ ['caotang',-3710,311,2270],
  ['wuhou',-1568,-1315,1360],
  ['east',7247,-3169,1500],
  ['garden2',7691.77436,-6910.68594,921],
