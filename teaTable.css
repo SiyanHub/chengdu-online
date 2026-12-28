@@ -1,14 +1,3 @@
-#sideTrips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-#sideTrips .extraTrip{padding:13px 14px;gap:9px}
-#sideTrips .extraTrip[data-journey="table"]{background:linear-gradient(110deg,#f2e8d1,#f0edde);color:#614426}
-#sideTrips .extraTrip small{display:none}
-#sideTrips .extraTrip:last-child:nth-child(odd){grid-column:1/-1}
-#sideTrips .extraTrip[data-journey="cab"]{background:linear-gradient(100deg,#f3e4dc,#f4ede4);color:#663628}
-@media(min-width:701px){#sideTrips .extraTrip[data-journey="cab"] small{display:block;color:#795848}}
-@media(max-width:752px){
- #sideTrips{grid-template-columns:1fr;gap:0}
- #sideTrips .extraTrip{padding:10px;gap:7px;margin-top:11px}
-}
 @media(max-width:380px){body.atTea #useDetail{display:none}body.atTea #useNearby{left:calc(50% - 47px)}}
 @media(max-width:720px) and (pointer:fine){body.atTea #useDetail{display:none}body.atTea #useNearby{left:calc(50% - 56px)}}
 /* Tea room. The same button follows any of the physically usable tables. */
