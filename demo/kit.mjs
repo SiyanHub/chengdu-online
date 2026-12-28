@@ -53,7 +53,7 @@ export class Batch{
    this.quad(pt(t,radius),pt(s,radius),pt(s,radius+w),pt(t,radius+w),color)
   }
  }
- mesh(group,style='city',shadow=true){
+ mesh(group,style='city',shadow=true,roadRepeat=.25){
   if(!this.i.length)return
   const g=new T.BufferGeometry()
   g.setIndex(this.i)
@@ -68,7 +68,13 @@ export class Batch{
   if(style==='city')install(o)
   else{
    const read=textures[style]?.value
-   if(read)mat.map=read
+   // A stage has a single road mesh. Keep the loader-owned texture alive
+   // while its image streams in. Cloning a pending texture flags a null
+   // source for upload. The UVs themselves must stay in metres for cars.
+   if(read){
+    if(style==='road')read.repeat.set(roadRepeat,roadRepeat)
+    mat.map=read
+   }
    mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,poolUniforms,env)
     shader.vertexShader='varying vec3 vLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vLocal=position;')

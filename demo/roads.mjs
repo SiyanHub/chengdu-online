@@ -113,9 +113,7 @@ export function street(group,plants){
   for(const z of [-43.9,-126.1])prop(x,z,0,13,.6,z< -90?-1:1)
  }
  const mesh=ribbon.mesh(group,'road',false)
- // Lane coordinates are in metres. This also fixes asphalt grain scale.
  mesh.geometry.setAttribute('lane',new T.Uint8BufferAttribute(roadAttrs,4))
- const t=mesh.material.map.clone();t.repeat.set(1/4,1/4);t.needsUpdate=true;mesh.material.map=t
  lines.mesh(group,'plain',false)
  group.userData.props=new Float32Array(p)
 }

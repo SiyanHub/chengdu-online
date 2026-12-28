@@ -219,10 +219,8 @@ function streets({strips,decor,plants,pools,groups}){
   }
  }
  aprons(groups[0],built)
- const asphalt=road.mesh(strips,'road',false)
+ const asphalt=road.mesh(strips,'road',false,.23)
  asphalt.geometry.setAttribute('lane',new T.Uint8BufferAttribute(attributes,4))
- const t=asphalt.material.map?.clone()
- if(t){t.repeat.set(.23,.23);t.needsUpdate=true;asphalt.material.map=t}
  built.mesh(strips,'city',true)
  marks.mesh(strips,'plain',false)
  strips.userData.props=new Float32Array(props)

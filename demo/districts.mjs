@@ -184,9 +184,6 @@ function scenery(stage,{strips,blocks,plants,pools,decor,groups}){
  }
  const mesh=road.mesh(strips,'road',false)
  mesh.geometry.setAttribute('lane',new T.Uint8BufferAttribute(carriage,4))
- if(mesh.material.map){
-  const t=mesh.material.map.clone();t.repeat.set(.25,.25);t.needsUpdate=true;mesh.material.map=t
- }
  marks.mesh(strips,'plain',false)
  strips.userData.props=new Float32Array(props)
  signs(stage,decor,labels)
