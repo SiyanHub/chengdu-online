@@ -198,7 +198,7 @@ export class Streets{
    else if(f.p+20<f.limit){
     const first=f.p
     prop(x,y,z,angle,kind,u,b[i+6],b[i+7],n<6?1:0,f.box,this.ramp)
-    if(kind===11&&f.p-first>=10)this.traffic?.signal(angle,first)
+    if(kind===11&&f.p-first>=10)this.traffic?.signal(angle,first,x,y,z,f.p-first)
     this.streetLife?.place(x,y,z,angle,kind,first,f.p)
    }
   }

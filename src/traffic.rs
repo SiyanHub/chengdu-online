@@ -6,6 +6,9 @@
 //! by the WebAssembly build and native regression tests.
 
 use std::collections::BTreeMap;
+mod intersection;
+mod turn;
+use intersection::{Clock, Fixture, Junction, Passage};
 
 pub const CAPACITY: usize = 14;
 pub const STRIDE: usize = 16;
@@ -67,6 +70,7 @@ struct Strip {
     u: f64,
     v: f64,
     rank: u8,
+    outer: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -117,16 +121,25 @@ struct Station {
     v: f64,
 }
 
-#[derive(Default)]
+#[derive(Clone, Copy, Debug)]
+struct Stop {
+    line: f64,
+    clock: Clock,
+}
+
+#[derive(Default, Clone)]
 struct Lane {
     nodes: Vec<Knot>,
     rank: u8,
+    outer: bool,
+    turn: Option<turn::Turn>,
     length: f64,
     min_x: f64,
     max_x: f64,
     min_z: f64,
     max_z: f64,
-    stops: Vec<(f64, u8)>,
+    stops: Vec<Stop>,
+    passes: Vec<Passage>,
     blocks: Vec<(f64, f64)>,
     seeds: Vec<(f64, f64)>,
 }
@@ -250,8 +263,11 @@ impl Lane {
                 stop = s;
             }
         }
-        if !self.stops.iter().any(|(s, _)| (s - stop).abs() < 8.) {
-            self.stops.push((stop, axis));
+        if !self.stops.iter().any(|s| (s.line - stop).abs() < 8.) {
+            self.stops.push(Stop {
+                line: stop,
+                clock: Clock { axis, offset: 0 },
+            });
         }
     }
 
@@ -269,7 +285,13 @@ impl Lane {
 // Only match unambiguous continuations, never turn into a cross street or
 // jump over the separation between two carriageways.
 fn close_parallel(a: Strip, b: Strip) -> bool {
-    if (a.u * b.u + a.v * b.v).abs() < 0.94 {
+    let dot = a.u * b.u + a.v * b.v;
+    if dot.abs() < 0.94 {
+        return false;
+    }
+    // Mitered road ends on a bend can project a few centimetres into
+    // their own continuation. They are not two competing traffic lanes.
+    if dot > 0.954 && (a.a.distance(b.b) < 0.55 || a.b.distance(b.a) < 0.55) {
         return false;
     }
     // A pair of one-way centre lines can be closer than the lane counts
@@ -384,6 +406,7 @@ fn assemble(segments: &[Strip]) -> Vec<Lane> {
         let mut index = i;
         let mut lane = Lane {
             rank: segments[i].rank,
+            outer: segments[i].outer,
             ..Lane::default()
         };
         let mut joins = Vec::new();
@@ -396,6 +419,7 @@ fn assemble(segments: &[Strip]) -> Vec<Lane> {
             }
             lane.push(q.b);
             lane.rank = lane.rank.min(q.rank);
+            lane.outer &= q.outer;
             used[index] = true;
             index = next[index];
         }
@@ -443,6 +467,8 @@ struct Car {
     grade: f64,
     reason: u8,
     travelled: f64,
+    requesting_gap: bool,
+    leaving_gap: bool,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -469,15 +495,23 @@ const SIGNAL: u8 = 2;
 const QUEUE: u8 = 3;
 const PLAYER: u8 = 4;
 const YIELD: u8 = 5;
+const CAUTION: u8 = 6;
 
 #[derive(Clone, Copy)]
 struct Plan {
     target: f64,
     room: f64,
     reason: u8,
+    leave_gap: bool,
 }
 
 impl Plan {
+    fn slow(&mut self, speed: f64, reason: u8) {
+        if speed < self.target {
+            self.target = speed;
+            self.reason = reason;
+        }
+    }
     /// Solve v*t + v²/(2*b) <= free space + leader braking distance.
     /// The second bound prevents a late obstacle from being stepped through
     /// on a slow frame, even if the comfortable braking rule is infeasible.
@@ -504,6 +538,7 @@ impl Car {
 
     fn free_speed(&self, lane: &Lane) -> f64 {
         let base = match lane.rank {
+            4 => 6.85,
             5 => 8.45,
             6 => 10.3,
             7 => 11.95,
@@ -523,7 +558,12 @@ impl Car {
         }
         // A pedestrian moving towards the kerb matters before they overlap the
         // lane. Use actual velocity and a short finite horizon for crossings.
-        for dt in [0., 0.34, 0.7, 1.08, 1.48] {
+        let pedestrian = player.a < 0.6;
+        let moving = player.vx.abs() + player.vz.abs() > 0.12;
+        for dt in [0., 0.34, 0.7, 1.08, 1.48, 1.93, 2.33] {
+            if dt > 0. && !moving {
+                break;
+            }
             let mut p = player.p;
             p.x += player.vx * dt;
             p.z += player.vz * dt;
@@ -533,7 +573,17 @@ impl Car {
             let along = player.hood(at.u, at.v);
             let width = player.hood(-at.v, at.u);
             let gap = at.s - self.s - self.body.a - along;
-            if at.ds > width + self.body.b + 0.61 || at.s <= self.s || gap > 50. {
+            let shoulder = at.ds - width - self.body.b;
+            // A person close to the strip merits a careful pass, even
+            // while facing the curb. Keep traffic on the adjacent road free.
+            if dt == 0.
+                && pedestrian
+                && (0.61..2.36).contains(&shoulder)
+                && (-2.5..29.).contains(&gap)
+            {
+                plan.slow(2.3 + 2.71 * shoulder + 0.19 * gap.max(0.), CAUTION);
+            }
+            if shoulder > 0.61 || at.s <= self.s || gap > 50. {
                 continue;
             }
             // A foot already behind the rear axle cannot require a stop.
@@ -541,20 +591,23 @@ impl Car {
                 continue;
             }
             let speed = at.u * player.vx + at.v * player.vz;
-            let pedestrian = player.a < 0.6;
             if dt > 0. && speed.abs() > 2. && (player.vx * at.v - player.vz * at.u).abs() < 0.25 {
                 continue;
             }
             plan.limit(
                 gap,
                 if pedestrian || dt > 0. { 0. } else { speed },
-                if pedestrian { 2.9 } else { 2.55 },
+                if pedestrian {
+                    3.15
+                } else {
+                    2.55 + (-speed).clamp(0., 15.) * 0.72
+                },
                 PLAYER,
             );
         }
     }
 
-    fn other(&self, plan: &mut Plan, lane: &Lane, b: Car) {
+    fn other(&self, plan: &mut Plan, lane: &Lane, b: Car, areas: &[Junction]) {
         let a = self.body;
         let c = b.body;
         let dx = c.p.x - a.p.x;
@@ -580,7 +633,12 @@ impl Car {
                 );
             }
         }
-        if det.abs() < 0.2 {
+        if det.abs() < 0.2
+            || lane
+                .passes
+                .iter()
+                .any(|p| p.close_to(self) && areas[p.junction].controls(b.lane))
+        {
             return;
         }
         let x = (dx * c.v - dz * c.u) / det;
@@ -602,27 +660,57 @@ impl Car {
         }
     }
 
-    fn plan(&self, lane: &Lane, user: Body, others: &[Car], time: f64) -> Plan {
+    fn plan(
+        &self,
+        lanes: &[Lane],
+        user: Body,
+        others: &[Car],
+        time: f64,
+        areas: &[Junction],
+    ) -> Plan {
+        let lane = &lanes[self.lane];
         let mut plan = Plan {
             target: self.free_speed(lane),
             room: f64::INFINITY,
             reason: CRUISE,
+            leave_gap: false,
         };
         plan.limit(lane.room(self.s) - self.body.a, 0., 1.7, END);
-        for &(s, axis) in &lane.stops {
-            let gap = s - self.s - self.body.a;
+        for stop in &lane.stops {
+            let gap = stop.line - self.s - self.body.a;
             if !(-0.07..60.).contains(&gap) {
                 continue;
             }
-            let phase = light(time, axis);
+            let phase = stop.clock.phase(time);
             if phase == RED || (phase == AMBER && gap >= self.speed * self.speed / 8.6) {
                 plan.limit(gap, 0., 0.82, SIGNAL);
             }
         }
+        for p in &lane.passes {
+            p.guard(&areas[p.junction], self, lane, user, others, &mut plan);
+        }
+        if let Some(turn) = lane.turn {
+            turn.guide(self, lanes, user, others, &mut plan);
+        }
         self.player(&mut plan, lane, user);
         for b in others {
             if b.id != self.id {
-                self.other(&mut plan, lane, *b);
+                if let Some(t) = lane.turn.filter(|t| t.to == b.lane) {
+                    if t.committed(self) && b.s > t.join - 11. {
+                        plan.limit(
+                            t.hand_off - self.s + b.s - t.join - self.body.a - b.body.a,
+                            b.speed,
+                            2.35,
+                            QUEUE,
+                        );
+                    }
+                    continue;
+                }
+                if let Some(t) = lanes[b.lane].turn.filter(|t| t.to == self.lane) {
+                    t.leave_space(self, b, &mut plan);
+                    continue;
+                }
+                self.other(&mut plan, lane, *b, areas);
             }
         }
         plan
@@ -669,6 +757,10 @@ impl Car {
 pub struct Traffic {
     strips: Vec<Strip>,
     lanes: Vec<Lane>,
+    bends: Vec<Option<turn::Candidate>>,
+    areas: Vec<Junction>,
+    lamps: Vec<Fixture>,
+    zebras: Vec<Fixture>,
     cars: Vec<Car>,
     people: Vec<Body>,
     reserved: Vec<u32>,
@@ -696,6 +788,10 @@ impl Traffic {
     }
     pub fn begin(&mut self, limit: usize) {
         self.strips.clear();
+        self.bends.clear();
+        self.areas.clear();
+        self.lamps.clear();
+        self.zebras.clear();
         self.reserved.clear();
         self.limit = limit.clamp(1, CAPACITY);
         self.range = if self.limit >= 10 { 168. } else { 124. };
@@ -703,9 +799,12 @@ impl Traffic {
     }
 
     pub fn strip(&mut self, rank: u8, a: Point, b: Point) {
+        self.strip_with_turns(rank, a, b, false)
+    }
+    fn strip_with_turns(&mut self, rank: u8, a: Point, b: Point, outer: bool) {
         let d = a.distance(b);
         if self.strips.len() >= 5_000
-            || !(5..=9).contains(&rank)
+            || !(4..=9).contains(&rank)
             || !a.valid()
             || !b.valid()
             || !(0.085..=16.).contains(&d)
@@ -719,11 +818,27 @@ impl Traffic {
             u: (b.x - a.x) / d,
             v: (b.z - a.z) / d,
             rank,
+            outer,
         });
     }
 
     pub fn connect(&mut self) {
         self.lanes = assemble(&self.strips);
+        self.bends = turn::candidates(&self.lanes);
+    }
+
+    /// Only called after the renderer has checked the tyre paths against
+    /// asphalt, buildings and furniture. Older clients stay on straight roads.
+    pub fn allow_bend(&mut self, index: usize) -> bool {
+        let Some(proposal) = self.bends.get_mut(index).and_then(Option::take) else {
+            return false;
+        };
+        proposal.accept(index, &mut self.lanes, &self.lamps)
+    }
+
+    /// 32 poses in renderer coordinates, each [x,y,z,u,v,grade,bank].
+    pub fn bend_samples(&self, index: usize) -> Option<&[[f64; 7]]> {
+        self.bends.get(index)?.as_ref().map(|b| b.samples())
     }
 
     /// The renderer supplies every nearby source prop, including objects
@@ -733,9 +848,14 @@ impl Traffic {
             return;
         }
         let (v, u) = t.sin_cos();
-        if kind == 11 {
-            for lane in &mut self.lanes {
-                lane.signal(at, u, v, width.abs().min(28.));
+        if kind == 11 || kind == 10 {
+            let list = if kind == 11 {
+                &mut self.lamps
+            } else {
+                &mut self.zebras
+            };
+            if list.len() < 1024 {
+                list.push(Fixture::new(at, u, v, width.abs().min(28.)));
             }
         }
         // Pier records are anchored on the deck. Their shafts start below
@@ -777,6 +897,9 @@ impl Traffic {
             let mut best = 1.18;
             for (index, lane) in self.lanes.iter().enumerate() {
                 if let Some(k) = lane.project(at, best) {
+                    if lane.turn.is_some_and(|t| k.s > t.entry) {
+                        continue;
+                    }
                     if k.u * u + k.v * v > 0.93 && (at.y - k.p.y).abs() < 0.68 {
                         best = k.ds;
                         owned = Some((index, k.s));
@@ -788,6 +911,16 @@ impl Traffic {
             self.reserved.push(id);
             self.lanes[i].seeds.push((s, seed.clamp(0., 0.999999)));
             return;
+        }
+        for proposal in self.bends.iter_mut().flatten() {
+            proposal.obstacle(Body {
+                p: at,
+                u,
+                v,
+                a,
+                b,
+                ..Body::default()
+            });
         }
         for lane in &mut self.lanes {
             if let Some(k) = lane.project(at, a + b + 1.36) {
@@ -807,24 +940,30 @@ impl Traffic {
     /// Reproject survivors onto the new local graph. A camera turn or an
     /// adjoining 4096 metre tile arriving must not reset the cars to spawn.
     pub fn commit(&mut self) {
+        self.bends.clear();
+        self.areas = intersection::layout(&mut self.lanes, &mut self.lamps, &self.zebras);
         let lanes = &self.lanes;
         self.cars.retain_mut(|car| {
             let mut best = 0.79;
             let mut pick = None;
             for (i, lane) in lanes.iter().enumerate() {
-                if let Some(k) = lane.project(car.body.p, best) {
-                    if k.u * car.body.u + k.v * car.body.v > 0.91
-                        && k.s > 1.
-                        && k.s < lane.length - 1.
-                    {
-                        best = k.ds;
-                        pick = Some((i, k.s));
-                    }
+                let Some(k) = lane.project(car.body.p, best) else {
+                    continue;
+                };
+                if k.u * car.body.u + k.v * car.body.v > 0.91
+                    && k.s > 1.
+                    && k.s < lane.length - 1.
+                    && !lane.turn.is_some_and(|t| k.s >= t.hand_off)
+                {
+                    best = k.ds;
+                    pick = Some((i, k.s));
                 }
             }
             if let Some((i, s)) = pick {
                 car.lane = i;
                 car.s = s;
+                car.requesting_gap = false;
+                car.leaving_gap = false;
                 car.set_pose(&lanes[i]);
                 lanes[i].room(s) > car.body.a
             } else {
@@ -838,12 +977,15 @@ impl Traffic {
         let mut candidates = vec![];
         let mut offer = |index: usize, mut s: f64, seed: f64, source: bool| {
             let lane = &self.lanes[index];
+            if lane.turn.is_some_and(|turn| s > turn.entry - 10.) {
+                return;
+            }
             // A decorative source can be on the wrong side of an active
             // signal. Start it behind the stop line or wait for a clear phase.
-            for &(line, axis) in &lane.stops {
-                if light(self.elapsed, axis) != GO && (-2.85..39.).contains(&(s - line)) {
-                    if self.first && source && s - line < 4. {
-                        s = line - 3.28;
+            for stop in &lane.stops {
+                if stop.clock.phase(self.elapsed) != GO && (-2.85..39.).contains(&(s - stop.line)) {
+                    if self.first && source && s - stop.line < 4. {
+                        s = stop.line - 3.28;
                     } else {
                         return;
                     }
@@ -856,11 +998,30 @@ impl Traffic {
                 return;
             }
             let p = lane.point(s);
-            if p.cut < 2.8 {
+            if p.cut < 2.8
+                || lane
+                    .passes
+                    .iter()
+                    .any(|j| s > j.line - 2.76 && s < j.last + 5.0)
+            {
+                return;
+            }
+            // A partial corridor ending against a pier, parked car or
+            // missing strip cannot serve as a through route in full view.
+            let end = if let Some(turn) = lane.turn.filter(|t| s + lane.room(s) > t.hand_off) {
+                let other = &self.lanes[turn.to];
+                other.point(turn.join + other.room(turn.join) - 3.65)
+            } else {
+                lane.point(s + lane.room(s) - 3.65)
+            };
+            if end.distance(view.body.p) < self.range * 0.71 && !view.outside(end) {
                 return;
             }
             let distance = view.body.p.distance(p);
-            if distance >= self.range - 2. || (view.body.p.y - p.y).abs() > 19. {
+            if distance >= self.range - 2.
+                || (view.outside(p) && distance > self.range * 0.73)
+                || (view.body.p.y - p.y).abs() > 19.
+            {
                 return;
             }
             if self.first && source {
@@ -877,7 +1038,14 @@ impl Traffic {
             {
                 return;
             }
+            // Replenish upstream corridors first. Cars already leaving
+            // the neighbourhood should not starve inbound approaches.
+            let incoming = lane
+                .point((s + 55.).min(s + lane.room(s)))
+                .distance(view.body.p)
+                < distance;
             let merit = (if view.outside(p) { 37. } else { 0. })
+                + (if incoming || self.first { 0. } else { 125. })
                 + distance
                 + (if source { 0. } else { 18. })
                 + seed * 8.;
@@ -926,11 +1094,18 @@ impl Traffic {
             };
             car.set_pose(lane);
             if car.body.overlaps(view.body, 3.)
+                || self.people.iter().any(|&p| car.body.overlaps(p, 2.))
                 || self.cars.iter().any(|c| c.body.overlaps(car.body, 0.85))
             {
                 continue;
             }
-            let plan = car.plan(lane, view.body, &self.cars, self.elapsed);
+            let plan = car.plan(
+                &self.lanes,
+                view.body,
+                &self.cars,
+                self.elapsed,
+                &self.areas,
+            );
             car.speed = plan
                 .target
                 .min(plan.room * 0.36)
@@ -953,9 +1128,16 @@ impl Traffic {
         let mut old = [Car::default(); CAPACITY];
         let n = self.cars.len();
         old[..n].copy_from_slice(&self.cars);
+        intersection::reserve(
+            &mut self.areas,
+            &self.lanes,
+            &old[..n],
+            view.body,
+            self.elapsed,
+        );
         for (i, a) in old[..n].iter().enumerate() {
             let lane = &self.lanes[a.lane];
-            let mut plan = a.plan(lane, view.body, &old[..n], self.elapsed);
+            let mut plan = a.plan(&self.lanes, view.body, &old[..n], self.elapsed, &self.areas);
             for &person in &self.people {
                 if (a.body.p.x - person.p.x).abs() < 34. && (a.body.p.z - person.p.z).abs() < 34. {
                     a.player(&mut plan, lane, person);
@@ -963,6 +1145,11 @@ impl Traffic {
             }
             let mut trial = *a;
             trial.advance(lane, plan, dt);
+            if let Some(turn) = lane.turn.filter(|t| trial.s >= t.hand_off) {
+                trial.lane = turn.to;
+                trial.s = turn.join + trial.s - turn.hand_off;
+                trial.set_pose(&self.lanes[trial.lane]);
+            }
             if trial.body.overlaps(view.body, 0.19)
                 || self.people.iter().any(|&p| trial.body.overlaps(p, 0.25))
                 || self
@@ -980,6 +1167,11 @@ impl Traffic {
                 };
                 trial.still += dt;
             }
+            trial.requesting_gap = trial.lane == a.lane
+                && lane.turn.is_some_and(|turn| {
+                    turn.request(&trial, lane, view.body, &self.people, &old[..n])
+                });
+            trial.leaving_gap = trial.lane == a.lane && plan.leave_gap;
             self.cars[i] = trial;
         }
         self.elapsed += dt;
@@ -1010,9 +1202,10 @@ impl Traffic {
     }
 
     pub fn output(&self, dst: &mut [f64]) -> usize {
-        for (t, c) in dst.chunks_exact_mut(STRIDE).zip(&self.cars) {
+        let count = self.cars.len().min(dst.len() / STRIDE);
+        for (i, c) in self.cars[..count].iter().enumerate() {
             let b = c.body;
-            t.copy_from_slice(&[
+            dst[i * STRIDE..(i + 1) * STRIDE].copy_from_slice(&[
                 b.p.x,
                 b.p.y,
                 b.p.z,
@@ -1031,7 +1224,7 @@ impl Traffic {
                 self.lanes[c.lane].room(c.s),
             ]);
         }
-        self.cars.len().min(dst.len() / STRIDE)
+        count
     }
 }
 
@@ -1088,11 +1281,53 @@ mod web {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn cd_traffic_outer(
+        rank: u8,
+        x: f64,
+        y: f64,
+        z: f64,
+        bank: f64,
+        cut: f64,
+        bx: f64,
+        by: f64,
+        bz: f64,
+        b_bank: f64,
+        b_cut: f64,
+    ) {
+        SCENE.with_borrow_mut(|t| {
+            t.strip_with_turns(
+                rank,
+                Point { x, y, z, bank, cut },
+                Point {
+                    x: bx,
+                    y: by,
+                    z: bz,
+                    bank: b_bank,
+                    cut: b_cut,
+                },
+                true,
+            )
+        });
+    }
+    #[unsafe(no_mangle)]
     pub extern "C" fn cd_traffic_connect() -> u32 {
         SCENE.with_borrow_mut(|t| {
             t.connect();
             t.lanes.len() as u32
         })
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn cd_traffic_bend(index: usize) -> *const f64 {
+        SCENE.with_borrow(|t| {
+            t.bend_samples(index)
+                .map_or(std::ptr::null(), |b| b.as_ptr().cast::<f64>())
+        })
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn cd_traffic_allow_bend(index: usize) -> u32 {
+        SCENE.with_borrow_mut(|t| t.allow_bend(index) as u32)
     }
 
     #[unsafe(no_mangle)]
@@ -1134,6 +1369,34 @@ mod web {
     #[unsafe(no_mangle)]
     pub extern "C" fn cd_traffic_reserved() -> *const u32 {
         SCENE.with_borrow(|t| t.reserved().as_ptr())
+    }
+
+    /// Match only a nearby fixture. Distant decorative lamps or older JS
+    /// clients retain the global two-axis fallback word from cd_traffic_tick.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn cd_traffic_lamp(x: f64, y: f64, z: f64, angle: f64) -> u32 {
+        SCENE.with_borrow(|t| {
+            let (v, u) = angle.sin_cos();
+            t.lamps
+                .iter()
+                .find(|f| f.matches(x, y, z) && f.u * u + f.v * v > 0.99)
+                .map_or(255, |f| f.lamps(t.elapsed, &t.areas))
+        })
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn cd_traffic_signal_state() -> u32 {
+        SCENE.with_borrow(|t| {
+            t.areas
+                .iter()
+                .fold((2. * t.elapsed).floor() as u32, |stamp, j| {
+                    if j.signal {
+                        stamp.wrapping_mul(5).wrapping_add(j.occupied as u32)
+                    } else {
+                        stamp
+                    }
+                })
+        })
     }
 
     #[unsafe(no_mangle)]
@@ -1302,6 +1565,8 @@ mod tests {
             let mut flow = network(false);
             put(&mut flow, 0, -49., 10.5);
             flow.observe(0, 11, point(14., 0., 6.), 0., 10.9, 0.);
+            flow.commit();
+            flow.spawn_in = 1e8;
             flow.elapsed = 18.6;
             let user = view(4., 0., 9.);
             let dt = 1. / frames as f64;
@@ -1340,10 +1605,13 @@ mod tests {
         let mut crossing = body(0., 0., 3.);
         crossing.vz = -1.6;
         let c = flow.cars[0];
-        let plan = c.plan(&flow.lanes[0], crossing, &[], 0.);
+        let plan = c.plan(&flow.lanes, crossing, &[], 0., &flow.areas);
         assert_eq!(plan.reason, PLAYER);
         crossing.p.y = 6.4;
-        assert_eq!(c.plan(&flow.lanes[0], crossing, &[], 0.).reason, CRUISE);
+        assert_eq!(
+            c.plan(&flow.lanes, crossing, &[], 0., &flow.areas).reason,
+            CRUISE
+        );
         let user = view(0., 6., 0.);
         for _ in 0..100 {
             flow.walker(point(0., 0., 0.), 0., 0.);
@@ -1425,6 +1693,136 @@ mod tests {
         assert!(flow.lanes.is_empty());
     }
     #[test]
+    fn crossed_diagonal_arms_share_a_clock_without_sharing_green() {
+        let mut t = Traffic::default();
+        t.begin(14);
+        for (i, angle) in [49_f64, 130.].into_iter().enumerate() {
+            let (v, u) = angle.to_radians().sin_cos();
+            for index in -14..14 {
+                let at = |s: f64| point(36. + s * u, 0., 26. + s * v);
+                t.strip(6, at(index as f64 * 6.), at(index as f64 * 6. + 6.));
+            }
+            t.observe(
+                0,
+                11,
+                point(36. - 4. * v, 0., 26. + 4. * u),
+                angle.to_radians(),
+                10.9,
+                i as f64,
+            );
+        }
+        t.connect();
+        t.commit();
+        assert_eq!(t.areas.len(), 1);
+        assert_ne!(t.lamps[0].clock.axis, t.lamps[1].clock.axis);
+        assert!(t.lamps[0].matches(t.lamps[0].at.x, 0., t.lamps[0].at.z));
+        for i in 0..800 {
+            let now = i as f64 * 0.05;
+            let a = t.lamps[0].lamps(now, &t.areas);
+            let b = t.lamps[1].lamps(now, &t.areas);
+            assert!(a & 3 == 0 || b & 3 == 0);
+            assert_eq!(a & 3, t.lanes[0].stops[0].clock.phase(now) as u32);
+            assert_eq!(b & 3, t.lanes[1].stops[0].clock.phase(now) as u32);
+            if a & 4 != 0 {
+                assert_eq!(b & 3, GO as u32);
+            }
+        }
+    }
+
+    #[test]
+    fn a_single_mapped_fixture_also_stops_cross_traffic_before_the_zebra() {
+        let mut t = network(true);
+        t.observe(0, 11, point(3., 0., 4.), 0., 10., 0.);
+        t.observe(
+            0,
+            10,
+            point(0., 0., -11.5),
+            std::f64::consts::FRAC_PI_2,
+            10.,
+            0.,
+        );
+        t.commit();
+        t.spawn_in = 1e8;
+        assert_eq!(t.lanes[1].stops.len(), 1);
+        let line = t.lanes[1].stops[0].line - 128.;
+        assert!(line < -13.5 && line > -15.);
+        put(&mut t, 1, -45., 10.);
+        let observer = view(-16., 0., -7.);
+        simulate(&mut t, 135, 0.1, observer);
+        let c = t.cars[0];
+        assert_eq!(c.reason, SIGNAL);
+        assert!(c.body.p.z + c.body.a < line && c.speed < 0.05);
+        simulate(&mut t, 126, 0.1, observer);
+        assert!(t.cars[0].body.p.z > 3.);
+    }
+
+    #[test]
+    fn all_red_holds_until_the_previous_car_leaves_the_box() {
+        let mut t = network(true);
+        t.observe(0, 11, point(-4., 0., 5.), 0., 10., 0.);
+        t.observe(
+            0,
+            11,
+            point(-5., 0., -4.),
+            std::f64::consts::FRAC_PI_2,
+            10.,
+            0.,
+        );
+        t.commit();
+        t.spawn_in = 1e8;
+        put(&mut t, 1, -1.2, 1.);
+        put(&mut t, 0, -14., 3.);
+        let view = view(-16., 0., -9.);
+        t.tick(0.05, view);
+        assert_eq!(t.lamps[0].clock.phase(t.elapsed), GO);
+        assert_eq!(t.lamps[0].lamps(t.elapsed, &t.areas), 0);
+        assert_eq!(t.lamps[1].lamps(t.elapsed, &t.areas), 0);
+        assert_eq!(t.cars[1].reason, SIGNAL);
+        simulate(&mut t, 66, 0.05, view);
+        assert!(t.cars[0].body.p.z > 5.);
+        assert_eq!(t.lamps[0].lamps(t.elapsed, &t.areas), GO as u32);
+        assert_eq!(t.lamps[1].lamps(t.elapsed, &t.areas), 4);
+    }
+
+    #[test]
+    fn a_blocked_exit_cannot_trap_the_crossing_direction() {
+        let mut t = network(true);
+        put(&mut t, 0, -45., 10.);
+        put(&mut t, 1, -43., 8.);
+        simulate(&mut t, 100, 0.1, view(7., 0., 0.));
+        assert!(t.cars[0].body.p.x < -6. && t.cars[0].speed < 0.1);
+        assert!(t.cars[1].body.p.z > 10.);
+        simulate(&mut t, 50, 0.1, view(7., 0., 8.));
+        assert!(t.cars[0].body.p.x > 0.);
+    }
+
+    #[test]
+    fn no_signal_or_conflict_is_transferred_to_the_overpass() {
+        let mut t = Traffic::default();
+        t.begin(14);
+        street(&mut t, false, 0.);
+        street(&mut t, true, 6.);
+        t.connect();
+        t.observe(0, 11, point(2., 0., 4.), 0., 10., 0.);
+        t.commit();
+        assert!(t.areas.is_empty() && t.lanes[1].stops.is_empty());
+        assert_eq!(t.lanes[0].stops.len(), 1);
+    }
+
+    #[test]
+    fn curbside_players_get_a_slower_pass_and_can_leave_without_a_hard_stop() {
+        let mut t = network(false);
+        put(&mut t, 0, -29., 11.5);
+        let mut slowest: f64 = 100.;
+        for _ in 0..120 {
+            t.tick(0.05, view(0., 0., 2.52));
+            slowest = slowest.min(t.cars[0].speed);
+        }
+        assert!((3.1..7.9).contains(&slowest), "{slowest}");
+        assert!(t.cars[0].body.p.x > 5. && t.cars[0].speed > 8.);
+    }
+
+    #[test]
     fn a_lane_count_change_continues_across_the_intersection() {
         let mut flow = Traffic::default();
         flow.begin(12);
@@ -1438,5 +1836,163 @@ mod tests {
         let q = &flow.lanes[0];
         assert!(q.length > 159.);
         assert!((q.point(80.).z - 0.875).abs() < 0.1);
+    }
+
+    fn side_street(height: f64, eligible: bool) -> Traffic {
+        let mut flow = Traffic::default();
+        flow.begin(14);
+        let p = |x: f64| Point {
+            cut: -x - 6.,
+            ..point(x, 0., 0.)
+        };
+        let q = |z: f64| Point {
+            cut: z.abs() - 7.,
+            ..point(0., height, z)
+        };
+        for i in -16..0 {
+            let s = 8. * i as f64;
+            flow.strip_with_turns(5, p(s), p(s + 8.), eligible);
+        }
+        flow.strip_with_turns(5, p(0.), p(2.63), eligible);
+        for i in -16..16 {
+            let s = 8. * i as f64;
+            flow.strip_with_turns(5, q(s), q(s + 8.), true);
+        }
+        flow.connect();
+        flow
+    }
+
+    #[test]
+    fn turns_require_a_continuous_approved_surface_on_one_deck() {
+        for (height, eligible) in [(5., true), (0.4, true), (0., false)] {
+            let mut flow = side_street(height, eligible);
+            assert!(flow.bend_samples(0).is_none());
+            assert!(!flow.allow_bend(0));
+        }
+        let mut flow = side_street(0., true);
+        let poses = flow.bend_samples(0).unwrap();
+        assert_eq!(poses.len(), 32);
+        assert!(
+            poses
+                .windows(2)
+                .all(|p| (p[0][0] - p[1][0]).hypot(p[0][2] - p[1][2]) < 0.62
+                    && p[0][3] * p[1][3] + p[0][4] * p[1][4] > 0.99)
+        );
+        // Missing consent from a legacy viewer must preserve the original route.
+        flow.commit();
+        assert!(flow.lanes[0].turn.is_none());
+        assert!((flow.lanes[0].length - 130.63).abs() < 1e-6);
+        assert!(!flow.allow_bend(0));
+    }
+
+    #[test]
+    fn a_parked_vehicle_fixture_or_signal_prevents_an_unsafe_turn() {
+        for (kind, x, z) in [(1, -3.3, 3.25), (2, 0., 24.), (13, -2.1, 2.2), (11, 9., 3.)] {
+            let mut flow = side_street(0., true);
+            flow.observe(
+                0,
+                kind,
+                point(x, 0., z),
+                -std::f64::consts::FRAC_PI_4,
+                10.5,
+                0.33,
+            );
+            assert!(!flow.allow_bend(0), "{kind}");
+            flow.commit();
+            assert!(flow.lanes[0].turn.is_none());
+            assert!(flow.reserved().is_empty());
+        }
+        let mut elevated = side_street(0., true);
+        elevated.observe(0, 1, point(-2., 5., 2.), 0., 0., 0.);
+        elevated.observe(0, 11, point(-2., 5., 2.), 0., 10.5, 0.);
+        assert!(elevated.allow_bend(0));
+    }
+
+    fn turning_street() -> Traffic {
+        let mut flow = side_street(0., true);
+        assert!(flow.allow_bend(0));
+        flow.commit();
+        flow.spawn_in = 1e8;
+        flow
+    }
+
+    #[test]
+    fn a_streamed_overlap_never_moves_a_car_back_onto_the_turn() {
+        let mut t = turning_street();
+        let bend = t.lanes[0].turn.unwrap();
+        put(&mut t, 0, bend.entry + 3.6 - 128., 3.6);
+        put(&mut t, 1, bend.join + 5. - 128., 6.);
+        let mut next = side_street(0., true);
+        next.cars = t.cars.clone();
+        assert!(next.allow_bend(0));
+        next.commit();
+        assert_eq!(next.cars.len(), 2);
+        for (a, b) in t.cars.iter().zip(next.cars.iter()) {
+            assert_eq!((a.id, a.lane), (b.id, b.lane));
+            assert!(a.body.p.distance(b.body.p) < 0.0001);
+            assert!(a.body.u * b.body.u + a.body.v * b.body.v > 0.9999);
+        }
+    }
+
+    #[test]
+    fn turning_driver_waits_for_people_and_resumes_with_the_same_id() {
+        for fps in [8, 30, 90] {
+            let mut t = turning_street();
+            let viewer = view(-12., 0., 6.);
+            put(&mut t, 0, -37., 8.);
+            let person = point(-1.7, 0., 1.6);
+            let mut before = t.cars[0];
+            for frame in 0..22 * fps {
+                if frame < 8 * fps {
+                    t.walker(person, 0., 0.)
+                }
+                t.tick(1. / fps as f64, viewer);
+                let c = t.cars[0];
+                assert_eq!(c.id, before.id);
+                assert!(c.travelled >= before.travelled);
+                assert!(c.body.p.distance(before.body.p) < 11. / fps as f64);
+                assert!(c.body.u * before.body.u + c.body.v * before.body.v > 0.99);
+                if frame == 8 * fps - 1 {
+                    assert!(c.speed < 0.05 && c.body.p.x < -4.3);
+                    assert!(!c.body.overlaps(body(-1.7, 0., 1.6), 0.25));
+                }
+                if c.lane != before.lane {
+                    assert!((c.speed - before.speed).abs() < 0.3);
+                    assert!(c.body.v > 0.999);
+                }
+                before = c;
+            }
+            assert_eq!(before.lane, 1);
+            assert!(before.body.p.z > 35.);
+        }
+    }
+
+    #[test]
+    fn a_busy_merge_eventually_gives_one_safe_gap() {
+        let mut t = turning_street();
+        put(&mut t, 0, -11., 1.2);
+        for i in 0..6 {
+            put(&mut t, 1, -8. - 21. * i as f64, 8.)
+        }
+        let observer = view(-12., 0., 6.);
+        let mut yielded = false;
+        // An uninterrupted procession occupies the corner for over 14 s.
+        // Require a real hand-off ahead of a waiting car in that procession.
+        for _ in 0..400 {
+            t.tick(0.05, observer);
+            for (i, a) in t.cars.iter().enumerate() {
+                for b in t.cars.iter().skip(i + 1) {
+                    assert!(!a.body.overlaps(b.body, 0.11))
+                }
+                yielded |= a.leaving_gap;
+            }
+            if t.cars[0].lane == 1 {
+                break;
+            }
+        }
+        assert!(yielded);
+        assert_eq!(t.cars[0].lane, 1);
+        assert!(t.cars.iter().any(|c| c.id != 0 && c.body.p.z > 27.));
+        assert!(t.cars.iter().any(|c| c.lane == 1 && c.body.p.z < -5.));
     }
 }

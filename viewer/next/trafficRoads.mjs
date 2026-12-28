@@ -40,19 +40,25 @@ export function localRoads(streets,x,y,z,radius){
    const end=min(I.length,start+chunk)
    for(let j=start;j<end;j+=3){
     const i=I[j],rank=L[i*4],next=I[j+2],d=next-i
-    if(rank<5||rank>9||I[j+1]!==i+1||d!==2&&d!==3&&d!==7)continue
+    if(rank<4||rank>9||I[j+1]!==i+1||d!==2&&d!==3&&d!==7)continue
     if(uv[i*2+1]+uv[(next-1)*2+1]!==0||uv[next*2]<=uv[i*2])continue
     if(abs(p[3*i]-px)>r||abs(p[3*i+2]-pz)>r||abs(p[3*i+1]+o.y-y)>24)continue
-    const flags=L[i*4+1],n=flags&15,one=!!(flags&16),lw=(L[i*4+2]*.25-.47)/n
-    if((one?n<2:n<4||n%2)||lw<2.65||lw>4.7)continue
+    const flags=L[i*4+1],n=flags&15,one=!!(flags&16),width=L[i*4+2]*.25,lw=(width-.47)/n
+    // Some arterials briefly change class where the mapped ways split.
+    // Include only broad connectors and two-lane streets with room on
+    // both sides of the centreline. Keep narrow residential lanes quiet.
+    const pair=!one&&rank>=5&&n===2&&width>=10.5&&width<=11.5
+    if(rank===4&&(n<3||width<9.4))continue
+    if(!pair&&((one?n<2:n<4||n%2)||lw<2.65||lw>4.7))continue
     // Leave the rightmost lane in each direction available for parked cars.
     // In a two-way street, right-hand traffic uses the positive half-width.
+    const surface=pair&&!(flags&32)?{mesh,j,d,half:width*.5}:null
     for(const sign of one?[flags&64?-1:1]:[1,-1]){
      const side=sign*lw*(one?(n%2?0:-.5):.5)
      const a=along(p,uv,L,i,d,side,sign,o),b=along(p,uv,L,next,d,side,sign,o)
      const mx=(a[0]+b[0])*.5,mz=(a[2]+b[2])*.5
      if((mx-x)**2+(mz-z)**2>radius*radius||excluded(mx,mz,areas,places.active))continue
-     out.push(sign>0?{rank,a,b}:{rank,a:b,b:a})
+     out.push(sign>0?{rank,a,b,surface}:{rank,a:b,b:a,surface})
     }
    }
   }
@@ -68,10 +74,12 @@ export function obstacles(host,x,z,r){
    .filter(([,kind])=>kind===3||kind===4||kind===6)
  return {meshes,key:sequence(meshes)}
 }
-function clip(roads,meshes,host,x,y,z,r){
- const bins=new Map(),unit=10
+function streetObjects(host,x,z,r){
  const {arch,canopy,streets}=host
- const objects=new Obstacles({arch,canopy,streets:{lamps:streets.lamps,park:streets.park,fleet:{vehicles:new Map()}}},x,z,r)
+ return new Obstacles({arch,canopy,streets:{lamps:streets.lamps,park:streets.park,fleet:{vehicles:new Map()}}},x,z,r)
+}
+function clip(roads,meshes,objects,x,z,r){
+ const bins=new Map(),unit=10
  let bottom=Infinity,top=-Infinity
  for(const road of roads){
   const {a,b}=road,steps=ceil(hypot(b[0]-a[0],b[2]-a[2])/1.36)
@@ -120,18 +128,81 @@ function clip(roads,meshes,host,x,y,z,r){
     const ay=P[a+1],by=P[b+1],cy=P[d+1]
     if(max(ay,by,cy)<f||min(ay,by,cy)>c)continue
     const ax=dx+P[a],bx=dx+P[b],cx=dx+P[d],az=dz+P[a+2],bz=dz+P[b+2],cz=dz+P[d+2]
-    const i1=floor(max(x-r,min(ax,bx,cx)-margin)/unit),i2=floor(min(x+r,max(ax,bx,cx)+margin)/unit)
-    const j1=floor(max(z-r,min(az,bz,cz)-margin)/unit),j2=floor(min(z+r,max(az,bz,cz)+margin)/unit)
+    const west=max(x-r,min(ax,bx,cx)-margin),east=min(x+r,max(ax,bx,cx)+margin)
+    const south=max(z-r,min(az,bz,cz)-margin),north=min(z+r,max(az,bz,cz)+margin)
+    const i1=floor(west/unit),i2=floor(east/unit)
+    const j1=floor(south/unit),j2=floor(north/unit)
+    const minH=min(ay,by,cy)+dy-1.84,maxH=max(ay,by,cy)+dy-.24
     for(let i=i1;i<=i2;i++)for(let j=j1;j<=j2;j++){
      const bin=bins.get(i*65536+j)
      if(!bin)continue
      for(const {px,pz,h,road} of bin){
-      if(!road.blocked&&hitPrism(ax-px,ay,az-pz,bx-px,by,bz-pz,cx-px,cy,cz-pz,h+.24-dy,h+1.84-dy,margin))road.blocked=true
+      if(road.blocked||px<west||px>east||pz<south||pz>north||h<minH||h>maxH)continue
+      if(hitPrism(ax-px,ay,az-pz,bx-px,by,bz-pz,cx-px,cy,cz-pz,h+.24-dy,h+1.84-dy,margin))road.blocked=true
      }
     }
    }
   }
  }
+}
+
+// Use visible, indexed carriageway faces, including any local masks. The
+// mesh also contains the pavement outside the kerb. Metre UVs separate
+// asphalt from that pavement even on a tapered or banked intersection.
+function asphalt(roads,x,z){
+ const triangles=[],seen=new Set()
+ for(const {a,surface,blocked} of roads){
+  if(!surface||blocked||seen.has(surface)||abs(a[0]-x)>35||abs(a[2]-z)>35)continue
+  seen.add(surface)
+  const {mesh,j,d,half}=surface,{geometry:g,position:o}=mesh
+  const I=g.index.array,P=g.attributes.position.array,U=g.attributes.uv.array
+  for(let k=j;k<j+6*(d-1);k+=3){
+   const a=I[k],b=I[k+1],c=I[k+2]
+   if(a===b||b===c||a===c||a<I[j]||b<I[j]||c<I[j]||max(a,b,c)>=I[j]+d*2)continue
+   const X=P[3*a],Y=P[3*a+1],Z=P[3*a+2],W=U[2*a+1]
+   const dx=P[3*b]-X,dz=P[3*b+2]-Z,ex=P[3*c]-X,ez=P[3*c+2]-Z
+   const det=dx*ez-dz*ex
+   if(abs(det)<.01)continue
+   triangles.push({x:o.x+X,y:o.y+Y,z:o.z+Z,w:W,half,
+    u:ez/det,v:-ex/det,s:-dz/det,t:dx/det,
+    du:P[3*b+1]-Y,dv:P[3*c+1]-Y,wu:U[2*b+1]-W,wv:U[2*c+1]-W})
+  }
+ }
+ return (x,y,z)=>{
+  for(const p of triangles){
+   const dx=x-p.x,dz=z-p.z,a=dx*p.u+dz*p.v
+   if(a<-.000001||a>1.000001)continue
+   const b=dx*p.s+dz*p.t
+   if(b<-.000001||a+b>1.000001)continue
+   if(abs(y-p.y-a*p.du-b*p.dv)<.14&&abs(p.w+a*p.wu+b*p.wv)<p.half-.08)return true
+  }
+  return false
+ }
+}
+
+// Validate each tyre path and the body swept by the actual Rust spline.
+// Returning false keeps the unmodified straight lane and its original end.
+function supported(rows,roads,meshes,objects,x,z,r){
+ const onRoad=asphalt(roads,rows[14*7],rows[14*7+2]),test=[]
+ let last
+ for(let i=0;i<rows.length;i+=7){
+  const [px,y,pz,u,v,grade,bank]=rows.subarray(i,i+7)
+  if((px-x)**2+(pz-z)**2>(r-5)**2)return false
+  for(const a of [-1.48,0,1.45])for(const b of [-1,1]){
+   if(!onRoad(px+a*u-b*v,y+a*grade+b*bank,pz+a*v+b*u))return false
+  }
+  if(!objects)continue
+  const row=[]
+  for(let k=-3;k<=3;k++){
+   const d=k*.73,b=[px+u*d,y+d*grade,pz+v*d]
+   if(last)test.push({a:last[k+3],b})
+   row.push(b)
+  }
+  last=row
+ }
+ if(!objects)return true
+ clip(test,meshes,objects,rows[14*7],rows[14*7+2],16)
+ return !test.some(s=>s.blocked)
 }
 
 // Protect the mission start, player-parked cars, deliveries and landmarks.
@@ -141,9 +212,14 @@ export function buildNetwork(api,host,observer,limit,collision=null,previous=nul
  const {x,y,z}=observer,{streets}=host,garage=streets.garage
  const radius=limit>=10?237:189
  const roads=localRoads(streets,x,y,z,radius)
- if(collision&&roads.length)clip(roads,collision.meshes,host,x,y,z,radius)
+ const objects=collision&&roads.length?streetObjects(host,x,z,radius):null
+ if(objects)clip(roads,collision.meshes,objects,x,z,radius)
  api.cd_traffic_begin(limit)
- for(const row of roads)if(!row.blocked)api.cd_traffic_strip(row.rank,...row.a,...row.b)
+ for(const row of roads)if(!row.blocked){
+  const outer=row.surface&&api.cd_traffic_bend&&api.cd_traffic_allow_bend&&api.cd_traffic_outer
+  const send=outer||api.cd_traffic_strip
+  send(row.rank,...row.a,...row.b)
+ }
  const count=api.cd_traffic_connect(),props=[null],hidden=new Map()
  const near=(a,b)=>abs(a-x)<radius+28&&abs(b-z)<radius+28
  if(count){
@@ -172,6 +248,15 @@ export function buildNetwork(api,host,observer,limit,collision=null,previous=nul
    if(list)for(const [a,n,h,t,seed] of list)if(near(a,-n))api.cd_traffic_observe(0,1,a,h,-n,t,0,seed)
   }
  }
+ const turns=new Map()
+ if(api.cd_traffic_bend&&api.cd_traffic_allow_bend)for(let i=0;i<count;i++){
+  const ptr=api.cd_traffic_bend(i)
+  if(!ptr)continue
+  const samples=new Float64Array(api.memory.buffer,ptr,32*7)
+  if(!supported(samples,roads,collision?.meshes,objects,x,z,radius))continue
+  const start={x:samples[0],z:samples[2]}
+  if(api.cd_traffic_allow_bend(i))turns.set(i,start)
+ }
  const size=api.cd_traffic_commit(),ptr=api.cd_traffic_reserved()
  const ids=new Uint32Array(api.memory.buffer,ptr,size)
  for(const id of ids){
@@ -179,5 +264,5 @@ export function buildNetwork(api,host,observer,limit,collision=null,previous=nul
   if(!hidden.has(buf))hidden.set(buf,new Set())
   hidden.get(buf).add(i)
  }
- return {hidden,count,size,segments:roads.length,blocked:roads.filter(r=>r.blocked).length}
+ return {hidden,count,size,bends:turns.size,turns,segments:roads.length,blocked:roads.filter(r=>r.blocked).length}
 }

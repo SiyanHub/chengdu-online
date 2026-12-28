@@ -28,17 +28,19 @@ export class Traffic {
   this.retired=new WeakMap()
   this.signals=[]
   this.phase=2
+  this.signalState=-1
   this.look=new T.Vector3()
   this.live=false
   this.delay=0
   this.stats={routes:0,reserved:0}
  }
- get moving(){return this.live&&this.cars.some(c=>c.speed>.045)}
+ get moving(){return this.live&&this.cars.some(c=>c.speed>.045||c.indicating)}
  clear(){
   if(!this.live)return
   this.live=false
   this.api?.cd_traffic_clear()
   this.cars.length=0
+  this.turns=null
   this.models?.clear()
   this.last=null
   this.stats={routes:0,reserved:0}
@@ -64,25 +66,39 @@ export class Traffic {
   return false
  }
  beginSignals(){this.signals.length=0}
- signal(angle,first){
+ signal(angle,first,x,y,z,count){
   if(!this.live||!this.stats.routes)return
   const axis=abs(Math.sin(angle))>abs(Math.cos(angle))?1:0
-  this.signals.push([first,axis])
-  this.paint(first,axis,false)
+  const lamp={first,axis,x,y,z,angle,small:count>=12,shown:-1}
+  this.signals.push(lamp)
+  this.paint(lamp,false)
  }
- paint(first,axis,refresh){
+ paint(lamp,refresh){
+  const {first,axis,x,y,z,angle,small}=lamp
+  const p=this.lastPlayer
+  const local=p&&abs(x-p.x)<273&&abs(z-p.z)<273&&this.api.cd_traffic_lamp
+  const value=local?this.api.cd_traffic_lamp(x,y,z,angle):255
+  const lamps=value===255?(this.phase>>(axis*2))&3:value
+  if(lamps===lamp.shown)return false
+  lamp.shown=lamps
   const f=this.host.streets.lamps,lights=f.tag,tint=f.object.instanceColor
-  const phase=(this.phase>>(axis*2))&3
+  const phase=lamps&3
   for(const row of [first+3,first+7])for(let i=0;i<3;i++){
    const on=i===phase,slot=row+i
    lights.array[slot]=on?(i===2?5:i===1?4:3):0
    f.object.setColorAt(slot,bulbs[on?i:3])
   }
+  if(small){
+   const walk=!!(lamps&4)
+   lights.array[first+11]=walk?5:3
+   f.object.setColorAt(first+11,bulbs[walk?2:0])
+  }
   if(refresh){
-   lights.addUpdateRange(first+3,7)
-   tint.addUpdateRange((first+3)*3,21)
+   lights.addUpdateRange(first+3,small?9:7)
+   tint.addUpdateRange((first+3)*3,small?27:21)
    lights.needsUpdate=tint.needsUpdate=true
   }
+  return true
  }
  overlaps(x,z,h,r=.228){
   for(const c of this.cars){
@@ -92,6 +108,12 @@ export class Traffic {
   return false
  }
  intersects(car){
+  // The player's swept collision test calls this even with simulated
+  // cars switched off. A visible pedestrian still occupies the sidewalk.
+  for(const p of this.host.streets.walkers?.people??[]){
+   if(p.opacity<.08||abs(p.x-car.x)>4||abs(p.z-car.z)>4||abs(p.y-car.y)>1.78)continue
+   if(vehicleDistance(p.x,p.z,car)<.53**2)return true
+  }
   for(const b of this.cars){
    const dx=b.x-car.x,dz=b.z-car.z
    if(abs(dx)>6||abs(dz)>6||car.y>b.y+b.height||car.y+car.height<b.y)continue
@@ -117,10 +139,12 @@ export class Traffic {
   const info=buildNetwork(this.api,this.host,player,this.limit,collision,this.hidden)
   const refresh=changed(this.hidden,info.hidden)||!!this.stats.routes!==!!info.count
   this.hidden=info.hidden
+  this.turns=info.turns
   this.last={x,y,z,token,key:collision.key}
-  this.stats={routes:info.count,reserved:info.size,segments:info.segments,blocked:info.blocked,
+  this.stats={routes:info.count,reserved:info.size,segments:info.segments,blocked:info.blocked,bends:info.bends,
     buildMs:performance.now()-before}
   this.live=true
+  this.signalState=-1
   if(refresh)streets.refreshCars(aim,camera)
  }
  tick(dt,drive){
@@ -164,17 +188,31 @@ export class Traffic {
   for(let i=0;i<rows.length;i+=16){
    const id=rows[i+10],u=rows[i+3],w=rows[i+4],angle=Math.atan2(w,u)
    const c=prior.find(c=>c.id===id)??roadCar('T:'+id,rows[i],rows[i+1],rows[i+2],angle,rows[i+7])
+   const distance=rows[i+12]-(c.travel??rows[i+12])
+   if(distance>.001){
+    const heading=Math.atan2(w*c.u-u*c.v,u*c.u+w*c.v)
+    const target=max(-.54,min(.54,Math.atan(2.785*c.lengthScale*heading/distance)))
+    const old=c.steer??0
+    c.steer=old+max(-1.53*dt,min(1.53*dt,(target-old)*(1-Math.exp(-dt*12))))
+   }
    c.id=id;c.x=rows[i];c.y=rows[i+1];c.z=rows[i+2];c.t=angle;c.u=u;c.v=w
    c.pitch=rows[i+5];c.roll=rows[i+6];c.speed=rows[i+8];c.acceleration=rows[i+9]
    c.reason=rows[i+11];c.travel=rows[i+12];c.lane=rows[i+13];c.s=rows[i+14];c.room=rows[i+15]
    c.braking=c.acceleration<-.85||c.speed<.21
+   c.stopLight=c.braking?1:(c.stopLight??0)*Math.exp(-dt*12)
+   const turn=this.turns.get(c.lane)
+   c.indicating=!!turn&&(c.x-turn.x)**2+(c.z-turn.z)**2<28**2
+   c.flash=c.indicating?((c.flash??0)+dt)%.77:0
    next.push(c)
   }
   this.cars=next
-  if(phase!==this.phase){
+  const state=api.cd_traffic_signal_state?.()??0
+  if(phase!==this.phase||state!==this.signalState){
    this.phase=phase
-   for(const [i,axis] of this.signals)this.paint(i,axis,true)
-   wake()
+   this.signalState=state
+   let changed=false
+   for(const lamp of this.signals)if(this.paint(lamp,true))changed=true
+   if(changed)wake()
   }
   if(!prior.length&&!next.length)return
   this.models??=new TrafficModels(scene,this.limit)
