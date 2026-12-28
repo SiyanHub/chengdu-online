@@ -1,12 +1,14 @@
 # 成都 Online
 
-[下载 Windows 试玩版](https://github.com/SiyanHub/chengdu-online/releases/latest) · [操作说明](demo/README.md) · [场景制作记录](research/) · [署名与许可](demo/ATTRIBUTION.md)
+[浏览器直接玩](https://siyanhub.github.io/chengdu-online/) · [下载 Windows 试玩版](https://github.com/SiyanHub/chengdu-online/releases/latest) · [操作说明](demo/README.md) · [场景制作记录](research/) · [署名与许可](demo/ATTRIBUTION.md)
 
 ![锦里灯市，实际渲染截图](docs/jinli.jpg)
 
 **按 P 选一条街落地，走进茶铺坐坐，或在路口叫车。** 这个项目用 Rust 和 Three.js 制作可以飞行、散步、驾驶的成都。建筑模型使用米制尺寸，近处可以看到屋面、街铺、护栏和树荫。
 
 ## 蓉城漫游
+
+用网页打开[街区选择页](https://siyanhub.github.io/chengdu-online/)，或直接[在锦里选落点](https://siyanhub.github.io/chengdu-online/play.html?district=jinli&play=map)、[去博物馆拍翼龙](https://siyanhub.github.io/chengdu-online/play.html?district=nature&play=wings)、[到东站检票](https://siyanhub.github.io/chengdu-online/play.html?district=east&play=rail)。浏览器需支持 WebGL 2 和网页解压，模型按街区加载。
 
 下载 Release 里的 `win-x64.zip`，完整解压后双击 **成都 Online.exe**。需要 Windows x64、WebView2 和 WebGL 2。程序只在本机启动服务，场景、字体、材质和光照均随包提供。
 
