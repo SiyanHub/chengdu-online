@@ -4,6 +4,7 @@ import {readGLB,dispose} from './render.js';
 import {env,envGLSL} from './atmosphere.js';
 import {noise,rayfield} from './facade.js';
 import {cascade} from './cascade.js';
+import {natureSurface} from './natureSurface.mjs';
 import {waveMaterials} from './wave.js';
 import {masonry} from './masonry.js';
 import {textures,ocean,lakeGLSL} from './land.js';
@@ -22,6 +23,7 @@ const refs=typeof CHENGDU_ARCADE!=='undefined'&&CHENGDU_ARCADE?[]:[
  ['tianxiang',197,-11654,2840],
  ['jinchengyi',1094,-15247,1860],
  ['resblock24',5095,-875,2080],
+ ['nature',7520,2300,2250],
  ['wuhou',-1568,-1315,1360],
  ['east',7247,-3169,1500],
  ['garden2',7691.77436,-6910.68594,921],
@@ -199,6 +201,7 @@ const surfaces=data+noise+envGLSL+poolGLSL+rayfield+screens+rooms+lakeGLSL+`
   ${masonry}
   ${waveMaterials}
   ${cascade}
+  ${natureSurface}
   if(kind>49.5&&kind<50.5){
     if(uMirrorMode>.5)discard;
     c=vec3(.003,.007,.01);

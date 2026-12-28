@@ -1,0 +1,99 @@
+"""Sichuan relief display. No administrative boundaries.
+Terrain in 25 m steps, south row first. To resample, run this file from
+the root with network access. The normal build uses the embedded grid only.
+Source: Mapzen Terrain Tiles, GMTED2010 and SRTM courtesy of the USGS.
+See research/nature.md (attribution, coverage, modifications).
+"""
+from math import asinh, floor, radians, tan
+from functools import lru_cache
+
+LON=(97.10,108.85)
+LAT=(25.91,34.48)
+NX,NY=49,43
+STEP=25
+ZOOM=5
+TILES='https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
+ATTR='https://github.com/tilezen/joerd/blob/master/docs/attribution.md'
+
+def resample():
+    import io,urllib.request
+    from concurrent.futures import ThreadPoolExecutor
+    from PIL import Image
+    from math import pi
+    scale=256*(1<<ZOOM)
+    def pixel(lon,lat):
+        return (lon/360+.5)*scale-.5,(1-asinh(tan(radians(lat)))/pi)*.5*scale-.5
+    @lru_cache(maxsize=6)
+    def tile(key):
+        x,y=key
+        with urllib.request.urlopen(f'{TILES}/{ZOOM}/{x}/{y}.png',timeout=20) as r:
+            return Image.open(io.BytesIO(r.read())).convert('RGB')
+    x0,y0=pixel(LON[0],LAT[1]);x1,y1=pixel(LON[1],LAT[0])
+    keys=[(x,y) for x in range(int(x0)//256,int(x1)//256+1)
+        for y in range(int(y0)//256,int(y1)//256+1)]
+    with ThreadPoolExecutor(max_workers=4) as pool:list(pool.map(tile,keys))
+    def at(i,j):
+        r,g,b=tile((i//256,j//256)).getpixel((i%256,j%256))
+        return r*256+g+b/256.-32768.
+    def height(u,v):
+        x,y=pixel(LON[0]+u*(LON[1]-LON[0]),LAT[0]+v*(LAT[1]-LAT[0]))
+        i,j=floor(x),floor(y)
+        a,b=x-i,y-j
+        return ((1-a)*at(i,j)+a*at(i+1,j))*(1-b)+((1-a)*at(i,j+1)+a*at(i+1,j+1))*b
+    def value(u,v):
+        # Low-pass over 3 by 3 samples before decimating the panorama.
+        z=sum(height((u+x)/(NX-1),(v+y)/(NY-1))
+              for x in (-.31,0,.31) for y in (-.31,0,.31))/9.
+        k=round(z/STEP)
+        assert 0<k<256
+        return f'{k:02x}'
+    return [bytes.fromhex(''.join(value(i,j) for i in range(NX))) for j in range(NY)]
+
+GRID=[bytes.fromhex(row) for row in (
+    '2d10171b2d4c6850605e685b675d4463505b4a35465b5c566059595456545048402e332a32312f2e3029252b1a1e171b18',
+    '2513151a3648665c67676c6a634c4b5263634f44444868586f5e5f5254544d4c3a3138333533342e332b2d251f251c1c1f',
+    '1f1f141c453f6f626d71756a72524b694f484c46444847524f5f645255545343473e38343836342e382f31242531271e22',
+    '2426181c384563686f72746b71605557543e3936494a4e654860565455514e524a43453f3c363330332f302620282b2320',
+    '2c341621404e5e6a7975776f70635f66694a4d4341595b5c426752595a5b5253494a443f36343335312f2f26231f1f2220',
+    '423c14284b5166687b6a8378666f64686f58445349556e41495e52515c595b5950413e3634333035312d322a2420201f1d',
+    '54301420584a62697972746a777e646e786d634f59486c555754524f58564f4942433f403d312e2b2c252b2a2226231c17',
+    '461a18293f5b5e6a6a7b698f8974677272677967584b5f6b46565a515051534b44483e4041342e25242523212326211d18',
+    '411e3528446e7c6e727b768e827c7d7c6d74647956665d715f44635944454b3d433e3835302d2a2625242924222021201a',
+    '654651434d6a748a7b798b9188677f778277787153476e696465494e394834303934312c2524282c282327251d181f2718',
+    '8e9b5d7a7679788991818d9696807789757b6f6d664c736465663c53392c292425322a31272b26272f282a231f1f1f3022',
+    '78a9838c9a8a87879e7e919aa58e838e858f7772635e686f59673b413b231e1a271f1c312622222d312f28292420202222',
+    '7aaba6aca099958ea48b959ea1a7998e9c828b75665967695c6a4b43342716191612141f232e2e302b29272b261f1b1f1a',
+    '7b93b2b3ae88a1899f8e979fb59c8e9c9c8d9a716d6c5c747475392c242015110f1112111e2430262832222a212b1c1b1e',
+    'a3a6aabbb08d97ad9a91a790b7ae919d9390a18f8e6f6d5e6d5b2e2c2422100f0d0d0d0d101c1e1b232f22262b231f2022',
+    'afa7bda798ac97ad8a979798b6a7aa98a19e9cac927972426c57362215110e0e0e0c0c0d0c1214141835282625251d2827',
+    'b3b9c1b0a5bd9d9c8ca396a5aeb4a7a194b6aab48c54504d4535331a0f0f0e0f0c0d0d0f0d0c0c171b1d2f3525201d2126',
+    'c9c4af98c1a6a0a8959da1a6b2b5aca394a3acb38f4f514d5a42251211110f0d0d0f0f0f0f0d0c0f151f1f27201c232427',
+    'd3bca5b7c49ca8ad97afb7a7b6b1a9ab99aea9b39c5f4a51473a1910101319120e0e0f0f0f0f0d0c10151430342f211f22',
+    'cba2b2bbaea0a7a59eb9b9a8bba6a9ae8fa89db49d5e5032321f1611131114110f1010120c0e0e100e0e0f171f332e2128',
+    'a4a3b9bf9faaa9af8dbcc2bdb4a8aba28ca499a997694b2f251b16121311101010110e0c0b0a0d1710111110142235322c',
+    'acb0c3afabb1aea9a19dbeafb7b1a98f8ba39ea6a07b74422c1d181313141110110f0c0c0c0c0d12131311121219363833',
+    'c4bbb0afadaeb3a9adaab9b7afa794a39aa69dad898091504a26151313171111120f0d0d0d0c0e0c18131416130e233233',
+    'b9af9ba9adaaafa9adb6beb8ad9dafa89aaaa39e85a8876b683f1a1514141512110e0d0e0e0d11100e1416141715151e23',
+    'b7a1aab5b1a4b1a5a4b6b0b0a5a8b0a898a5a48a85a09e8c98592d181513161312110f0f0e0d0f110c151316171a111516',
+    'ac9fb5baaba5a89ea6acaab4b59eb0ad97ada08f8d88899ea16a3f1f18141613111111100f0e0e100e100f131513161217',
+    '9cb2b6b4a8b1999eabb1acb6b5a4b093a5afaba67da190aeaa905b4a29161514121312110f0e1012131014131a1c14171b',
+    'a6a9b4b4a6b1a39a9ca1b1b7b2b1a0a0a5a4afa87fa49aa589797180542016141414161310111213141317151c201e2430',
+    'a5b0baadaea49badabb6b7a19b9fa09fa6a89fa280a7a896a07e7c6d6f3b1e16151617161313131215151b221e242e3e4a',
+    'acb7b0ababa0a4b6bcada7aeada6a99ea09c9a908d8f97a3a48e766a5a3c312219191b191815171513161b2326213a3a3a',
+    'a7aaabb4b2a5afb6b1aea5aaa4a5a3aea1aca09e909ea7958479928063433d2f2c211c1b1e1f1e1e231f2028272c303b48',
+    'b2b2b6bbb4a5aea8aaa9a9a5a5a4ada89e9c97948f9b9fa896838f876f5a4135392b201e2022231f2427282a262d2f372d',
+    'b6bab4a4a7b4b4b2a5aeb0b0acb1aea29aa4969b939397aa9f908a90804b3f44352b2b1f21303135282d302b2f2c211e21',
+    'beb7afbebcadb0b1aab2afadb2b0a7a3999e96949093979c9b939098886e63614535242825383a413d3f4045322a191d13',
+    'a9a9b9bbb8aaa7a9aeb4abaeabaaaf9da9a29b919697929598969194997764453d40342a26292e37252427252a2222191b',
+    'aab0b6aeabafb0babbb4b5b1abaca6a3ada4999f929491918f959b998d64514d404741372f28241d1816181b191d1c2b29',
+    'a8b2afaeacafb6c0bcb4b1b1afaaa5a7b0ab9d988f928b8c8b969988786567624f47463a322e292f2d241b1a2121333b2b',
+    'b7b5b8b2b0bab9babdb5aeacabadadb0a5a29c998e8a8b8b8c90918c7680674c474e3d332a2e3e473c2d37313232404226',
+    'b7bbb8b6b5b6bcb5b1ababa8a7a6a9a8a29f99908f898a8a8c878e888670536057463834312f474838403b524b4d4c3637',
+    'b4b9bdbfbcb7b5b0aeb0a7a9a8b1aba4a1a69e958d898a8a90887c70686a61564a48493a322d313b4142575f4b3e4b4548',
+    'b9babfbcb7b0b2adabb2acadaeaba7a7a7a89d909a93928a83797c7f7266606452454742413b3f3d464d4b39391f191415',
+    'b7bbbcb9b5b0adabaab1b8b8b2a9a4a59a90959a979093928f928f84726970705746434545484841392d22191514121110',
+    'b4b5b2b2aeadaea9b0babaafa8a2a19c949698988e8c8b8587817c73697069685a5a453e353d3c362e221f25211b181411',
+)]
+
+if __name__=='__main__':
+    for row in resample():print(row.hex())
