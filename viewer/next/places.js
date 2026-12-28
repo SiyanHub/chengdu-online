@@ -23,6 +23,7 @@ const refs=typeof CHENGDU_ARCADE!=='undefined'&&CHENGDU_ARCADE?[]:[
  ['tianxiang',197,-11654,2840],
  ['jinchengyi',1094,-15247,1860],
  ['resblock24',5095,-875,2080],
+ ['resblockflamenco',-16612,15440,2150],
  ['nature',7520,2300,2250],
  ['wuhou',-1568,-1315,1360],
  ['east',7247,-3169,1500],
