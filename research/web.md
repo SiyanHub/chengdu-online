@@ -15,10 +15,14 @@ $env:DEMO_WASM = 'dist/jinli/viewer/next/engine.wasm'
 npm run pages
 python scripts/verify_pages.py
 python scripts/check_pages.py cover-check.mjs
-python scripts/check_pages.py district-switch.mjs jinli nature home resblock24 resblockflamenco kuanzhai town daci east
+python scripts/check_pages.py district-switch.mjs jinli caotang nature home resblock24 resblockflamenco kuanzhai town daci east
 python scripts/check_pages.py wing-watch.mjs
+python scripts/check_pages.py journal-layout.mjs
+python scripts/check_pages.py poem-walk.mjs
+$env:FOCUS = 'caotang'
+python scripts/check_pages.py cover-check.mjs
 ```
 
 `verify_pages.py` 基于桌面包的独立文件清单检查网页资源，将每个场景解压，与 Windows 包内的 GLB 逐字节比较。发布时只使用校验过的清单内文件。清单外可能有旧版带内容指纹的文件，不能直接把整个构建目录同步上去。
 
-`check_pages.py` 在本机随机端口挂载仓库子路径，仅提供清单列出的文件。封面测试检查五种窗口，分别从桌面端和模拟触屏进入地图和望远镜，核对请求范围。街区切换测试检查存档、场景请求与交互。自动化测试不能代替实体手机体验。
+`check_pages.py` 在本机随机端口挂载仓库子路径，仅提供清单列出的文件。封面测试检查五种窗口，分别从桌面端和模拟触屏进入地图和望远镜，核对请求范围。设置 `FOCUS=caotang` 时以草堂为目标，在触屏模式下操作摇杆走到正门并打开第一题。页面按内容摘要为入口脚本、样式和 WebAssembly 增加版本参数，减少发布后沿用旧缓存的机会。街区切换测试检查存档、场景请求与交互。自动化测试不能代替实体手机体验。

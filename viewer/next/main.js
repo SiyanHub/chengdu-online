@@ -17,6 +17,7 @@ import {driveIndex} from './driveIndex.mjs'
 import {CabJob,cabJourney} from './cabJob.mjs'
 import {DriveGuide} from './driveGuide.mjs'
 import {EastRide,gatePose} from './eastRide.mjs'
+import {BusRide} from './bus.mjs'
 import {Flight} from './flight.mjs';
 import {cityEngine} from './engine.mjs';
 import {get,config,initScene,vec,sourceCode} from './render.js';
@@ -637,7 +638,7 @@ async function main(){
   focusPoint(e)
  };
  window.addEventListener('keydown',e=>{
-  if($('journal').open||play?.navigation?.openNow||play?.table?.openNow||play?.wings?.openNow)return
+  if($('journal').open||play?.navigation?.openNow||play?.table?.openNow||play?.wings?.openNow||play?.poems?.openNow)return
   if(e.key==='Escape'){
    if(ctr.holding){ctr.stop();keys.clear();return}
    if(landingTool?.active){landingTool.stop();return}
@@ -740,7 +741,10 @@ async function main(){
  host.railJourney={id:'rail',mark:'旅',title:'东站发车',place:'成都东站',icon:'rail',hour:'day',pose:gatePose,
   hint:'从 B15 检票',desc:'走到黄线内，等列车进站',range:10}
  host.wingPose=landings[114]
+ host.poemPose=landings[118]
  host.rail=new EastRide(host)
+ host.bus=new BusRide(host)
+ host.busJourney=host.bus.journey
  host.makeNavigator=driver=>new Navigator(host,driver)
  host.cabJourney=cabJourney
  host.makeCab=p=>new CabJob(p)
@@ -756,7 +760,7 @@ async function main(){
   const moving=camera.position.distanceToSquared(seenAt)>.0000001||1-Math.abs(facing.dot(camera.quaternion))>1e-10
   facing.copy(camera.quaternion);seenAt.copy(camera.position)
   if(moving&&(anim||isUser||foot.active||ctr.engaged))lastMove=t
-  return (t-lastMove<122||play.traffic?.moving||play.rail?.moving||play.visitors.moving)&&!play.trip.nextShot&&!play.wings.nextShot&&!document.body.classList.contains('clean')
+  return (t-lastMove<122||play.traffic?.moving||play.rail?.moving||play.bus?.moving||play.visitors.moving)&&!play.trip.nextShot&&!play.wings.nextShot&&!document.body.classList.contains('clean')
  }
  function animate(t){
   requestAnimationFrame(animate);const dt=clamp((t-t0)/1000,.0001,.092);t0=t;
@@ -778,7 +782,7 @@ async function main(){
    if(dirty&&!ctr.busy)ctr.update()
   }
   play.updateVisitors(dt)
-  if(pass.moving&&t-lastMove>=122&&!play.traffic?.moving&&!play.rail?.moving&&!play.visitors.moving)dirty=true
+  if(pass.moving&&t-lastMove>=122&&!play.traffic?.moving&&!play.rail?.moving&&!play.bus?.moving&&!play.visitors.moving)dirty=true
   if(!dirty){
    if(preview.finished&&!isUser&&!loading&&!tiles.busy&&!tiles.jobs.length&&!arch.pending&&!canopy.pending&&!streets.busy&&!grounds.busy&&!sport.busy&&!places.busy)pass.progress(t);
    return;

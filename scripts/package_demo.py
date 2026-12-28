@@ -28,7 +28,7 @@ def inventory():
             yield f.relative_to(ROOT).as_posix()
     for name in ('app.js', 'index.html', 'engine.wasm', 'seal.svg'):
         yield 'viewer/next/' + name
-    for name in 'drive eastRide flight journal life panels play stage teaTable ui walk wingWatch'.split():
+    for name in 'drive eastRide flight journal life panels play stage teaTable ui walk wingWatch poems'.split():
         yield f'viewer/next/{name}.css'
     for name in ('geometry','summary','roadboards'):
         yield f'city/v2/{name}.json'
@@ -47,7 +47,7 @@ def inventory():
             raise ValueError('Invalid album ' + key)
         for i in range(district['views']):
             yield f'city/v2/thumb/{folder}{i}.jpg'
-    for name in 'drive tea hoop lamp bench photo'.split():
+    for name in 'drive tea hoop lamp bench photo poems'.split():
         yield f'city/v2/journal/{name}.jpg'
 
 

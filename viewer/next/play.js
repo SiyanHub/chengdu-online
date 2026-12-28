@@ -5,6 +5,7 @@ import {Journal} from './journal.js'
 import {Driving} from './drive.js'
 import {StreetLife} from './life.js'
 import {WingWatch} from './wingWatch.mjs'
+import {Poems} from './poems.mjs'
 import {TeaTable} from './teaTable.mjs'
 const $=id=>document.getElementById(id)
 const free=()=>!document.body.classList.contains('clean')&&!document.querySelector('dialog[open]')&&$('inspect').hidden&&$('matches').hidden
@@ -15,6 +16,7 @@ export class Play{
   this.host=host
   this.foot=host.foot
   this.rail=host.rail
+  this.bus=host.bus
   host.emit=(type,meta)=>this.emit(type,meta)
   this.events=[]
   this.drive=new Driving(host)
@@ -34,6 +36,7 @@ export class Play{
   this.cab=host.makeCab?.(this)
   this.table=new TeaTable(this)
   this.wings=new WingWatch(this)
+  this.poems=new Poems(this)
   this.walkers=new Walkers(host,{enabled:false})
   this.visitors=createVisitors(host)
   this.traffic=new Traffic(host)
@@ -59,12 +62,12 @@ export class Play{
  }
  updateVisitors(dt){
   const id=this.trip.active?.id
-  this.visitors.enabled=this.activity.walkers&&id!=='photo'&&id!=='drive'&&!this.rail?.active&&$('streets')?.checked!==false
+  this.visitors.enabled=this.activity.walkers&&id!=='photo'&&id!=='drive'&&!this.rail?.active&&!this.bus?.active&&$('streets')?.checked!==false
   if(!document.hidden&&!document.querySelector('dialog[open]'))this.visitors.update(dt)
  }
  syncStreet(){
   const id=this.trip.active?.id
-  const on=this.foot.active&&!this.rail?.active&&!document.body.classList.contains('clean')&&id!=='photo'&&id!=='drive'&&$('streets')?.checked!==false
+  const on=this.foot.active&&!this.rail?.active&&!this.bus?.active&&!document.body.classList.contains('clean')&&id!=='photo'&&id!=='drive'&&$('streets')?.checked!==false
   const traffic=on&&id!=='cab'&&this.activity.traffic,walkers=on&&this.activity.walkers
   if(this.traffic.enabled!==traffic){
    this.traffic.enabled=traffic
@@ -72,7 +75,7 @@ export class Play{
   }
   if(this.walkers.enabled!==walkers)this.walkers.enabled=walkers
  }
- get capture(){return !!(this.drive.active||this.life.capture||this.rail?.capture)}
+ get capture(){return !!(this.drive.active||this.life.capture||this.rail?.capture||this.bus?.capture)}
  emit(type,meta){
   if(type==='enterCar'||type==='leaveCar')this.navigation?.bearing.event(type)
   if(type!=='drive'){
@@ -83,7 +86,7 @@ export class Play{
   this.last=0
  }
  call(){
-  if(!this.foot.active||this.foot.pending||this.drive.active||this.rail?.active)return
+  if(!this.foot.active||this.foot.pending||this.drive.active||this.rail?.active||this.bus?.active)return
   if(this.life.active)this.life.exit()
   this.host.dismiss()
   if(this.cab?.returning())return
@@ -101,6 +104,11 @@ export class Play{
   const train=this.rail?.probe()
   if(train)return {owner:this.rail,...train}
   if(this.rail?.active)return null
+  const bus=this.bus?.probe?.(this.trip.active)
+  if(bus)return {owner:this.bus,...bus}
+  if(this.bus?.active)return null
+  const verse=this.poems.probe()
+  if(verse)return {owner:this.poems,...verse}
   const watch=this.wings.probe()
   if(watch)return {owner:this.wings,...watch}
   const candidates=[]
@@ -129,7 +137,7 @@ export class Play{
   if(!this.foot.active||this.foot.pending||disabled())return
   const a=this.probe()
   if(!a){
-   if(this.rail?.active)return
+   if(this.rail?.active||this.bus?.active)return
    this.host.flash('走近车门、长椅、茶座或篮筐再试。按 V 可以叫车',2900)
    return
   }
@@ -147,7 +155,7 @@ export class Play{
   document.body.classList.toggle('onCourt',this.life.mode==='court')
   const show=!!(a&&free())
   this.button.hidden=!show
-  $('bringCar').hidden=!!(this.life.active||this.rail?.active)
+  $('bringCar').hidden=!!(this.life.active||this.rail?.active||this.bus?.active)
   if(!show){this.marker.hidden=true;return}
   const id=a.label+'-'+a.title
   if(id!==this.activeType){
@@ -168,13 +176,15 @@ export class Play{
   this.marker.style.transform='translate('+Math.round((p.x+1)*innerWidth*.5)+'px,'+Math.round((1-p.y)*innerHeight*.5)+'px)'
  }
  tick(dt){
+  if(this.poems.openNow)return true
   if(this.wings.openNow){this.wings.tick(dt);return true}
   if(this.trip.openNow||this.navigation?.openNow||this.table.openNow)return true
   if(!this.foot.active||this.foot.pending)return false
   const d=this.drive
+  this.bus?.tick?.(dt)
   if(this.rail?.active)this.rail.tick(dt)
   else if(d.active)d.tick(dt)
-  else this.life.tick(dt)
+  else if(!this.bus?.active)this.life.tick(dt)
   this.navigator?.tick(dt)
   this.navigation?.tick()
   this.syncStreet()
@@ -186,11 +196,12 @@ export class Play{
    this.last=now
    this.update()
   }else if(this.foot.drag||this.foot.keys.size)this.project()
-  return d.active||this.life.active||this.rail?.active
+  return d.active||this.life.active||this.rail?.active||this.bus?.active
  }
  escape(){
   if(!this.foot.active||!free())return false
   if(this.rail?.active)this.rail.exit()
+  else if(this.bus?.active)this.bus.exit()
   else if(this.drive.active)this.drive.exit()
   else if(this.life.active)this.life.exit()
   else return false
@@ -205,9 +216,11 @@ export class Play{
   }
   if(this.navigator?.state)this.navigation.stop()
   this.wings.close()
+  this.poems.close()
   this.table.reset()
   this.walkers.reset()
   this.traffic.clear()
+  this.bus?.reset?.()
   if(this.rail?.active)this.rail.exit()
   this.trip?.clear()
   if(this.drive.active)this.drive.exit()

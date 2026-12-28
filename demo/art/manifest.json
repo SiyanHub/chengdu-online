@@ -102,5 +102,9 @@
   "resblockflamenco.glb.br": {
     "size": 2894871,
     "sha256": "498d6eb12fc0edeae25643cbc8b1fb89fdbd4991f021d9b3b975859cd968c5c3"
+  },
+  "caotang.glb.br": {
+    "size": 4379019,
+    "sha256": "daa71e3b38d0d5f65da6afb493ca6b48489d246939ab809ce4e6bdd6ac7b132d"
   }
 }

@@ -9,12 +9,13 @@ const stories={
  kuanzhai:'沿宽巷子去恺庐，拐进二号院的展厅，坐下来喝一碗茶。',
  daci:'从朱红山门走进古寺，再沿着太古里的石巷去看夜景。',
  east:'从 B15 检票进站，等动车停稳。选一个靠窗的位置，看城市掠过。',
+ caotang:'沿着金色的银杏叶，从正门走过石桥，拾八句杜诗，回茅屋拓一方印。',
  nature:'到中庭的地形沙盘前，举起望远镜，拍下六只展翅的翼龙。',
  resblock24:'在路边坐进车里，绕街区开一圈，再去八栋的门廊走走。',
  resblockflamenco:'从小径走进红瓦洋房之间，在茶廊前坐下，等一杯盖碗茶。'
 }
 const count=n=>String(n).padStart(2,'0')
-const link=(key,val)=>'play.html?district='+key+(val?'&'+val:'')
+const link=(key,val)=>'play.html?district='+key+(val?'&'+val:'')+'&v='+GAME_VERSION
 const hash=location.hash.slice(1)
 let current=-1,seq=0
 $('count').textContent='/ '+count(stages.length)
@@ -42,7 +43,7 @@ function show(index,save=true){
  $('story').textContent=stories[d.id]||d.story
  $('pos').textContent=count(n+1)
  $('size').textContent='模型 '+(d.size/1000000).toFixed(1)+' MB'
- const start=d.id==='nature'?'play=wings':d.id==='east'?'play=rail':d.spot?'spot='+d.spot:''
+ const start=d.id==='caotang'?'play=poems':d.id==='nature'?'play=wings':d.id==='east'?'play=rail':d.spot?'spot='+d.spot:''
  $('enter').href=link(d.id,start);$('map').href=link(d.id,'play=map')
  Array.from(cards.children).forEach((b,i)=>{
   b.setAttribute('aria-pressed',String(i===n))

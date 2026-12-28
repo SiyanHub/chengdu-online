@@ -1,6 +1,6 @@
 {
   "name": "chengdu-online",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "scripts": {
     "demo": "node demo/build.mjs",

@@ -56,9 +56,9 @@ export function mountTrips({host,id,title,visit}){
  modal.addEventListener('close',()=>{host.keys.clear();host.wake();button.blur()})
  host.dispatchJourney=(task,route)=>{
   if(task==='table'&&host.teaCorner)return false
-  const dest=task==='rail'?'east':task==='wings'?'nature':'jinli'
+  const dest=task==='rail'?'east':task==='wings'?'nature':task==='poems'?'caotang':'jinli'
   if(id===dest)return false
-  if(!['drive','tea','bench','lamp','hoop','photo','rail','table','wings'].includes(task))return false
+  if(!['drive','tea','bench','lamp','hoop','photo','rail','table','wings','poems'].includes(task))return false
   location.assign(link(dest,{play:task,route:([0,1,2].includes(+route)?Number(route):0)}))
   return true
  }

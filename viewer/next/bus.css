@@ -1,0 +1,53 @@
+body.busRide #walkMode,body.busRide #fieldTask,body.busRide #usable{display:none}
+body.busRide #space canvas{cursor:grab}
+body.busRide #space canvas:active{cursor:grabbing}
+#busRide{position:absolute;inset:0;z-index:5;font-family:var(--sans);color:#fff9ef;pointer-events:none;font-variant-numeric:tabular-nums}
+#busRide button{pointer-events:auto;touch-action:manipulation}
+.busPanel,.busActions{position:absolute;box-shadow:0 9px 32px #07111627}
+.busPanel{top:calc(var(--top) + var(--height) + 17px);left:var(--gap);width:min(326px,calc(100% - var(--gap)*2));border-radius:20px;padding:13px 15px 12px;background:linear-gradient(120deg,#102f34f5,#0b222adf);border:1px solid #e7fff533}
+.busBrief,.busFoot,.busActions,.busNumber{display:flex;align-items:center}
+.busNumber{flex:none;height:45px;width:54px;justify-content:center;gap:2px;background:#ffd282;color:#173436;border-radius:12px;font-size:13px;font-weight:750}
+.busNumber b{font:780 27px/1 Manrope,var(--sans);margin-top:-2px}
+.busHead{display:grid;flex:1;gap:3px;min-width:0;margin:0 8px 0 12px}
+.busHead small,.busFoot{font-size:12px;font-weight:580;color:#dbebe7}
+.busHead small{letter-spacing:.04em}
+.busHead strong{font-size:19px;line-height:1.35;font-weight:730;white-space:nowrap}
+#busRide .busClose{flex:none;align-self:start;font:400 24px/1 var(--sans);width:34px;height:34px;border-radius:50%;background:#ffffff0e;margin:-3px -6px 0 0}
+.busLine{height:3px;background:#d5eae43d;border-radius:2px;margin:12px 1px 10px;overflow:hidden}
+.busLine i{display:block;height:100%;transform-origin:left;background:#85e3c3}
+.busFoot{justify-content:space-between;gap:6px}
+.busFoot b{font-weight:640;color:#ffe3a6;flex:none}
+.busActions{left:50%;bottom:max(51px,calc(33px + env(safe-area-inset-bottom)));transform:translateX(-50%);max-width:calc(100% - 20px);gap:4px;border-radius:17px;padding:5px;background:#0d1d24e8}
+.busActions:has(>button:not([hidden])){display:flex}
+.busActions:not(:has(>button:not([hidden]))){display:none}
+#busRide .busActions button{height:42px;min-width:52px;padding:0 14px;gap:7px;border-radius:12px;font:660 14px/1 var(--sans);white-space:nowrap}
+#busRide .busActions #useNearby{position:relative;left:auto;bottom:auto;transform:none;background:#fff6e4;box-shadow:none;color:#132b31;border:none}
+#busRide #useNearby #useDetail{display:none}
+#busRide #useNearby #useLabel{font-size:14px;color:inherit}
+#busRide .busActions kbd{display:block;font:700 12px/21px Manrope,var(--sans);min-width:22px;border-radius:6px;background:#ffffff23;text-align:center}
+#busRide #useNearby kbd{width:22px;background:#d6ded7;color:#173436;box-shadow:none}
+#busRide .busActions .busNext{color:#99e4d4}
+#busRide .busActions .busRate{font-family:Manrope,var(--sans)}
+@media(hover:hover){#busRide button:hover{background-color:#ffffff1d}#busRide .busActions #useNearby:hover{background:#ffdda6}}
+@media(pointer:coarse),(max-width:680px){
+ #busRide .busActions kbd{display:none}
+ #busRide .busActions button{min-width:43px;padding:0 11px}
+ .busPanel{width:min(288px,calc(100% - var(--gap)*2));padding:11px 14px;border-radius:16px}
+ .busHead strong{font-size:17px}
+ .busHead small,.busFoot{font-size:11px}
+ .busNumber{width:47px;height:41px}
+ .busLine{margin:9px 0 7px}
+}
+@media(max-width:680px) and (min-height:471px){.busPanel{top:calc(var(--top) + var(--height) + 66px);width:min(282px,calc(100% - var(--gap)*2 - 50px))}}
+@media(max-width:365px){
+ .busHead strong{font-size:15px}
+ .busHead{margin:0 6px}
+ .busNumber{width:36px;font-size:11px}
+ .busNumber b{font-size:21px}
+ #busRide .busActions button{padding:0 8px;font-size:13px}
+}
+@media(max-height:488px){
+ .busPanel{top:calc(var(--top) + var(--height) + 9px);width:245px;padding:8px 12px}
+ .busLine{margin:6px 0}
+ .busActions{bottom:max(28px,env(safe-area-inset-bottom))}
+}

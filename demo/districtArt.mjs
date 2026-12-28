@@ -17,6 +17,7 @@ const transforms={
  kuanzhai:[-1184,704,-1.5,[82,83,84,85,77]],
  resblock24:[5088,-864,-5.4,[106,107,108]],
  nature:[7520,2304,6.25,[109,110,111,112,113,114]],
+ caotang:[-3712,320,8,[118,119,120,121,122,123,124,125]],
  resblockflamenco:[-16608,15424,54.8,[115,116,117]]
 }
 const round=t=>+t.toFixed(5)
@@ -41,6 +42,13 @@ function saveGlb(name){
   node.translation=[e,v,-u]
   node.extras={detail:true,use:r.use,groundonly:r.groundonly,eastTrain:r.eastTrain,
    natureGame:r.natureGame?{start:shift(r.natureGame.start),targets:group(r.natureGame.targets)}:undefined,
+   caotangGame:r.caotangGame?{
+    entry:shift(r.caotangGame.entry),paths:r.caotangGame.paths.map(p=>p.map(shift)),
+    stops:r.caotangGame.stops.map(({id,name,title,verse,point,stand,yaw,tilt})=>({
+     id,name,title,verse,point:shift(point),stand:shift(stand),yaw,tilt
+    }))
+   }:undefined,
+   mirror:name==='caotang'?r.mirror?.map(([x,z,h])=>[x-left,z+north,h-y].map(round)):undefined,
    teaSeats:seats(r.teaSeats),planting:group(r.planting),pools:group(r.pools)}
   doc.meshes[node.mesh].name='prop-'+i
  }

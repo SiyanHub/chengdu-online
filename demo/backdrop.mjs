@@ -11,7 +11,7 @@ export function backdrop(stage,decor,plants){
  const rnd=rng(1919+stage.code),pick=a=>a[floor(rnd()*a.length)]
  const rural=stage.id==='town'
  const central=stage.id==='daci'||stage.id==='kuanzhai'
- const parkland=stage.id==='nature'||stage.id==='home'
+ const parkland=stage.id==='nature'||stage.id==='caotang'||stage.id==='home'
  const plain=new Batch('远郊'),district=new Batch('远处街坊'),streets=new Batch('远处街巷')
  const edge=(x,z)=>hypot(max(l-x,0,x-r),max(b-z,0,z-t))
  const level=(x,z)=>stage.floor(x,-z)-.7-min(1,max(0,edge(x,z)-150)/500)*5

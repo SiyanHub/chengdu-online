@@ -56,7 +56,7 @@ for(const name of ['THREE','LUCIDE']){
  const path='viewer/'+name+'-LICENSE.txt'
  out(path,read(path))
 }
-for(const file of readdirSync(v).filter(n=>n.endsWith('.css')&&!['driveGuide.css','cabJob.css'].includes(n)||n==='seal.svg'))out(v+file,read(v+file))
+for(const file of readdirSync(v).filter(n=>n.endsWith('.css')&&!['driveGuide.css','cabJob.css','bus.css'].includes(n)||n==='seal.svg'))out(v+file,read(v+file))
 out(v+'stage.css',utf('demo/stage.css')+'\n'+utf('demo/districtMap.css'))
 const page=utf(v+'index.html').replaceAll('\r','')
 function section(a,b){
@@ -70,6 +70,7 @@ const pref=section('<!doctype',' <div id="lookup">')
  .replace('成都三维地图','蓉城漫游互动街区')
  .replace('<link rel="stylesheet" href="./driveGuide.css">','')
  .replace('<link rel="stylesheet" href="./cabJob.css">','')
+ .replace('<link rel="stylesheet" href="./bus.css">','')
  .replace('</head>','<link rel="stylesheet" href="./stage.css">\n</head>')
 const widgets=section('<aside id="inspect"','<div id="geoTools">')
  .replaceAll('查看全市','俯瞰整个街区').replace(/ *<button id="ruler"[^\n]+\n/,'')
@@ -90,7 +91,10 @@ const html=pref+
  section('<h3>成都游记','<h3>查找楼栋').replace(/<p class="guideHelp">.*?<\/p>/,'')+
  '<a href="/SOURCES.md" target="_blank" rel="noopener">资料与署名 <i data-icon="arrow"></i></a>\n'+
  page.slice(page.lastIndexOf('</dialog>')).replace('正在载入三维模型','正在载入街区')
-out(v+'index.html',html)
+for(const css of ['stage','poems','wingWatch','drive','eastRide','journal']){
+ assert(html.includes('href="./'+css+'.css"'),'Missing style in game page '+css)
+}
+assert(!/href="\.\/(bus|driveGuide|cabJob)\.css"/.test(html),'Unexpected city stylesheet')
 const wasmPath=process.env.DEMO_WASM||v+'engine.wasm'
 const hasWasm=existsSync(wasmPath)
 if(hasWasm)out(v+'engine.wasm',read(wasmPath))
@@ -107,10 +111,11 @@ const result=await build({entryPoints:['demo/main.mjs'],bundle:true,minify:true,
 // Avoid pulling the city camera catalogue, parking routes or tile list
 // into the browser runtime when modules are reused between editions.
 const output=result.outputFiles[0]
-for(const s of ['-25930,31331','7247,-3169','-15795,','-3097.705','-3094.7','-586.876','-22410,','-44819,25735','-1732.16','gates-5_1','drive.bin','context.bin','7519.756,2312','5095,-875','-16645.531','-16788.973','7520,2300']){
+for(const s of ['-25930,31331','7247,-3169','-15795,','-3097.705','-3094.7','-586.876','-22410,','-44819,25735','-1732.16','gates-5_1','drive.bin','context.bin','7519.756,2312','5095,-875','-16645.531','-16788.973','7520,2300','-3753.246,221.736','-3718.6897','-1448.57,-1405.31','c672276','c504413','c1614184','c3450687']){
  assert(!output.text.includes(s),'Unexpected city catalogue data in arcade '+s)
 }
 out(v+'app.js',output.contents)
+out(v+'index.html',html)
 if(site){
  await covers(save)
  if(hasWasm&&existsSync('dist/jinli/THIRD-PARTY.txt'))save('THIRD-PARTY.txt',read('dist/jinli/THIRD-PARTY.txt'))

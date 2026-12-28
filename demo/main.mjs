@@ -177,6 +177,7 @@ async function main(){
   }}
  stage?.attach?.(host)
  if(setId==='nature')host.wingPose=spots[5][4]
+ if(setId==='caotang')host.poemPose=spots[0][4]
  host.railJourney??={id:'rail',remote:true}
  const corner=spots.find(s=>s[0].includes('茶'))
  if(corner)host.teaCorner={place:corner[0],pose:corner[4],hour:corner[2]}

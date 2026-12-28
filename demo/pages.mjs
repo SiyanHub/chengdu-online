@@ -9,6 +9,13 @@ import {build} from 'esbuild'
 const packed={}
 const revision=data=>createHash('sha256').update(data).digest('hex').slice(0,12)
 const rooted=data=>data.toString().replace(/(["'`(])\/(city\/v2\/|fonts\/|SOURCES\.md)/g,'$1./$2')
+const revisions=new Map()
+function versioned(html){
+ return html.replace(/(src|href)="\.\/([a-zA-Z/.0-9_-]+\.(?:js|css))"/g,(_,attr,file)=>{
+  assert(revisions.has(file),'No digest for '+file)
+  return attr+'="./'+file+'?v='+revisions.get(file)+'"'
+ })
+}
 const playStyle=`
 #startup .load:after{animation:none;transition:width .21s;width:var(--loaded,0%)}
 #startup .load{height:4px;border-radius:4px}
@@ -28,13 +35,24 @@ export function webFile(name,data){
  }
  if(name.startsWith('viewer/next/'))name=name.slice('viewer/next/'.length)
  else if(name.startsWith('viewer/'))name=name.slice('viewer/'.length)
- if(name==='index.html')return ['play.html',rooted(data)]
+ if(name==='index.html'){
+  const html=versioned(rooted(data))
+  revisions.set('play.html',revision(html))
+  return ['play.html',html]
+ }
  if(name.endsWith('.css'))data=rooted(data)+(name==='stage.css'?playStyle:'')
  if(name==='app.js'){
   data=rooted(Buffer.from(data))
+  const wasm=revisions.get('engine.wasm')
+  if(wasm){
+   const src='./engine.wasm'
+   assert(data.includes(src),'Missing game engine URL')
+   data=data.replaceAll(src,src+'?v='+wasm)
+  }
   assert(!/["'`(]\/(city|fonts|viewer)\//.test(data),'Absolute URL in static build')
  }
  assert(/\.(css|woff2|js|jpg|json|txt|hdr|md|svg|wasm)$/.test(name),name)
+ revisions.set(name,revision(data))
  return [name,data]
 }
 export const pageDefine=()=>({PACKED_SCENES:JSON.stringify(packed)})
@@ -48,10 +66,12 @@ export async function covers(out){
   d.photo='./city/v2/thumb/'+file
   out('covers/'+d.id+'.jpg',read('demo/postcards/'+d.id+'.jpg'))
  }
- const js=await build({entryPoints:['demo/cover.mjs'],bundle:true,format:'iife',minify:true,write:false,target:'es2022',define:{SCENES:JSON.stringify(list)}})
- out('index.html',read('demo/cover.html'))
- out('cover.js',js.outputFiles[0].contents)
- out('cover.css',read('demo/cover.css'))
+ const js=await build({entryPoints:['demo/cover.mjs'],bundle:true,format:'iife',minify:true,write:false,target:'es2022',define:{SCENES:JSON.stringify(list),GAME_VERSION:JSON.stringify(revisions.get('play.html'))}})
+ for(const [name,data] of [['cover.js',js.outputFiles[0].contents],['cover.css',read('demo/cover.css')]]){
+  revisions.set(name,revision(data))
+  out(name,data)
+ }
+ out('index.html',versioned(read('demo/cover.html','utf8')))
  out('.nojekyll','\n')
  console.log('Web:',list.length,'districts,',Object.keys(packed).length,'bundles,',Object.values(packed).reduce((n,v)=>n+v.size,0),'packed bytes')
 }

@@ -8,21 +8,25 @@
 
 ## 蓉城漫游
 
-用网页打开[街区选择页](https://siyanhub.github.io/chengdu-online/)，或直接[在锦里选落点](https://siyanhub.github.io/chengdu-online/play.html?district=jinli&play=map)、[去博物馆拍翼龙](https://siyanhub.github.io/chengdu-online/play.html?district=nature&play=wings)、[到东站检票](https://siyanhub.github.io/chengdu-online/play.html?district=east&play=rail)。浏览器需支持 WebGL 2 和网页解压，模型按街区加载。
+用网页打开[街区选择页](https://siyanhub.github.io/chengdu-online/)，或直接[在锦里选落点](https://siyanhub.github.io/chengdu-online/play.html?district=jinli&play=map)、[去草堂拾句](https://siyanhub.github.io/chengdu-online/play.html?district=caotang&play=poems)、[去博物馆拍翼龙](https://siyanhub.github.io/chengdu-online/play.html?district=nature&play=wings)、[到东站检票](https://siyanhub.github.io/chengdu-online/play.html?district=east&play=rail)。浏览器需支持 WebGL 2 和网页解压，模型按街区加载。
 
 下载 Release 里的 `win-x64.zip`，完整解压后双击 **成都 Online.exe**。需要 Windows x64、WebView2 和 WebGL 2。程序只在本机启动服务，场景、字体、材质和光照均随包提供。
 
-按 **B** 切换街区，从九张明信片选一处出发。你可以从洛带的客家民居上二楼，去森林花园中庭找茶台，穿过宽巷子的院门，在大慈寺与太古里间漫步，或在成都东站完成检票和登车。左下角的「地点集」有 56 个视角。
+按 **B** 切换街区，从十张明信片选一处出发。你可以从洛带的客家民居上二楼，去森林花园中庭找茶台，穿过宽巷子的院门，在大慈寺与太古里间漫步，或在成都东站完成检票和登车。左下角的「地点集」有 65 个视角。
 
 按 **N** 打开[街区地图](research/district_map.md)，点击路面选择步行或直接驾车。
 
 新增的住宅街区可以走到[二十四城的 8 栋门厅](research/resblock.md)，也可以在[弗莱明戈的红瓦茶廊](research/resblock_flamenco.md)喝茶。
 
-![九个街区选择页](docs/districts.jpg)
+![十个街区选择页](docs/districts.jpg)
 
 按 **M** 打开游记。先来一杯盖碗茶、投进三分球、在候车亭歇脚，天黑了再点亮一盏灯，或去桥边取景。驾驶有三条练习路线，顺着箭头到车位里停稳，就能记下成绩。
 
 茶席喝完茶按 **T**，用三手牌练习听牌。选一张打出，看有哪些牌可以和，再比比哪种选择能和的张数最多。试试[听牌挑战](research/tea.md)和[东站乘车](research/station.md)。
+
+「特别行程」里的 [**草堂拾句**](research/poems.md) 从正门走到茅屋书案。沿金色银杏叶走近标记，按 **F** 接诗，集齐八句，在纸上擦出一方朱印，保存自己的长卷。
+
+![草堂拾句 · 手卷](checks/caotang/poems-city-pc-1440-scroll.jpg)
 
 在游记里选 **观翼手记**，从[成都自然博物馆](research/nature.md)地形沙盘前出发。按 **F** 举起望远镜，右键转向或按方向键观察，滚轮调焦，瞄准翼龙身体后再按 **F**。照片可以收进手册并导出整页。
 
@@ -65,13 +69,15 @@ rustup target add wasm32-unknown-unknown
 ./scripts/release_demo.ps1
 ```
 
-脚本会生成 `dist/Chengdu-Online-Roam-*-win-x64.zip` 和 SHA-256 校验值。使用 Python 3.14 或以上版本打包可将十个模型放入按需读取的压缩库。构建后可用 `python scripts/verify_arcade.py` 在新的目录中验证文件、压缩库和 Windows 启动。更完整的操作提示见[随包说明](demo/README.md)。
+脚本会生成 `dist/Chengdu-Online-Roam-*-win-x64.zip` 和 SHA-256 校验值。使用 Python 3.14 或以上版本打包可将十一个模型放入按需读取的压缩库。构建后可用 `python scripts/verify_arcade.py` 在新的目录中验证文件、压缩库和 Windows 启动。更完整的操作提示见[随包说明](demo/README.md)。
 
 网页版可以独立构建。运行 `npm run pages` 并用本地 HTTP 服务打开，详情见[网页版构建与验证](research/web.md)。
 
 ## 市域工程与比例
 
-试玩版将十个精细模型放进九个独立场景，一次只载入当前街区。街区之间通过选择页切换。外围道路、相对位置与活动设计适合短程游玩，不能按现实路网导航。
+试玩版将十一个精细模型放进十个独立场景，一次只载入当前街区。街区之间通过选择页切换。外围道路、相对位置与活动设计适合短程游玩，不能按现实路网导航。
+
+本机全城版另有两段依赖全城路网的行程。按 **M** 选「的士接客」，从玉林东路连送四单，或选[「搭乘 1 路」](research/bus.md)，从武侯祠候车，乘车过桥到盐市口，途中可以下车步行。
 
 完整市域工程的 Rust 核心、Windows 桌面端、WebAssembly 接口、渲染器和数据处理脚本也在仓库内。**市域地图、遥感底图与楼栋数据库单独存放**，全城模式需要匹配的 `city/` 数据。持有数据的开发者可以在根目录继续运行以下命令。
 

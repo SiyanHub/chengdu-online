@@ -99,6 +99,7 @@ export class Tiles{
     const prefix='/city/v2/ground/'+key;
     const [land,control]=await Promise.all([readGLB(prefix+'.glb'),sampleField(prefix,this.cfg.fieldEncoding)]);
     groundJoints(key,land)
+    this.bus?.alignGround(key,land)
     applyLand(land,control);t.land=land;
     this.scene.add(t.land);if(this.coarse[key])this.coarse[key].visible=false;
     if(this.mode==='sat'||this.review)this.styleTile(key,t);

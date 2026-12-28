@@ -7,5 +7,6 @@
  {"id":"east","title":"东站发车","place":"成都东站","story":"检票登车 · 车窗夜景","spot":3,"stamp":"旅","views":6},
  {"id":"nature","title":"穿山入馆","place":"成都自然博物馆","story":"寻找翼龙 · 自制手记","spot":0,"stamp":"岩","views":7},
  {"id":"resblock24","title":"廊下人家","place":"华润二十四城一期","story":"上车兜风 · 街角喝茶","spot":3,"stamp":"家","views":4},
- {"id":"resblockflamenco","title":"红瓦小院","place":"龙湖弗莱明戈一期","story":"穿行花园 · 茶廊小坐","spot":0,"stamp":"廊","views":4}
+ {"id":"resblockflamenco","title":"红瓦小院","place":"龙湖弗莱明戈一期","story":"穿行花园 · 茶廊小坐","spot":0,"stamp":"廊","views":4},
+ {"id":"caotang","title":"草堂拾句","place":"青羊 · 杜甫草堂","story":"寻诗八处 · 书案拓印","spot":4,"stamp":"诗","views":9}
 ]

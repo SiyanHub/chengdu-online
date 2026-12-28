@@ -15,6 +15,7 @@ const districts={
  kuanzhai:{title:'宽巷慢行',street:'槐花街',code:73,box:[-217,277,-182,224],eye:[46,-1,415,28,44,4,50],roadY:3},
  resblockflamenco:{title:'红瓦小院',street:'紫藤路',code:81,box:[-238,243,-232,204],eye:[-6,13,455,-24,42,25,52],roadY:0},
  resblock24:{title:'廊下人家',street:'茶花巷',code:24,box:[-194,163,-123,162],eye:[-9,-15,397,33,48,34,53],roadY:0},
+ caotang:{title:'草堂拾句',street:'浣花路',code:47,box:[-126,247,-158,190],eye:[38,-16,469,-18,39,4,52],roadY:0},
  nature:{title:'穿山入馆',street:'银杏路',code:85,box:[-162,141,-181,126],eye:[9,18,329,-143,47,13,49],roadY:0},
  town:{title:'客家老街',street:'青瓦路',code:40,box:[-468,455,-314,284],eye:[112,14,862,5,47,9,51],roadY:10}
 }
@@ -58,7 +59,7 @@ function makeGround(stage,{land,decor,plants}){
   for(let z=lower(z0,b-220);z<t+220;z+=step){
    const inside=x>l-10&&x<r+8&&z>b-10&&z<t+9
    const k=inside?surface:park,a=k.p.length/3
-   const tone=inside?(stage.id==='town'?0xb7b6ab:0xc6c2b9):0x8ba276
+   const tone=inside?(stage.id==='town'?0xb7b6ab:stage.id==='caotang'?0x839760:0xc6c2b9):0x8ba276
    for(const [i,j] of [[0,0],[0,1],[1,1],[1,0]]){
     const u=x+i*step,v=z+j*step
     k.vertex(u,stage.floor(u,-v)-.055,v,u/4,v/4,tone,inside?3:0)

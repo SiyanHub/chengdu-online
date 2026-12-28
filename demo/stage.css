@@ -77,4 +77,22 @@
 }
 @media(max-width:560px){#cover .pager #more{width:auto;padding:0 11px;font-size:12px}#cover .pager #more i{display:none}}
 @media(max-width:365px){#cover .pager #more{font-size:0;gap:0}#cover .pager #more i{display:block}.travelCaption svg{display:none}}
+/* Ten destinations fit on two rows without an orphaned final stop. */
+@media(min-width:741px){
+ #travelBook:has(.postcard:nth-child(10):last-child){width:min(1230px,94vw)}
+ .travelList:has(.postcard:nth-child(10):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}
+ .travelList:has(.postcard:nth-child(10):last-child) .travelCaption{display:flex;align-items:start;padding:13px 14px 15px;gap:3px}
+ .travelList:has(.postcard:nth-child(10):last-child) .travelCaption small{order:-1;font-size:12px}
+ .travelList:has(.postcard:nth-child(10):last-child) .travelCaption svg{top:39px}
+ .travelList:has(.postcard:nth-child(10):last-child) .travelArt{height:clamp(85px,calc(42dvh - 149px),175px)}
+}
+@media(min-width:741px) and (max-width:1039px){
+ #travelBook:has(.postcard:nth-child(10):last-child){padding-inline:14px}
+ .travelList:has(.postcard:nth-child(10):last-child){gap:10px}
+ .travelList:has(.postcard:nth-child(10):last-child) .travelCaption{padding:9px}
+ .travelList:has(.postcard:nth-child(10):last-child) .travelCaption :is(span,small){font-size:11px}
+ .travelList:has(.postcard:nth-child(10):last-child) .travelCaption strong{font-size:18px}
+ .travelList:has(.postcard:nth-child(10):last-child) .travelCaption svg{top:31px;right:10px}
+ .travelArt b{left:8px;top:9px;width:27px;height:27px;font-size:15px}
+}
 @media(prefers-reduced-motion:reduce){.postcard{transition:none}}

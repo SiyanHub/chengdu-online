@@ -100,6 +100,7 @@ export class Streets{
    const m=g.children[0];routeMaterial(m);
    g.userData.props=new Float32Array(buf);
    this.tiles.roadJoints?.(k,g)
+   this.bus?.align(k,g)
    if(!this.desired.has(k)){dispose(g);return}
    this.tiles.scene.add(g);this.loaded.set(k,g);this.token++;
   }catch(e){console.error(e);this.failed.add(k);this.tiles.errors.push('街道 '+k)}
@@ -191,6 +192,7 @@ export class Streets{
     if(id&&garage.hidden(id))continue
     if(this.traffic?.reserved(b,i,x,y,z))continue
     if(this.navigation?.reserved(b,i,x,y,z,id))continue
+    if(this.bus?.reserved(x,y,z,kind))continue
     if(!v.add(x,y,z,angle,kind,u,n<=2&&d<610,0,0,d<62&&(x-cam.x)**2+(z-cam.z)**2<37**2))continue
     if(id)garage.observe(id,x,y,z,angle,u)
     spots.push([x,y,z,6.47,10,kind===1?5.08:7.73,angle])

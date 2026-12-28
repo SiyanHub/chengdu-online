@@ -1,6 +1,6 @@
 # 蓉城漫游 · 场景来源
 
-本项目以公开建筑资料、轮廓和程序几何制作模型。式样、色彩、门窗、陈设、灯光、室内与屋顶含推演。公开版包含十个模型文件，分别装配为九个独立游戏场景，使用场景局部米制坐标。虚构的外围街坊、绿地、道路、列车运行和人物活动为游戏体验而设计。未附全市路网、遥感底图、行政边界或楼栋索引。
+本项目以公开建筑资料、轮廓和程序几何制作模型。式样、色彩、门窗、陈设、灯光、室内与屋顶含推演。公开版包含十一个模型文件，分别装配为十个独立游戏场景，使用场景局部米制坐标。虚构的外围街坊、绿地、道路、列车运行和人物活动为游戏体验而设计。未附全市路网、遥感底图、行政边界或楼栋索引。
 
 ## 资料及修改
 
@@ -13,6 +13,7 @@
 - [大慈寺与太古里](https://github.com/SiyanHub/chengdu-online/blob/main/research/daci.md)
 - [成都东站乘车](https://github.com/SiyanHub/chengdu-online/blob/main/research/station.md)
 - [东站建筑与股道](https://github.com/SiyanHub/chengdu-online/blob/main/research/east.md)
+- [杜甫草堂、八处诗笺与古籍出处](https://github.com/SiyanHub/chengdu-online/blob/main/research/caotang.md)
 - [成都自然博物馆与地形沙盘](https://github.com/SiyanHub/chengdu-online/blob/main/research/nature.md)
 - [华润二十四城一期](https://github.com/SiyanHub/chengdu-online/blob/main/research/resblock.md)
 - [龙湖弗莱明戈一期](https://github.com/SiyanHub/chengdu-online/blob/main/research/resblock_flamenco.md)
@@ -29,4 +30,4 @@ Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defenc
 
 ## 材质、光照与依赖
 
-街面贴图和环境光来自 [Poly Haven](https://polyhaven.com/license)，按 CC0 1.0 提供。逐项名称、链接与校验值见随包 `city/v2/material/sources.json` 和 `city/v2/sky/sources.json`。Three.js、Lucide 说明分别见 `viewer/THREE-LICENSE.txt` 与 `viewer/LUCIDE-LICENSE.txt`。字体及相应许可见 `viewer/fonts/`。Windows 包还附有 `THIRD-PARTY.txt`，列出 Rust 依赖、[WebView2 绑定](https://github.com/wravery/webview2-rs)和 [WebView2 加载器](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47)的许可。
+街面贴图和环境光来自 [Poly Haven](https://polyhaven.com/license)，按 CC0 1.0 提供。逐项名称、链接与校验值见随包 `city/v2/material/sources.json` 和 `city/v2/sky/sources.json`。Three.js、Lucide 说明分别见 `viewer/THREE-LICENSE.txt` 与 `viewer/LUCIDE-LICENSE.txt`。字体及相应许可见 `viewer/fonts/`。网页将这两份说明和 `fonts/` 放在页面根目录下。Windows 包还附有 `THIRD-PARTY.txt`，列出 Rust 依赖、[WebView2 绑定](https://github.com/wravery/webview2-rs)和 [WebView2 加载器](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47)的许可。

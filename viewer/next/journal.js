@@ -17,9 +17,31 @@ function load(){
  }catch{return {}}
 }
 const stampMetric=(record,key,max)=>Math.min(max,Math.max(0,Math.round(Number(record?.[key])||0)))
-const special=id=>['rail','table','cab','wings'].includes(id)
+const special=id=>['rail','table','cab','wings','bus','poems'].includes(id)
 const keyFor=(j,i)=>j.id==='drive'?'drive'+i:j.id
 const icons=(h,n)=>'<i>'+h.icon(n)+'</i>'
+// The stage picker is shared. City-only line and taxi data never reach
+// the portable edition. Reuse the gallery pictures already in each build.
+const arcade=typeof CHENGDU_ARCADE!=='undefined'&&CHENGDU_ARCADE
+const photos=arcade?{rail:'east/3',table:'daci/2',wings:'nature/1',poems:'caotang/4'}:{rail:'75',table:'73',wings:'110',poems:'122'}
+function tripArt(key){
+ const shot=photos[key]
+ return shot?'/city/v2/thumb/'+shot+'.jpg':'/city/v2/journal/'+key+'.jpg'
+}
+function sidePages(h,play,marks){
+ const line=arcade?null:h.busJourney
+ const cab=arcade?null:h.cabJourney
+ const entries=[
+  ['poems','草堂拾句','杜甫草堂','接诗与拓印',marks.poems?'已合卷':play.poems.count?play.poems.count+' / 8':''],
+  ['wings','观翼手记','自然博物馆','拍摄六只翼龙',marks.wings?'最佳 '+stampMetric(marks.wings,'score',100)+' 分':''],
+  ...(h.railJourney?[['rail','东站发车','成都东站','检票上动车',marks.rail?'已收车票':'']]:[]),
+  ['table','盖碗听牌','街边茶馆','三手川麻',marks.table?'最佳 '+stampMetric(marks.table,'perfect',3)+' / 3':''],
+  ...(cab?[['cab','的士接客','玉林东路','接送四单',marks.cab?'最佳 '+stampMetric(marks.cab,'score',100)+' 分':'']]:[]),
+  ...(line?[['bus','搭乘 1 路','武侯祠','过桥到盐市口',marks.bus?'已收车票':'']]:[])
+ ]
+ const art=([key,name,place,action,stamp])=>'<button class="extraTrip" data-journey="'+key+'"><img src="'+tripArt(key)+'" alt=""><span><strong>'+name+'</strong><small>'+place+' · '+action+'</small></span>'+(stamp?'<b>'+stamp+'</b>':'')+icons(h,'arrow')+'</button>'
+ return '<section class="dailyTrips"><h3>特别行程</h3><div id="sideTrips">'+entries.map(art).join('')+'</div></section>'
+}
 export class Journal{
  constructor(play){
   this.play=play
@@ -96,12 +118,12 @@ export class Journal{
   $('journalName').textContent='成都游记'
   $('bookLead').textContent=n===journeys.length?'六枚印章已集齐，随时可以再逛一圈':'选一处出发，集齐六枚成都印章'
   $('bookCounter').innerHTML='<strong>'+n+'</strong> / '+journeys.length
-  const ride=h.railJourney
-  const extra=ride?'<button class="extraTrip" data-journey="rail"><span>'+icons(h,'rail')+'</span><strong>成都东 · 乘车体验</strong><small>从 B15 检票，到站台等一班动车</small><b>'+(this.stamps.rail?'已收集车票':'番外')+'</b>'+icons(h,'arrow')+'</button>':''
-  const table='<button class="extraTrip" data-journey="table"><span>'+icons(h,'tea')+'</span><strong>茶馆 · 盖碗听牌</strong><small>三手川麻小挑战</small><b>'+(this.stamps.table?'最佳 '+stampMetric(this.stamps.table,'perfect',3)+' / 3':'番外')+'</b>'+icons(h,'arrow')+'</button>'
-  const taxi=h.cabJourney?'<button class="extraTrip" data-journey="cab"><span>'+icons(h,'car')+'</span><strong>玉林 · 的士接客</strong><small>靠边接人，沿街送达四单</small><b>'+(this.stamps.cab?'最佳 '+stampMetric(this.stamps.cab,'score',100)+' 分':'番外')+'</b>'+icons(h,'arrow')+'</button>':''
-  const museum='<button class="extraTrip" data-journey="wings"><span>'+icons(h,'photo')+'</span><strong>自然博物馆 · 观翼手记</strong><small>在地形沙盘前，拍下六只翼龙</small><b>'+(this.stamps.wings?'最佳 '+stampMetric(this.stamps.wings,'score',100)+' 分':'番外')+'</b>'+icons(h,'arrow')+'</button>'
-  this.panel.innerHTML='<div id="journalGrid">'+progress+'</div><div id="sideTrips">'+extra+table+museum+taxi+'</div>'
+  this.panel.innerHTML='<div class="journalSpread"><section class="dailyStamps"><h3>街头集章</h3><button type="button" class="jumpBonus">特别行程 '+icons(h,'down')+'</button><div id="journalGrid">'+progress+'</div></section>'+sidePages(h,this.play,this.stamps)+'</div>'
+  this.panel.querySelector('.jumpBonus').onclick=()=>{
+   const list=$('sideTrips')
+   this.dialog.scrollTop+=list.getBoundingClientRect().top-this.dialog.getBoundingClientRect().top-this.dialog.querySelector('.bookHead').offsetHeight-41
+   list.firstElementChild?.focus({preventScroll:true})
+  }
   this.dialog.scrollTop=0
  }
  routes(){
@@ -136,10 +158,13 @@ export class Journal{
  start(id,route=0){
   if(this.host.dispatchJourney?.(id,route))return true
   const corner=this.host.teaCorner||journeys[1]
-  const j=id==='wings'&&this.host.wingPose?{
+  const j=id==='poems'&&this.host.poemPose?{
+   id,mark:'诗',title:'草堂拾句',place:'杜甫草堂 · 正门',icon:'book',hour:'day',
+   pose:this.host.poemPose,hint:'沿金叶走近正门',desc:'从正门走到书案，接八句杜诗',range:3
+  }:id==='wings'&&this.host.wingPose?{
    id,mark:'翼',title:'观翼手记',place:'自然博物馆 · 地形沙盘',icon:'photo',hour:'day',
    pose:this.host.wingPose,hint:'在沙盘前举起望远镜',desc:'按 F 或点望远镜，收集六张照片',range:3.5
-  }:id==='cab'?this.host.cabJourney:id==='rail'?this.host.railJourney:id==='table'?{
+  }:id==='cab'?this.host.cabJourney:id==='rail'?this.host.railJourney:id==='bus'?this.host.busJourney:id==='table'?{
    id,mark:'牌',title:'盖碗听牌',place:corner.place,icon:'tea',hour:corner.hour,
    pose:corner.pose,hint:'在茶桌边坐下',desc:'喝一口茶，试试三手川麻',range:10
   }:journeys.find(q=>q.id===id)
@@ -171,7 +196,9 @@ export class Journal{
   return true
  }
  clear(){
+  if(this.active?.id==='bus'&&this.play.bus?.active)this.play.bus.exit()
   this.play.cab?.clear()
+  this.play.poems?.close()
   this.guide?.remove();this.guide=null
   this.active=null;this.focus=false;this.nextShot=false;this.wish=false;this.recording=null
   this.finished=false;this.last=''
@@ -220,6 +247,7 @@ export class Journal{
   $('questOutcome').hidden=false
   if(special(j.id)){
    if(j.id==='rail')this.paint('收下成都东站车票',summary,1)
+   if(j.id==='bus')this.paint(j.ticket,summary,1)
    $('advanceQuest').textContent='查看游记'
    $('totalSeals').textContent='番外'
    this.play.last=0;this.host.wake()
@@ -231,6 +259,14 @@ export class Journal{
   this.host.wake()
  }
  signal(type,info){
+  if(type==='poems'&&info.count===8){
+   if(this.active?.id==='poems'&&!this.finished)this.complete('八笺合卷 · 草堂拾句')
+   else if(!this.stamps.poems){
+    this.stamps.poems={count:1}
+    try{localStorage.setItem(storeName,JSON.stringify(this.stamps))}catch{}
+   }
+   return
+  }
   if(type==='wings'){
    const score=stampMetric(info,'score',100)
    if(this.active?.id==='wings'&&!this.finished)this.complete('六张照片 · 取景 '+score+' 分',{score})
@@ -249,6 +285,16 @@ export class Journal{
     const old=this.stamps.table
     this.stamps.table={perfect:Math.max(perfect,Number(old?.perfect)||0),count:Math.min(99999,(Number(old?.count)||0)+1)}
     try{localStorage.setItem(storeName,JSON.stringify(this.stamps))}catch{}
+   }
+   return
+  }
+  if(type==='bus'&&info.phase==='arrive'&&info.first&&this.host.busJourney){
+   if(this.active?.id==='bus'&&!this.finished)this.complete(info.from+' → '+info.stop)
+   else{
+    const count=Number(this.stamps.bus?.count)||0
+    this.stamps.bus={count:Math.min(99999,count+1)}
+    try{localStorage.setItem(storeName,JSON.stringify(this.stamps))}catch{}
+    this.host.flash(this.host.busJourney.saved,2500)
    }
    return
   }
@@ -297,6 +343,7 @@ export class Journal{
  tick(dt){
   const j=this.active
   if(!j||this.finished)return
+  if(j.id==='poems'){this.play.poems.tick();return}
   if(j.id==='cab'){this.play.cab.tick(dt);return}
   const d=this.play.drive,l=this.play.life
   if(j.id==='drive'){
@@ -313,6 +360,12 @@ export class Journal{
    return
   }
   const dist=distance(j,this.foot.eye.x,-this.foot.eye.z)
+  if(j.id==='bus'){
+   const ride=this.play.bus
+   if(ride.active)this.paint(ride.hint,ride.detail,ride.progress)
+   else this.paint(j.hint,dist>j.range?'距起点 '+Math.round(dist)+' m · 可点重试':j.desc,0)
+   return
+  }
   if(j.id==='rail'){
    if(!this.play.rail.active){
     if(dist>j.range)this.paint('回到 B15 检票口','距起点 '+Math.round(dist)+' m · 可点重试',0)

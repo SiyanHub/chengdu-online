@@ -15,6 +15,7 @@ pub mod east_ride;
 pub mod ride;
 pub mod teahouse;
 pub mod wing_watch;
+pub mod poetry;
 #[cfg(target_arch="wasm32")]
 mod web;
 

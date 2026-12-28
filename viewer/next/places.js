@@ -316,6 +316,10 @@ export function install(m){
  const ix=Math.round(m.position.x/4096),iz=Math.round(m.position.z/4096);
  mat.district=ix+'_'+(-iz);mat.blockMap={uCentre:{value:new T.Vector3(ix*4096,0,iz*4096)},uHasField:{value:0},uField:{value:null}};
  mat.vertexColors=true;m.castShadow=!m.userData.place?.noShadow;m.receiveShadow=true;
+ const alpha=m.userData.place?.glazing;
+ if(alpha>0&&alpha<1){
+  mat.transparent=true;mat.opacity=alpha;mat.depthWrite=false;mat.forceSinglePass=true;
+ }
  mat.shadowSide=T.DoubleSide;
  mat.onBeforeCompile=sh=>{
   Object.assign(sh.uniforms,env,ocean,poolUniforms,mat.blockMap,{uFieldTurf:textures.field,uCampusRoad:textures.road,uShow:towerLight,uPaved:textures.walk,uClay:textures.tile,uBrick:textures.brick,uSlab:textures.slab});
