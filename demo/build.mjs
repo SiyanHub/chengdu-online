@@ -5,19 +5,32 @@ import {fileURLToPath} from 'node:url'
 import {brotliDecompressSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import {build} from 'esbuild'
+import {webFile,covers,pageDefine} from './pages.mjs'
 import {strict as assert} from 'node:assert'
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..')
 process.chdir(root)
-const dest=resolve('dist/jinli'),v='viewer/next/',assets='city/v2/'
+const site=process.argv.includes('--pages')
+const dest=resolve(site?'dist/pages':'dist/jinli'),v='viewer/next/',assets='city/v2/'
 const isDesktop=process.argv.includes('--desktop')
+assert(!(site&&isDesktop),'Choose either desktop or static hosting')
+const manifestFiles=[]
 function out(name,data){
- if(!name||name.startsWith('.')||name.includes('..')||resolve(dest,name)===dest||!resolve(dest,name).startsWith(dest+sep))throw Error('Unsafe asset '+name)
+ if(site){
+  const file=webFile(name,data)
+  if(!file)return
+  name=file[0];data=file[1]
+ }
+ save(name,data)
+}
+function save(name,data){
+ if(!name||(name.startsWith('.')&&name!=='.nojekyll')||name.includes('..')||resolve(dest,name)===dest||!resolve(dest,name).startsWith(dest+sep))throw Error('Unsafe asset '+name)
  const file=join(dest,name)
  for(let p=file;p!==root;p=dirname(p)){
   if(existsSync(p)&&lstatSync(p).isSymbolicLink())throw Error('Indirect output '+p)
  }
  mkdirSync(dirname(file),{recursive:true})
  write(file,data)
+ if(site)manifestFiles.push([name.replaceAll('\\','/'),createHash('sha256').update(data).digest('hex')])
 }
 const utf=f=>read(f,'utf8')
 function tree(src,tgt,pattern){
@@ -90,7 +103,7 @@ out('start.py',utf('start.py').replace('成都 Online · 三维城市模型','�
 out('SOURCES.md',read('demo/ATTRIBUTION.md'))
 out('README.md',read('demo/README.md'))
 const thumbs=readdirSync(art+'album/thumb',{recursive:true}).filter(n=>n.endsWith('.jpg')).map(f=>f.split(sep).join('/')).sort()
-const result=await build({entryPoints:['demo/main.mjs'],bundle:true,minify:true,format:'esm',target:'es2022',write:false,legalComments:'inline',define:{CHENGDU_ARCADE:'true',HAS_WASM:JSON.stringify(hasWasm),STAGE_THUMBS:JSON.stringify(thumbs)}})
+const result=await build({entryPoints:['demo/main.mjs'],bundle:true,minify:true,format:'esm',target:'es2022',write:false,legalComments:'inline',define:{...(site?pageDefine():{}),CHENGDU_ARCADE:'true',HAS_WASM:JSON.stringify(hasWasm),STAGE_THUMBS:JSON.stringify(thumbs)}})
 // Avoid pulling the city camera catalogue, parking routes or tile list
 // into the browser runtime when modules are reused between editions.
 const output=result.outputFiles[0]
@@ -98,4 +111,10 @@ for(const s of ['-25930,31331','7247,-3169','-15795,','-3097.705','-3094.7','-58
  assert(!output.text.includes(s),'Unexpected city catalogue data in arcade '+s)
 }
 out(v+'app.js',output.contents)
+if(site){
+ await covers(save)
+ if(hasWasm&&existsSync('dist/jinli/THIRD-PARTY.txt'))save('THIRD-PARTY.txt',read('dist/jinli/THIRD-PARTY.txt'))
+ assert.equal(manifestFiles.length,new Set(manifestFiles.map(r=>r[0])).size)
+ write('dist/pages-files.json',JSON.stringify(Object.fromEntries(manifestFiles),null,1)+'\n')
+}
 console.log(relative(root,dest),hasWasm?'Rust + WebGL':'WebGL fallback',isDesktop?'Desktop':'Browser')

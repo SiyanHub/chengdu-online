@@ -65,6 +65,8 @@ rustup target add wasm32-unknown-unknown
 
 脚本会生成 `dist/Chengdu-Online-Roam-*-win-x64.zip` 和 SHA-256 校验值。使用 Python 3.14 或以上版本打包可将十个模型放入按需读取的压缩库。构建后可用 `python scripts/verify_arcade.py` 在新的目录中验证文件、压缩库和 Windows 启动。更完整的操作提示见[随包说明](demo/README.md)。
 
+网页版可以独立构建。运行 `npm run pages` 并用本地 HTTP 服务打开，详情见[网页版构建与验证](research/web.md)。
+
 ## 市域工程与比例
 
 试玩版将十个精细模型放进九个独立场景，一次只载入当前街区。街区之间通过选择页切换。外围道路、相对位置与活动设计适合短程游玩，不能按现实路网导航。

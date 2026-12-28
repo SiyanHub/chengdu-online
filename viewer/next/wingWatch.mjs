@@ -152,6 +152,8 @@ export class WingWatch{
   pad.onlostpointercapture=()=>this.drag=null
   pad.onwheel=e=>{e.preventDefault();this.zoomBy(e.deltaY>0?-.5:.5)}
   d.addEventListener('keydown',e=>{
+   // A new F can arrive before the asynchronous close event removes focus.
+   if(!d.open)return
    if(e.metaKey||e.altKey||e.ctrlKey||e.isComposing||e.code==='Tab')return
    if(e.code==='Escape'){e.stopPropagation();return}
    e.stopPropagation()
@@ -324,6 +326,7 @@ export class WingWatch{
   this.keys.clear();keys.clear();this.nextShot=null;this.drag=null;clearTimeout(this.timer)
   document.body.classList.remove('inScope')
   camera.fov=this.original;camera.updateProjectionMatrix();this.original=null
+  if(this.foot.active)this.host.canvas.focus({preventScroll:true})
   this.foot.face();this.play.last=0;wake()
  }
 }

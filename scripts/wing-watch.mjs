@@ -89,7 +89,12 @@ try{
    await close()
    await wait(()=>!cityQA.play.wings.openNow)
    assert.deepEqual((await status()).walking,initial.walking)
-   await open();await wait(()=>cityQA.play.wings.openNow)
+   // Reopen before Chromium's deferred close event can finish. This used
+   // to swallow F while focus remained inside the closed viewfinder.
+   for(let turn=0;turn<(mobile?2:20);turn++){
+    if(turn){await close();await wait(()=>!cityQA.play.wings.openNow)}
+    await open();await wait(()=>cityQA.play.wings.openNow,3000)
+   }
   }
  }
  const result=await status()

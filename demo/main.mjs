@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {icon} from '../viewer/next/icons.mjs'
-import {initScene,readGLB} from '../viewer/next/render.js'
+import {initScene} from '../viewer/next/render.js'
+import {loadStage} from './theatre.mjs'
 import {install,Places,warmLandmarks} from '../viewer/next/places.js'
 import {castFirst} from '../viewer/next/picking.mjs'
 import {Flight} from '../viewer/next/flight.mjs'
@@ -55,7 +56,7 @@ async function main(){
  const preview=new EarlyFrames(renderer,scene,camera)
  canvas.tabIndex=0;canvas.setAttribute('aria-label','拖动视角，按 G 步行，M 游记')
  const keysArt=stage?.art||['wuhou','anshun']
- const loading=Promise.all(keysArt.map(k=>readGLB('/city/v2/places/'+k+'.glb')))
+ const loading=loadStage(keysArt,title)
  groundTextures(wake)
  const warm=warmLandmarks(renderer,camera,scene,pass)
  const land=new T.Group(),blocks=new T.Group(),strips=new T.Group(),sports=new T.Group(),decor=new T.Group()
@@ -338,4 +339,12 @@ async function main(){
  }
  requestAnimationFrame(update)
 }
-main().catch(e=>{console.error(e);$('startMsg').textContent='无法载入 · '+e.message})
+main().catch(e=>{
+ console.error(e)
+ $('startMsg').textContent='无法载入 · '+e.message
+ if(typeof PACKED_SCENES!=='undefined'){
+  const link=document.createElement('a')
+  link.textContent='返回街区选择';link.href='./';link.style.cssText='color:white;padding:12px;pointer-events:auto'
+  $('startup').append(link)
+ }
+})

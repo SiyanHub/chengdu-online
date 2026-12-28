@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1b18">
+<meta name="description" content="走进成都的九处街区，逛灯市，试试开车、坐动车和给翼龙拍照。">
+<title>成都 Online · 蓉城漫游</title>
+<link rel="icon" type="image/svg+xml" href="./seal.svg">
+<link rel="preload" as="image" href="./covers/jinli.jpg">
+<link rel="stylesheet" href="./fonts/serif.css">
+<link rel="stylesheet" href="./cover.css">
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><img src="./covers/jinli.jpg" fetchpriority="high" alt=""></div>
+<div class="layout">
+<header>
+ <a class="brand" href="./" aria-label="成都 Online 首页"><img width="46" height="46" src="./seal.svg" alt=""><div>成都<small>ONLINE</small></div></a>
+ <nav aria-label="项目">
+  <a href="https://github.com/SiyanHub/chengdu-online" target="_blank" rel="noopener">源代码</a>
+  <a class="download" href="https://github.com/SiyanHub/chengdu-online/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Windows 版</a>
+ </nav>
+</header>
+<main>
+ <div class="text" aria-live="polite">
+  <div class="eyebrow"><span>蓉城漫游</span><i></i><b id="pos">01</b><small id="count">/ 09</small></div>
+  <h1 id="name">灯下锦里</h1>
+  <p class="where"><svg viewBox="0 0 24 24"><path d="M20 10c0 5.8-8 12-8 12S4 15.8 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.9"/></svg><span id="where">锦里、武侯祠、安顺廊桥</span></p>
+  <p id="story">沿着灯笼逛一圈。走累了，进茶馆喝碗茶，试试三手川麻听牌。</p>
+ </div>
+ <div class="actions">
+  <a class="go" href="play.html?district=jinli" id="enter">进入街区<svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  <a class="alt" href="play.html?district=jinli&amp;play=map" id="map"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16"/></svg>地图选点</a>
+ </div>
+ <div class="note"><span id="size"></span><span>浏览器试玩</span></div>
+</main>
+<section aria-label="切换街区" class="carousel">
+ <div class="pickerHead">
+  <span>选择街区</span><i></i>
+  <button type="button" id="previous" aria-label="上一个街区"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button type="button" id="next" aria-label="下一个街区"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+ </div>
+ <div class="strip" id="cards" role="group" aria-label="选择街区"></div>
+</section>
+<footer>
+ <span>独立游戏场景　·　© OpenStreetMap 贡献者</span>
+ <a href="./SOURCES.md" target="_blank" rel="noopener">资料与署名</a>
+</footer>
+</div>
+<script src="./cover.js" defer></script>
+</body>
+</html>

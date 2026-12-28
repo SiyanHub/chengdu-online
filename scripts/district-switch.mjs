@@ -11,6 +11,7 @@ try{
   const u=new URL(e.url())
   if(['http:','https:'].includes(u.protocol)&&u.origin!==new URL(app).origin)outside.push(u.host)
   else if(u.pathname.endsWith('.glb'))net.push(u.pathname.split('/').pop().replace('.glb',''))
+  else if(/\/scenes\/[a-z0-9]+-[0-9a-f]{12}\.bin$/.test(u.pathname))net.push(u.pathname.split('/').pop().split('-')[0])
  })
  const el=s=>p.locator(s).first()
  const click=s=>touch?el(s).tap({timeout:14000}):el(s).click({timeout:14000})
