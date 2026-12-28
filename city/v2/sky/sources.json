@@ -1,0 +1,29 @@
+[
+  {
+    "id": "kloppenheim_05_puresky",
+    "phase": "day",
+    "licence": "CC0 1.0",
+    "source": "https://polyhaven.com/a/kloppenheim_05_puresky",
+    "size": 3966045,
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_05_puresky_2k.hdr",
+    "md5": "adb05080152dc9ee44ca41d6452748e4"
+  },
+  {
+    "id": "evening_road_01_puresky",
+    "phase": "gold",
+    "licence": "CC0 1.0",
+    "source": "https://polyhaven.com/a/evening_road_01_puresky",
+    "size": 4989873,
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/evening_road_01_puresky_2k.hdr",
+    "md5": "a33ff15f2c60d2554d0f72f4563256ac"
+  },
+  {
+    "id": "industrial_sunset_02_puresky",
+    "phase": "night",
+    "licence": "CC0 1.0",
+    "source": "https://polyhaven.com/a/industrial_sunset_02_puresky",
+    "size": 4132592,
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/industrial_sunset_02_puresky_2k.hdr",
+    "md5": "b54af864f1868a59cdc391744532776c"
+  }
+]

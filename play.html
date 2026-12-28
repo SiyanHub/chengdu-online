@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN" data-album="chengdu.jinli.v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15191c">
+<title>成都 Online · 蓉城漫游</title>
+<link rel="icon" href="./seal.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="./fonts/Manrope.woff2" crossorigin>
+<link rel="stylesheet" href="./fonts/serif.css"><link rel="stylesheet" href="./fonts/sans.css">
+<link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./panels.css"><link rel="stylesheet" href="./walk.css"><link rel="stylesheet" href="./flight.css"><link rel="stylesheet" href="./drive.css"><link rel="stylesheet" href="./life.css"><link rel="stylesheet" href="./play.css"><link rel="stylesheet" href="./journal.css"><link rel="stylesheet" href="./eastRide.css">
+<link rel="stylesheet" href="./teaTable.css"><link rel="stylesheet" href="./wingWatch.css">
+<link rel="stylesheet" href="./stage.css">
+</head>
+<body>
+<main id="space" aria-label="蓉城漫游互动街区"></main>
+<div class="shade"></div>
+<div id="pins"></div><div id="hoverInfo" hidden></div>
+<header>
+ <button id="home" title="回到首页  Home" aria-label="回到成都首页"><span class="seal">蓉</span><span class="wordmark">成都<small>ONLINE</small></span></button>
+<button id="episode" class="glass" title="切换街区  B" aria-haspopup="dialog">换街区</button><div id="matches" hidden></div>
+ <div class="right">
+  <button id="book" class="glass" title="成都游记  M" aria-haspopup="dialog"><i data-icon="book"></i><span>游记</span><small id="bookTotal"></small></button>
+  <div id="hours" class="glass" role="group" aria-label="光照时段">
+   <button data-hour="day" title="白昼" aria-label="白昼"><i data-icon="sun"></i><span>白昼</span></button>
+   <button data-hour="gold" title="日落" aria-label="日落" class="sel"><i data-icon="sunset"></i><span>日落</span></button>
+   <button data-hour="night" title="夜景" aria-label="夜景"><i data-icon="moon"></i><span>夜景</span></button>
+  </div>
+  <button class="glass" id="layers" title="街区设置" aria-label="街区设置" aria-controls="layersPanel"><i data-icon="layers"></i><span>设置</span></button>
+  <button class="glass" id="help" title="操作与数据说明" aria-label="操作与数据说明"><i data-icon="info"></i></button>
+ </div>
+</header>
+<aside id="layersPanel" class="glass box" aria-label="街区设置" hidden><div class="panel-head"><h2>街区设置</h2><button class="x" data-close aria-label="关闭"><i data-icon="x"></i></button></div><div class="switches"><label><i data-icon="car"></i>街头车流<input type="checkbox" id="traffic" checked></label><label><i data-icon="foot"></i>街头行人<input type="checkbox" id="walkers" checked></label><label><i data-icon="sun"></i>日照阴影<input type="checkbox" id="shadows" checked></label><label><i data-icon="fast"></i>移动时优先流畅<input type="checkbox" id="flow" checked></label></div><p class="note">自由步行时出现行人和车辆。驾车挑战与游记拍照时暂停街头活动。</p></aside>
+<aside id="inspect" class="glass box" aria-label="建筑信息" hidden></aside>
+<aside id="controls" aria-label="视角与工具">
+ <button id="north" class="glass" title="正北朝上" aria-label="正北朝上"><span><b>N</b><i data-icon="nav"></i></span></button>
+ <div class="glass column">
+  <button id="plus" title="拉近" aria-label="拉近"><i data-icon="plus"></i></button><button id="minus" title="拉远" aria-label="拉远"><i data-icon="minus"></i></button>
+  <button id="pitch" title="俯视或斜视">2D</button>
+ </div>
+ <div class="glass column">
+  <button id="focus" title="俯瞰整个街区" aria-label="俯瞰整个街区"><i data-icon="fit"></i></button>
+  <button id="photo" title="隐藏界面  H" aria-label="隐藏界面"><i data-icon="photo"></i></button>
+  <button id="full" title="全屏" aria-label="全屏"><i data-icon="full"></i></button>
+ </div>
+ <button id="toolMenu" title="视角与工具" class="glass" aria-label="展开视角与工具" aria-expanded="false"><i data-icon="tool"></i></button>
+</aside>
+<div id="refining" hidden class="glass" role="status">细化光影</div>
+<div id="lookPip"></div>
+<div id="jet" class="glass"><i data-icon="drone"></i><output id="flightRead"></output><b id="gear"></b><span>右键 + 滚轮调速</span></div>
+<div id="status" class="glass" role="status" hidden></div>
+<section id="cover">
+ <div class="eyebrow"><span></span><b id="category"></b><strong id="english"></strong></div>
+ <h1 id="place"></h1>
+ <div class="pager">
+  <button id="more" class="glass" aria-label="打开街区漫游" aria-controls="gallery"><i data-icon="gallery"></i>地点集</button>
+  <button id="chooseStreet" class="glass" title="选一个位置进入街道  P" aria-label="选点进入街道" aria-pressed="false"><i data-icon="pin"></i><span>选点进入</span></button>
+  <button id="onFoot" class="glass" title="进入步行模式  G" aria-pressed="false" aria-label="进入步行模式"><i data-icon="foot"></i><span>步行</span></button>
+  <button id="prev" title="上一处" aria-label="上一处"><i data-icon="left"></i></button><span id="number"></span><button id="next" title="下一处" aria-label="下一处"><i data-icon="right"></i></button>
+ </div>
+</section>
+<div id="dropPip" hidden><b></b><span id="dropRead"></span></div>
+<div id="dropBar" class="glass" hidden><i data-icon="pin"></i><span>点击街道进入步行</span><button id="cancelDrop" aria-label="取消选点" title="取消选点  Esc"><i data-icon="x"></i></button></div>
+<section id="walkMode" aria-label="步行模式" aria-hidden="true">
+ <div id="walkBar" class="glass">
+  <button id="exitFoot" title="返回俯瞰  G" aria-label="返回俯瞰"><i data-icon="left"></i>返回俯瞰</button>
+  <span class="split"></span>
+  <button id="pace" aria-label="切换步行或快走" aria-pressed="false" title="步行或快走  Shift"><i data-icon="foot"></i><i data-icon="fast"></i><span>步行</span></button>
+  <button id="bringCar" title="附近叫车  V" aria-label="叫车"><i data-icon="car"></i><span>叫车</span></button>
+  <button id="lookLevel" title="平视" aria-label="平视"><i data-icon="level"></i></button>
+  <button id="walkLink" title="复制步行位置" aria-label="复制步行位置"><i data-icon="link"></i></button>
+ </div>
+ <input id="walkAddress" readonly aria-label="步行链接" hidden>
+ <div id="trail"><span id="walkSpot"></span><b id="footDistance">0 m</b></div>
+ <div id="walkHelp" class="glass">
+  <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>行走</span><i data-icon="mouse"></i><span>右键环顾</span><kbd>Shift</kbd><span>加速</span><kbd>F</kbd><span>互动</span></div>
+  <p>左侧摇杆移动，拖动画面环顾</p>
+ </div>
+ <div id="stick" aria-label="拖动行走" role="group"><span></span><i data-icon="up"></i></div>
+ <div id="arrival" role="status">寻找落脚点</div>
+</section>
+<div id="roadPin" hidden></div>
+<div id="sightFrame" hidden><b></b><b></b><b></b><b></b><span></span></div>
+<section id="fieldTask" aria-label="进行中的游记" class="glass" hidden>
+ <div class="taskTop"><span id="questGlyph"></span><strong id="goalName"></strong><button id="retryQuest" title="回到起点重试" aria-label="重试"><i data-icon="reset"></i></button><button id="endQuest" title="结束游记，自由漫游" aria-label="结束游记"><i data-icon="x"></i></button></div>
+ <div class="goalText" aria-live="polite" aria-atomic="true"><h3 id="goalStep"></h3><span id="goalDesc"></span></div>
+ <a id="tripSave" hidden title="下载原图"><img alt="刚刚拍下的安顺廊桥" id="tripImage"><i data-icon="download"></i></a>
+ <div id="questOutcome" hidden><span id="totalSeals"></span><button id="advanceQuest">下一站</button></div>
+ <div class="goalMeter"><b id="goalBar"></b></div>
+</section>
+<dialog id="journal" aria-labelledby="journalName">
+ <div class="bookHead"><div class="bookTitles"><span class="seal">蓉</span><h2 id="journalName">成都游记</h2></div><span id="bookCounter"></span><button id="bookClose" data-close-book aria-label="关闭游记"><i data-icon="x"></i></button></div>
+ <p id="bookLead"></p>
+ <div id="journalPane"></div>
+</dialog>
+<div id="usable" hidden></div>
+<button id="useNearby" hidden class="glass"><kbd>F</kbd><span id="useLabel"></span><span id="useDetail"></span></button>
+<section id="gallery" class="box glass" aria-label="地点集" hidden>
+ <div class="panel-head"><h2>地点集 <small id="totalSpots"></small></h2><button class="x" data-close title="关闭地点集"><i data-icon="x"></i></button></div>
+ <nav id="filters" aria-label="地点分类"></nav>
+ <div id="sights"></div>
+</section>
+<footer><a id="credit" href="./SOURCES.md" target="_blank" rel="noopener">独立游戏场景 · © OpenStreetMap 贡献者 · 资料</a></footer>
+<button class="glass" id="returnUI" title="显示界面  H" aria-label="显示界面"><i data-icon="show"></i></button>
+<dialog id="intro" class="box glass"><button class="x" title="关闭"><i data-icon="x"></i></button>
+ <div class="eyebrow"><span></span>CHENGDU ONLINE</div>
+<h2>蓉城漫游</h2><p>按 B 换街区，按 N 打开街区地图，点选步行落点或附近上车点。按 M 打开游记，挑个挑战。每个场景保留建筑的米制尺寸，街区之间独立布景，外围道路和街坊按游戏编排。</p>
+ <h3>自由飞行</h3><p>按住右键环顾。W 和 S 沿视线前进、后退，A 和 D 侧移。Q 下降，E 上升。左键拖动画面平移，滚轮靠近指针所指的位置。</p>
+ <div class="tips"><span>调速</span><b>按住右键滚动滚轮</b><span>加速 / 慢移</span><b>Shift / 空格</b><span>恢复常速</span><b>R</b><span>聚焦</span><b>双击目标</b><span>绕目标旋转</span><b>Alt + 左键拖动</b><span>回到飞行前</span><b>Z</b><span>恢复界面</span><b>H / Esc</b></div>
+ <h3>在街上行走</h3><p>按 P 选点进入，也可 Shift + 点击地面。按 G 快速步行或返回。按住右键环顾，WASD 行走，Shift 加速，滚轮变焦。手机可用左下摇杆。地面通行仅供体验。</p>
+<h3>成都游记</h3><p>按 M 打开游记，可直接前往活动落点。驾驶时跟随箭头，在橙色车位停稳一秒。在茶桌喝茶后按 T 挑战听牌。东站检票后，跟着提示到站台候车。在博物馆沙盘前按 F 举起望远镜，滚轮调焦，圆圈变绿后按 F 拍照。游记印章和最佳成绩保存在当前设备的浏览器中。</p>
+ <h3>驾驶和互动</h3><p>走近可用物件，按 F 或点屏幕提示互动。到空旷路边按 V 叫车，F 上下车。W 加速，S 刹车或倒车，A 和 D 转向，空格手刹，C 切换跟车、车头、高位和座舱镜头，L 切换车灯。开启音效后 J 鸣笛。按 Esc 离开当前互动。</p>
+ 
+ <a href="./SOURCES.md" target="_blank" rel="noopener">资料与署名 <i data-icon="arrow"></i></a>
+</dialog>
+<div id="startup"><div class="title"><span class="seal">蓉</span>成都<span>ONLINE</span></div><div class="load"></div><span id="startMsg">正在载入街区</span></div>
+<script src="./app.js" type="module"></script>
+</body></html>

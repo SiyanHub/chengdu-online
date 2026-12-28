@@ -1,0 +1,27 @@
+/* Street activity overlays */
+#lifeCourt{
+ position:fixed;z-index:5;left:50%;bottom:max(calc(157px + env(safe-area-inset-bottom)),20vh);transform:translateX(-50%);
+ display:grid;gap:11px;width:min(270px,80vw);padding:13px 17px 12px;pointer-events:none;
+ border:1px solid #ffffff30;border-radius:16px;background:linear-gradient(140deg,#162727f2,#141c21e8);
+ color:#f9f8f1;box-shadow:0 8px 22px #06121425;backdrop-filter:blur(12px);
+ font:540 13px/1.25 var(--sans);font-variant-numeric:tabular-nums
+}
+#lifeCourt div:first-child{display:flex;align-items:center;justify-content:space-between}
+#lifeCourt strong{font-size:14px;font-weight:670}
+#lifeCourt span{color:#b9cac5;font-size:12px}
+#lifeCourt .lifeTrack{height:8px;border-radius:6px;position:relative;background:#f7e6d637}
+.lifeTrack i{position:absolute;top:0;height:100%;border-radius:5px;background:#74d9a5;box-shadow:0 0 12px #67e4ae38}
+.lifeTrack b{position:absolute;top:-4px;width:4px;height:16px;border-radius:3px;transform:translateX(-50%);background:#fffcee;box-shadow:0 1px 5px #0b1517a6}
+#lifeCourt p{margin:0;text-align:center;color:#e4e8df;font-size:12px}
+#lifeCourt[data-made="yes"] p{color:#85ecb5;font-weight:650}
+#lifeCourt[data-made="no"] p{color:#ffb697}
+body.clean #lifeCourt,body:not(.walking) #lifeCourt{display:none}
+@media(max-width:1150px) and (min-height:521px){
+ body.walking.onCourt:not(.driving) #useNearby{bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media(max-height:670px){
+ #lifeCourt{gap:7px;padding:9px 16px 8px}
+}
+@media(max-height:520px){
+ #lifeCourt{left:auto;right:12px;bottom:120px;transform:none;width:210px;padding:10px 12px;gap:8px}
+}

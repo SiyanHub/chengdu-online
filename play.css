@@ -1,0 +1,24 @@
+#useNearby{position:absolute;left:50%;bottom:max(93px,11vh);transform:translateX(-50%);padding:9px 17px 9px 10px;gap:11px;z-index:5;pointer-events:auto;border-color:#ffffffe0;background:rgba(22,28,33,.87);box-shadow:0 4px 22px #0003;max-width:270px}
+#useNearby:active{transform:translateX(-50%) scale(.975)}
+#useNearby kbd{font:750 15px/28px Manrope,sans-serif;width:28px;text-align:center;color:#222a2e;border-radius:7px;background:#faf9f4;box-shadow:0 2px 0 #bdbeba}
+#useLabel{font-size:15px;font-weight:680;letter-spacing:.06em}
+#useDetail{border-left:1px solid #fff4;padding-left:11px;font-size:13px;color:#e0dfdc;max-width:125px;overflow:hidden;text-overflow:ellipsis}
+#useNearby:hover{background:#1a2126;border-color:#ffb094}
+#useNearby:hover kbd{background:#ffb390}
+#usable{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+#usable:before{content:'';position:absolute;width:10px;height:10px;background:#ff8454;border:2px solid white;box-shadow:0 1px 7px #171618b0;transform:translate(-50%,-50%) rotate(45deg);border-radius:3px}
+body.clean :is(#useNearby,#usable),body:not(.walking) :is(#useNearby,#usable),body.interacting #walkHelp,body.onCourt #trail,body.onCourt #stick{display:none}
+body.walking #walkBar #bringCar{padding:0 10px 0 8px}
+body.driving #useNearby.compact{bottom:56px;opacity:.77;padding:5px 11px 6px 6px;gap:8px;border-color:#fff4}
+#useNearby.compact kbd{width:23px;line-height:22px;font-size:13px}
+#useNearby.compact #useDetail{display:none}
+#useNearby.compact #useLabel{font-size:13px}
+@media(max-width:1150px){body.walking #useNearby{bottom:165px}body.driving #useNearby{bottom:105px}}
+@media(max-height:635px){body.walking:not(.driving) #useNearby{bottom:91px}}
+@media(max-width:740px){#walkBar #bringCar span,#walkBar #pace span{display:none}body.walking #walkBar #bringCar{padding:0}body.walking #useNearby{bottom:179px}body.driving #useNearby{bottom:138px}}
+@media(pointer:coarse){#useNearby kbd{display:none}#useNearby{padding:11px 16px}#useNearby #useLabel{color:#ffb392}body.driving #useNearby.compact,body.driving #useNearby{padding:9px 14px;bottom:max(168px,21vh)}}
+@media(max-width:390px){#walkBar #lookLevel{display:none}}
+@media(max-height:530px){body.walking:not(.driving) #useNearby{bottom:80px}body.driving #useNearby.compact,body.driving #useNearby{bottom:68px}body.walking #trail{display:none}}
+@media(hover:hover){#walkBar #bringCar:hover{color:var(--accent)}}
+body:has(#useNearby:not([hidden])) #walkHelp{display:none}
+body.walking:has(#status:not([hidden])) #walkHelp{display:none}
