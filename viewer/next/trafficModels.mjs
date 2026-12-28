@@ -13,7 +13,7 @@ function movingParts(g){
   if(type!==8&&type!==4)continue
   const right=Math.min(p.getZ(i),p.getZ(i+1),p.getZ(i+2))
   if(right<.395)continue
-  if(type===4&&Math.min(p.getY(i),p.getY(i+1),p.getY(i+2))<.7)continue
+  if(type===4&&right<.78&&Math.min(p.getY(i),p.getY(i+1),p.getY(i+2))<.7)continue
   flags.fill(2,i,i+3)
  }
  flags.fill(1,g.userData.wheelStart)
@@ -27,16 +27,16 @@ function model(kind,close,limit){
   new T.InstancedMesh(vehicle(kind,true),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),limit)
  const g=obj.geometry,mat=obj.material
  g.setAttribute('journey',new T.InstancedBufferAttribute(new Float32Array(4*limit),4).setUsage(T.DynamicDrawUsage))
- g.setAttribute('steering',new T.InstancedBufferAttribute(new Float32Array(4*limit),4).setUsage(T.DynamicDrawUsage))
+ g.setAttribute('steering',new T.InstancedBufferAttribute(new Float32Array(3*limit),3).setUsage(T.DynamicDrawUsage))
  if(close){
   movingParts(g)
   const base=mat.onBeforeCompile
-  mat.customProgramCacheKey=()=> 'traffic-coach-v2'
+  mat.customProgramCacheKey=()=> 'traffic-coach-v3'
   mat.onBeforeCompile=(shader,renderer)=>{
    base.call(mat,shader,renderer)
    shader.vertexShader=`attribute vec4 journey;attribute float rolling;
-    attribute vec4 steering;
-    varying vec3 vMotion;varying vec4 vPanel;
+    attribute vec3 steering;
+    varying vec3 vMotion;
     mat2 turnTyre(){return mat2(journey.y,journey.x,-journey.x,journey.y);}
     // Inner and outer front tyres steer at different angles on a bend.
     mat2 frontAxle(){
@@ -51,7 +51,6 @@ function model(kind,close,limit){
        }`)
      .replace('#include <begin_vertex>',`#include <begin_vertex>
        vMotion=vec3(journey.zw,rolling==2.?steering.z:0.);
-       vPanel=vec4(position,steering.w);
        if(rolling==1.){
         vec3 hub=vec3(position.x>0.?1.376:-1.409,.323,sign(position.z)*.847);
         transformed-=hub;
@@ -59,35 +58,8 @@ function model(kind,close,limit){
         if(position.x>0.)transformed.xz=frontAxle()*transformed.xz;
         transformed+=hub;
        }`)
-     .replace('instanceMatrix*vec4(position,1.)','instanceMatrix*vec4(transformed,1.)')
-   shader.fragmentShader='varying vec3 vMotion;varying vec4 vPanel;\n'+shader.fragmentShader
+   shader.fragmentShader='varying vec3 vMotion;\n'+shader.fragmentShader
        .replaceAll('uRunning.x','vMotion.x').replaceAll('uRunning.y','vMotion.y')
-       .replace('outgoingLight=mix(outgoingLight,reflection,amount);',`
-        // A broad sky highlight separates curved shoulders and dark windows
-        // at grazing angles. Share the same day, sunset and night lighting.
-        float band=exp2(-114.*(R.y+.034)*(R.y+.034));
-        reflection+=uHorizon*(.11+.14*fresnel)*band*(1.-.41*uNight);
-        float seal=0.;
-        if(glass){
-         // The same side glass runs from the belt to the roof on both
-         // bodies. Rubber surrounds and fixed rear quarters break it up.
-         float k=vPanel.w;
-         float h=mix(.46,.71,k),t=(vPanel.y-.954)/h;
-         float z=abs(vPanel.z);
-         float brightness=dot(reflection,vec3(.2126,.7152,.0722));
-         reflection=mix(vec3(brightness),reflection,.59);
-         reflection*=.57+.34*smoothstep(-.15,.87,t);
-         if(t>=0.&&t<=1.&&z<.904&&z>mix(.827,.704,t)){
-          float front=mix(1.093,.204,t),rear=mix(-1.468,-1.713,k)+mix(.59,.184,k)*t;
-          float edge=min(min(front-vPanel.x,vPanel.x-rear),min(t,1.-t)*h);
-          float pillar=abs(vPanel.x+mix(.31,.372,t))-.078;
-          if(k>.5)pillar=min(pillar,abs(vPanel.x+1.21-.086*t)-.025);
-          if(edge>-.048)seal=1.-smoothstep(.011,.025,min(edge,pillar));
-          if(vPanel.x<-.32)amount*=.71;
-         }
-        }
-        outgoingLight=mix(outgoingLight,reflection,amount+.042*band);
-        outgoingLight=mix(outgoingLight,vec3(.009,.013,.017),seal);`)
        .replace('#include <opaque_fragment>',`
         if(vMotion.z>.01)outgoingLight=mix(outgoingLight,vec3(5.1,1.15,.02),vMotion.z);
         #include <opaque_fragment>`)
@@ -95,7 +67,7 @@ function model(kind,close,limit){
  }else{
   mat.customProgramCacheKey=()=> 'traffic-distance-v2'
   mat.onBeforeCompile=shader=>{
-   shader.vertexShader=`attribute float accent,emission;attribute vec4 journey;attribute vec4 steering;
+   shader.vertexShader=`attribute float accent,emission;attribute vec4 journey;attribute vec3 steering;
      varying vec4 vMotion;
      `+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
        vMotion=vec4(emission,journey.zw,abs(emission)>.5&&position.z>.26?steering.z:0.);
@@ -168,7 +140,7 @@ export class TrafficModels{
    const lamps=obj.geometry.attributes.journey
    lamps.setXYZW(ix,sin,cos,lights,c.stopLight??+c.braking)
    const steer=c.steer??0,lit=c.indicating&&c.flash<.36
-   obj.geometry.attributes.steering.setXYZW(ix,Math.sin(steer),Math.cos(steer),+lit,+(c.model===8))
+   obj.geometry.attributes.steering.setXYZ(ix,Math.sin(steer),Math.cos(steer),+lit)
    m.set(u*a,0,-v*b,x,c.pitch*a,1,c.roll*b,y+.017,v*a,0,u*b,z,0,0,0,1)
    obj.setMatrixAt(ix,m)
    obj.setColorAt(ix,this.paint.setHex(c.color))

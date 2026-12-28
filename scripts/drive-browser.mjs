@@ -1,9 +1,10 @@
 /** Integrated browser verification. DEV=1 bundles the current source in
  * memory for the selected template. The on-disk application is untouched. */
 import {setup,openBrowser} from './shots.mjs'
+import {driveSource} from './drive-source.mjs'
 import {strict as assert} from 'node:assert'
 import fs from 'node:fs'
-const {VIEWER='http://127.0.0.1:18763/',DEV,MOBILE,W=MOBILE?390:1280,H=MOBILE?844:754,SHOT=MOBILE?'touch':'desktop',OUT='checks/drive'}=process.env
+const {VIEWER='http://127.0.0.1:18763/',MOBILE,W=MOBILE?390:1280,H=MOBILE?844:754,SHOT=MOBILE?'touch':'desktop',OUT='checks/drive'}=process.env
 const browser=await openBrowser()
 try{
  const p=await setup(MOBILE?{newPage:opts=>browser.newPage({...opts,hasTouch:true,isMobile:true})}:browser,+W,+H)
@@ -25,11 +26,7 @@ try{
   const {x,y,width,height}=await p.locator('[data-pedal="'+code+'"]').boundingBox()
   await cdp.send('Input.dispatchTouchEvent',{type:on?'touchStart':'touchEnd',touchPoints:on?[{x:x+width/2,y:y+height/2}]:[]})
  }
- if(DEV){
-  const {build}=await import('esbuild')
-  const {outputFiles}=await build({entryPoints:['viewer/next/main.js'],bundle:true,format:'esm',write:false})
-  await p.route(/\/(app|candidate)\.js$/,route=>route.fulfill({body:outputFiles[0].text,contentType:'text/javascript'}))
- }
+ await driveSource(p,VIEWER)
  fs.mkdirSync(OUT,{recursive:true})
  const snap=name=>!MOBILE||name==='follow'?p.screenshot({path:OUT+'/'+SHOT+'-'+name+'.jpg',quality:94,timeout:45000}):null
  await p.goto(VIEWER+'?qa=1&aa=1&walk=-589.73,-3098.26,42.5,-11,.1,68',{waitUntil:'domcontentloaded'})

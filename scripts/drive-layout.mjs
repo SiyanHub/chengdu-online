@@ -2,11 +2,13 @@
  * scripts/cab_job_test.mjs exercises a full shift with ordinary driving.
  */
 import {app,openBrowser,setup,pause,target} from './shots.mjs'
+import {driveSource} from './drive-source.mjs'
 import {strict as assert} from 'node:assert'
 const groups=[[320,568],[360,740],[375,812],[390,844],[412,915],[438,805],[680,766],[768,1024],[844,390],[667,375],[568,320]]
 const browser=await openBrowser()
 try{
  const p=await setup(browser,390,844,{isMobile:true,hasTouch:true})
+ await driveSource(p,app)
  const goals=[]
  await p.goto(app+'?qa&aa=1&play=drive&traffic=0&walkers=0',{waitUntil:'domcontentloaded'})
  await p.waitForFunction(()=>window.cityQA?.foot.active&&!cityQA.foot.pending&&cityQA.play.probe()?.label==='上车',null,{timeout:62000})

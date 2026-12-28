@@ -78,3 +78,18 @@ body.driving #space canvas:active{cursor:grabbing}
  .carSound{left:calc(100% + 8px);top:0}
  .carActions{right:calc(var(--gap) + 54px)}
 }
+@media(min-width:960px) and (pointer:fine){
+ #driveMode.facingDash :is(.carRead,.carScale,.carRoute),
+ #driveMode.facingDash .carInstruments:before{display:none}
+ #driveMode.facingDash .carSound{bottom:0;right:0}
+ body.driving:has(#driveMode[data-view="3"]) #useNearby{
+  left:calc(var(--gap) + 317px);bottom:max(54px,calc(var(--top)*1.81));transform:none;
+  height:44px;padding:7px 12px 7px 8px;gap:7px
+ }
+ body.driving:has(#driveMode[data-view="3"]) #useDetail{display:none}
+}
+@media(pointer:coarse) and (min-height:531px){
+ body:not(.journey) #driveMode.facingDash :is(.carRead,.carScale){display:none}
+ body:not(.journey) #driveMode.facingDash .carRoute{padding-top:3px}
+ body.driving:has(#driveMode[data-view="3"]) #useDetail{display:none}
+}

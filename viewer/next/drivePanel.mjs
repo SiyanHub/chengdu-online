@@ -1,6 +1,6 @@
 const lamp='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4.5C11.1 8 11.1 16 13 19.5 19.5 19 22 16 22 12S19.5 5 13 4.5ZM8 5l-6 2M8 9l-6 2M8 13l-6 2M8 17l-6 2"/></svg>'
 const view='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l2-4h10l2 4m-14 0h14l2 3v5H3v-5zM5 17v2m14-2v2M6 13h2m8 0h2"/></svg>'
-const modes=['跟车','车头','高位']
+const modes=['跟车','车头','高位','座舱']
 const speaker='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="quiet" d="M17 10l4.5 4.5M21.5 10L17 14.5"/><path class="loud" d="M16.5 8Q20 12 16.5 16M19.5 5Q25 12 19.5 19"/></svg>'
 const horn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="14" r="3.25"/><path d="M8 13c5.5 0 9.5-3 12-8v14c-2-3-6-4-12-4M16 5l-1-2m-3 6L9 7"/></svg>'
 const text=(node,value)=>{if(node.textContent!==value)node.textContent=value}
@@ -25,7 +25,7 @@ export class DrivePanel{
    <div class="carActions">
     <div class="carKeys"><kbd>W</kbd> 油门　<kbd>S</kbd> 刹车 / 倒车　<kbd>A D</kbd> 转向　<kbd>空格</kbd> 手刹</div>
     <div class="carSwitches glass">
-     <button type="button" id="driveView" aria-label="切换驾驶视角" title="切换驾驶视角  C">${view}<span>跟车</span><kbd>C</kbd></button>
+     <button type="button" id="driveView" aria-label="切换驾驶视角" title="按 C 切换跟车、车头、高位和座舱">${view}<span>跟车</span><kbd>C</kbd></button>
      <button type="button" id="driveLamp" aria-label="开关车灯" title="开关车灯  L" aria-pressed="false">${lamp}<span>车灯</span><kbd>L</kbd></button>
     </div>
    </div>
@@ -83,6 +83,9 @@ export class DrivePanel{
   text(this.road,d.road||'成都')
   text(this.trip,d.trip<999.5?Math.round(d.trip)+' m':(d.trip/1000).toFixed(2)+' km')
   text(this.view,modes[d.mode])
+  if(this.root.dataset.view!==String(d.mode))this.root.dataset.view=String(d.mode)
+  const facing=d.mode===3&&Math.abs(d.chase.x)<.37&&d.chase.y<.25
+  if(this.root.classList.contains('facingDash')!==facing)this.root.classList.toggle('facingDash',facing)
   if(this.audio.getAttribute('aria-pressed')!==String(d.sound.enabled)){
    this.audio.setAttribute('aria-pressed',String(d.sound.enabled))
    this.audio.title=d.sound.enabled?'关闭车辆音效':'开启车辆音效'

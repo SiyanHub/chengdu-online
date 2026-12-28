@@ -46,7 +46,7 @@ export class Driving{
  }
  cycle(){
   if(!this.active)return
-  this.mode=(this.mode+1)%3
+  this.mode=(this.mode+1)%4
   this.chase.start(this.car)
   this.reframe()
  }
@@ -203,7 +203,10 @@ export class Driving{
   if(hour!==this.hour){this.hour=hour;this.on=hour!=='day';this.reframe()}
   if(this.lock!==pedal)this.lock=0
   const throttle=this.lock?0:pedal
-  if(!throttle&&!turn&&!car.speed&&!this.exiting&&hand===this.hand&&this.busy<=0)return true
+  if(!throttle&&!turn&&!car.speed&&!this.exiting&&hand===this.hand&&this.busy<=0){
+   if(this.mode===3)this.model.cabin?.update(this)
+   return true
+  }
   this.hand=hand
   if(throttle||turn||car.speed)this.busy=1.1
   else this.busy-=dt

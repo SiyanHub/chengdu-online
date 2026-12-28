@@ -14,6 +14,7 @@ export class ChaseCamera{
  }
  bind(canvas){
   const {driver}=this
+  window.addEventListener('resize',()=>{if(driver.active)driver.reframe()})
   canvas.addEventListener('pointerdown',e=>{
    if(!driver.active||this.drag||e.button===1)return
    this.drag={id:e.pointerId,px:e.clientX,py:e.clientY,x:this.x,y:this.y}
@@ -24,8 +25,13 @@ export class ChaseCamera{
    const d=this.drag
    if(!driver.active||d?.id!==e.pointerId)return
    const gain=2.75/Math.max(350,innerHeight)
-   this.x=angle(d.x-(e.clientX-d.px)*gain)
-   this.y=clamp(d.y+(d.py-e.clientY)*gain*.52,-.17,.51)
+   if(driver.mode===3){
+    this.x=clamp(d.x+(e.clientX-d.px)*gain,-1.86,1.86)
+    this.y=clamp(d.y+(d.py-e.clientY)*gain*.67,-.55,.37)
+   }else{
+    this.x=angle(d.x-(e.clientX-d.px)*gain)
+    this.y=clamp(d.y+(d.py-e.clientY)*gain*.52,-.17,.51)
+   }
    this.lag=.77;driver.reframe()
    e.stopImmediatePropagation()
   },true)
@@ -50,7 +56,7 @@ export class ChaseCamera{
   this.level+=(car.y-this.level)*ease(16.1)
   this.grade+=(car.pitch-this.grade)*ease(9)
   this.heading+=angle(car.t-this.heading)*ease(mode===1?15:7.5)
-  const portrait=camera.aspect<.88,high=mode===2
+  const portrait=camera.aspect<.88,high=mode===2,seated=mode===3
   const t=this.heading+this.x
   const offset=portrait?.89:0
   const back=7.98+this.zoom+offset+speed*.035
@@ -60,7 +66,7 @@ export class ChaseCamera{
   const length=high?10.1+this.zoom:back
   let available=length
   // Sweep from the focal point, checking the camera near-plane radius.
-  if(mode!==1){
+  if(mode!==1&&!seated){
    for(let d=.56;d<=length+.24;d+=.267){
     if(!world.viewClear(car.x+d*x,base+d*y,car.z+d*z)){
      available=max(.3,d-.32);break
@@ -70,7 +76,12 @@ export class ChaseCamera{
   }
   const hood=mode===1||this.arm<4.86
   let yaw=t+Math.PI*.5,up=0,lens=0
-  if(hood){
+  this.driver.model.seat(this.driver,camera.position)
+  if(seated){
+   yaw=car.t+Math.PI*.5+this.x
+   up=clamp(Math.atan(this.grade)*cos(this.x)+Math.atan(car.roll)*sin(this.x)-.17+this.y,-.71,.38)
+   lens=(portrait?79:68.5)+this.zoom*3.1+min(3.8,speed*.14)
+  }else if(hood){
    const distance=car.lengthScale*.943
    camera.position.set(car.x+car.u*distance+car.v*.223,this.level+1.354+this.grade*distance+(car.model===8?.16:0),car.z+car.v*distance-car.u*.223)
    yaw=car.t+Math.PI*.5+clamp(this.x,-.91,.91)
