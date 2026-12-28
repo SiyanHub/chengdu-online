@@ -637,7 +637,7 @@ async function main(){
   focusPoint(e)
  };
  window.addEventListener('keydown',e=>{
-  if($('journal').open||play?.navigation?.openNow||play?.table?.openNow)return
+  if($('journal').open||play?.navigation?.openNow||play?.table?.openNow||play?.wings?.openNow)return
   if(e.key==='Escape'){
    if(ctr.holding){ctr.stop();keys.clear();return}
    if(landingTool?.active){landingTool.stop();return}
@@ -739,6 +739,7 @@ async function main(){
  host.teaCorner={place:'大慈寺 · 东厢茶堂',pose:landings[88],hour:'gold'}
  host.railJourney={id:'rail',mark:'旅',title:'东站发车',place:'成都东站',icon:'rail',hour:'day',pose:gatePose,
   hint:'从 B15 检票',desc:'走到黄线内，等列车进站',range:10}
+ host.wingPose=landings[114]
  host.rail=new EastRide(host)
  host.makeNavigator=driver=>new Navigator(host,driver)
  host.cabJourney=cabJourney
@@ -755,7 +756,7 @@ async function main(){
   const moving=camera.position.distanceToSquared(seenAt)>.0000001||1-Math.abs(facing.dot(camera.quaternion))>1e-10
   facing.copy(camera.quaternion);seenAt.copy(camera.position)
   if(moving&&(anim||isUser||foot.active||ctr.engaged))lastMove=t
-  return (t-lastMove<122||play.traffic?.moving||play.rail?.moving||play.visitors.moving)&&!play.trip.nextShot&&!document.body.classList.contains('clean')
+  return (t-lastMove<122||play.traffic?.moving||play.rail?.moving||play.visitors.moving)&&!play.trip.nextShot&&!play.wings.nextShot&&!document.body.classList.contains('clean')
  }
  function animate(t){
   requestAnimationFrame(animate);const dt=clamp((t-t0)/1000,.0001,.092);t0=t;
@@ -816,7 +817,7 @@ async function main(){
   if(preview.finished){
    water.update(aim,d,!anim&&mode==='normal'&&!params.has('dry'))
    draw(changing(t))
-   play.trip.captureFrame()
+   play.trip.captureFrame();play.wings.captureFrame()
   }else preview.paint()
   pins(d);inset(d);precincts.project(camera,!!anim);
   $('north').children[0].style.transform='rotate('+(a)+'rad)';

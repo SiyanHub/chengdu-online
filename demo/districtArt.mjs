@@ -14,7 +14,10 @@ const transforms={
  home:[10240,18176,-7.4,[91,92,93,94]],
  town:[25168,-2208,10,[95,96,97,98,99,100,101]],
  daci:[1728,-448,-8,[86,87,88,89,90]],
- kuanzhai:[-1184,704,-1.5,[82,83,84,85,77]]
+ kuanzhai:[-1184,704,-1.5,[82,83,84,85,77]],
+ resblock24:[5088,-864,-5.4,[106,107,108]],
+ nature:[7520,2304,6.25,[109,110,111,112,113,114]],
+ resblockflamenco:[-16608,15424,54.8,[115,116,117]]
 }
 const round=t=>+t.toFixed(5)
 const hash=data=>createHash('sha256').update(data).digest('hex')
@@ -37,6 +40,7 @@ function saveGlb(name){
   assert(Math.abs(e)<660&&Math.abs(u)<660&&Math.abs(v)<262)
   node.translation=[e,v,-u]
   node.extras={detail:true,use:r.use,groundonly:r.groundonly,eastTrain:r.eastTrain,
+   natureGame:r.natureGame?{start:shift(r.natureGame.start),targets:group(r.natureGame.targets)}:undefined,
    teaSeats:seats(r.teaSeats),planting:group(r.planting),pools:group(r.pools)}
   doc.meshes[node.mesh].name='prop-'+i
  }

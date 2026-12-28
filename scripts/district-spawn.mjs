@@ -1,11 +1,12 @@
 /** Coverage for street selection and live driving. No direct car reposition. */
+import {sceneIds} from './district-list.mjs'
 import {app,target,openBrowser,pause,setup} from './shots.mjs'
 import {strict as assert} from 'node:assert'
 import {writeFileSync} from 'node:fs'
 const b=await openBrowser()
 const report=[],ids=process.argv.slice(2)
 try{
- for(const district of ids.length?ids:['jinli','east','home','town','daci','kuanzhai']){
+ for(const district of ids.length?ids:sceneIds){
   const p=await setup(b,1000,714)
   const wait=(f,t=25000)=>p.waitForFunction(f,null,{timeout:t})
   await p.goto(app+'?district='+district+'&play=map&qa&aa=1&walkers=0&traffic=0',{waitUntil:'domcontentloaded'})

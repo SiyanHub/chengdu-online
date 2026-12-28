@@ -1,6 +1,6 @@
 # 蓉城漫游 · 场景来源
 
-本项目以公开建筑资料、轮廓和程序几何制作模型。式样、色彩、门窗、陈设、灯光、室内与屋顶含推演。公开版包含七个模型文件，分别装配为六个独立游戏场景，使用场景局部米制坐标。虚构的外围街坊、绿地、道路、列车运行和人物活动为游戏体验而设计。未附全市路网、遥感底图、行政边界或楼栋索引。
+本项目以公开建筑资料、轮廓和程序几何制作模型。式样、色彩、门窗、陈设、灯光、室内与屋顶含推演。公开版包含十个模型文件，分别装配为九个独立游戏场景，使用场景局部米制坐标。虚构的外围街坊、绿地、道路、列车运行和人物活动为游戏体验而设计。未附全市路网、遥感底图、行政边界或楼栋索引。
 
 ## 资料及修改
 
@@ -13,7 +13,13 @@
 - [大慈寺与太古里](https://github.com/SiyanHub/chengdu-online/blob/main/research/daci.md)
 - [成都东站乘车](https://github.com/SiyanHub/chengdu-online/blob/main/research/station.md)
 - [东站建筑与股道](https://github.com/SiyanHub/chengdu-online/blob/main/research/east.md)
+- [成都自然博物馆与地形沙盘](https://github.com/SiyanHub/chengdu-online/blob/main/research/nature.md)
+- [华润二十四城一期](https://github.com/SiyanHub/chengdu-online/blob/main/research/resblock.md)
+- [龙湖弗莱明戈一期](https://github.com/SiyanHub/chengdu-online/blob/main/research/resblock_flamenco.md)
+- [路口与模拟车流](https://github.com/SiyanHub/chengdu-online/blob/main/research/intersections.md)
 - [茶馆听牌规则与实现](https://github.com/SiyanHub/chengdu-online/blob/main/research/tea.md)
+
+博物馆沙盘将 [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) 重采样和分级着色。GMTED2010 和 SRTM 数据来自美国地质调查局 USGS。数字望远镜、翼龙与陈列品为游戏建模，拍照和取景评分由游戏设计。
 
 全城版的地形经地表高度平滑、插值、局部截取。试玩版只保留承托建筑的小块相对高度，并过渡到游戏外圈。地形产品与数据致谢见 [Copernicus DEM](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM)。
 

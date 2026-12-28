@@ -1,10 +1,11 @@
-import {app,ready,target,setup,openBrowser,pause} from './shots.mjs'
+import {sceneIds,destinations} from './district-list.mjs'
+import {app,target,setup,openBrowser,pause} from './shots.mjs'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {strict as assert} from 'node:assert'
 const card=process.env.RENDER_CARDS==='1',photos=process.env.PHOTO==='1'
 const touch=process.env.MOBILE==='1',quick=process.env.QUICK==='1'
 const keys=process.argv.slice(2),rows={}
-const list=keys.length?keys:['home','daci','kuanzhai','town','east']
+const list=keys.length?keys:sceneIds.filter(id=>id!=='jinli')
 const browser=await openBrowser()
 try{
  for(const key of list){
@@ -24,6 +25,7 @@ try{
   const stage=await p.evaluate(()=>({id:cityQA.district,spots:cityQA.spots,rect:document.getElementById('episode').getBoundingClientRect().width}))
   console.log(key,stage.id,stage.spots.length,'controls',stage.rect)
   assert.equal(stage.id,key)
+  assert.equal(stage.spots.length,destinations.find(d=>d.id===key).views,key+' views')
   for(const [i,s]of stage.spots.entries()){
    await p.evaluate(i=>cityQA.visit(i),i)
    await pause(190)
@@ -37,7 +39,7 @@ try{
    logs.push(pos)
    if(d>2.1){process.exitCode=1;await save(i+'-adjusted')}
    if(photos||/茶|二楼|展厅|路边/.test(s[0]))await save(i+'-ground')
-   if(/茶/.test(s[0])){
+   if(/茶/.test(s[0])&&!/路边/.test(s[0])){
     assert.match(pos.action||'',/喝茶/)
     await p.keyboard.press('KeyF')
     await p.waitForFunction(()=>cityQA.play.life.mode==='tea'&&cityQA.play.life.drank,null,{timeout:15500})

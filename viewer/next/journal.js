@@ -17,7 +17,7 @@ function load(){
  }catch{return {}}
 }
 const stampMetric=(record,key,max)=>Math.min(max,Math.max(0,Math.round(Number(record?.[key])||0)))
-const special=id=>['rail','table','cab'].includes(id)
+const special=id=>['rail','table','cab','wings'].includes(id)
 const keyFor=(j,i)=>j.id==='drive'?'drive'+i:j.id
 const icons=(h,n)=>'<i>'+h.icon(n)+'</i>'
 export class Journal{
@@ -100,7 +100,8 @@ export class Journal{
   const extra=ride?'<button class="extraTrip" data-journey="rail"><span>'+icons(h,'rail')+'</span><strong>成都东 · 乘车体验</strong><small>从 B15 检票，到站台等一班动车</small><b>'+(this.stamps.rail?'已收集车票':'番外')+'</b>'+icons(h,'arrow')+'</button>':''
   const table='<button class="extraTrip" data-journey="table"><span>'+icons(h,'tea')+'</span><strong>茶馆 · 盖碗听牌</strong><small>三手川麻小挑战</small><b>'+(this.stamps.table?'最佳 '+stampMetric(this.stamps.table,'perfect',3)+' / 3':'番外')+'</b>'+icons(h,'arrow')+'</button>'
   const taxi=h.cabJourney?'<button class="extraTrip" data-journey="cab"><span>'+icons(h,'car')+'</span><strong>玉林 · 的士接客</strong><small>靠边接人，沿街送达四单</small><b>'+(this.stamps.cab?'最佳 '+stampMetric(this.stamps.cab,'score',100)+' 分':'番外')+'</b>'+icons(h,'arrow')+'</button>':''
-  this.panel.innerHTML='<div id="journalGrid">'+progress+'</div><div id="sideTrips">'+extra+table+taxi+'</div>'
+  const museum='<button class="extraTrip" data-journey="wings"><span>'+icons(h,'photo')+'</span><strong>自然博物馆 · 观翼手记</strong><small>在地形沙盘前，拍下六只翼龙</small><b>'+(this.stamps.wings?'最佳 '+stampMetric(this.stamps.wings,'score',100)+' 分':'番外')+'</b>'+icons(h,'arrow')+'</button>'
+  this.panel.innerHTML='<div id="journalGrid">'+progress+'</div><div id="sideTrips">'+extra+table+museum+taxi+'</div>'
   this.dialog.scrollTop=0
  }
  routes(){
@@ -135,7 +136,10 @@ export class Journal{
  start(id,route=0){
   if(this.host.dispatchJourney?.(id,route))return true
   const corner=this.host.teaCorner||journeys[1]
-  const j=id==='cab'?this.host.cabJourney:id==='rail'?this.host.railJourney:id==='table'?{
+  const j=id==='wings'&&this.host.wingPose?{
+   id,mark:'翼',title:'观翼手记',place:'自然博物馆 · 地形沙盘',icon:'photo',hour:'day',
+   pose:this.host.wingPose,hint:'在沙盘前举起望远镜',desc:'按 F 或点望远镜，收集六张照片',range:3.5
+  }:id==='cab'?this.host.cabJourney:id==='rail'?this.host.railJourney:id==='table'?{
    id,mark:'牌',title:'盖碗听牌',place:corner.place,icon:'tea',hour:corner.hour,
    pose:corner.pose,hint:'在茶桌边坐下',desc:'喝一口茶，试试三手川麻',range:10
   }:journeys.find(q=>q.id===id)
@@ -202,6 +206,7 @@ export class Journal{
   const key=keyFor(j,this.route),prior=this.stamps[key]
   const better=!prior||record.seconds>0&&record.seconds<prior.seconds
    ||j.id==='table'&&record.perfect>stampMetric(prior,'perfect',3)
+   ||j.id==='wings'&&record.score>stampMetric(prior,'score',100)
    ||j.id==='cab'&&record.score>stampMetric(prior,'score',100)
   const best=better?record:prior
   this.stamps[key]={...best,count:Math.min(99999,(Number(prior?.count)||0)+1)}
@@ -226,6 +231,16 @@ export class Journal{
   this.host.wake()
  }
  signal(type,info){
+  if(type==='wings'){
+   const score=stampMetric(info,'score',100)
+   if(this.active?.id==='wings'&&!this.finished)this.complete('六张照片 · 取景 '+score+' 分',{score})
+   else{
+    const old=this.stamps.wings
+    this.stamps.wings={score:Math.max(score,stampMetric(old,'score',100)),count:Math.min(99999,stampMetric(old,'count',99999)+1)}
+    try{localStorage.setItem(storeName,JSON.stringify(this.stamps))}catch{}
+   }
+   return
+  }
   if(type==='table'){
    const {perfect}=info
    if(!perfect)return
@@ -303,6 +318,12 @@ export class Journal{
     if(dist>j.range)this.paint('回到 B15 检票口','距起点 '+Math.round(dist)+' m · 可点重试',0)
     else this.paint(j.hint,j.desc,0)
    }
+   return
+  }
+  if(j.id==='wings'){
+   const n=this.play.wings.progress
+   if(!this.play.wings.probe())this.paint('回到地形沙盘前','距起点 '+Math.round(dist)+' m · 可点重试',n/6)
+   else this.paint(n?'已拍 '+n+' / 6 张':j.hint,n?'按 F 继续观察或翻看手记':j.desc,n/6)
    return
   }
   if(j.id==='photo'){this.frame(dist);return}

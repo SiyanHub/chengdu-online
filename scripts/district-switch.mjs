@@ -1,3 +1,4 @@
+import {sceneIds} from './district-list.mjs'
 import {app,target,setup,openBrowser,pause} from './shots.mjs'
 import {writeFileSync} from 'node:fs'
 import {strict as assert} from 'node:assert'
@@ -32,7 +33,7 @@ try{
   await click('#episode')
   await p.waitForFunction(()=>document.getElementById('travelBook').open)
   const cards=await p.evaluate(()=>Array.from(document.querySelectorAll('.postcard'),x=>[x.dataset.districtTo,x.querySelector('.travelArt').style.backgroundImage,x.getAttribute('aria-current')]))
-  assert.equal(cards.length,6)
+  assert.deepEqual(cards.map(([key])=>key),sceneIds)
   for(const [key,img,current]of cards){
    assert.equal(key===seen.at(-1),current==='location')
    assert.match(img,/\.jpg/,key+' thumbnail')

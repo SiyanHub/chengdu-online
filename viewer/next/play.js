@@ -4,6 +4,7 @@ import {createVisitors} from './visitors.mjs'
 import {Journal} from './journal.js'
 import {Driving} from './drive.js'
 import {StreetLife} from './life.js'
+import {WingWatch} from './wingWatch.mjs'
 import {TeaTable} from './teaTable.mjs'
 const $=id=>document.getElementById(id)
 const free=()=>!document.body.classList.contains('clean')&&!document.querySelector('dialog[open]')&&$('inspect').hidden&&$('matches').hidden
@@ -32,6 +33,7 @@ export class Play{
   this.trip=new Journal(this)
   this.cab=host.makeCab?.(this)
   this.table=new TeaTable(this)
+  this.wings=new WingWatch(this)
   this.walkers=new Walkers(host,{enabled:false})
   this.visitors=createVisitors(host)
   this.traffic=new Traffic(host)
@@ -99,6 +101,8 @@ export class Play{
   const train=this.rail?.probe()
   if(train)return {owner:this.rail,...train}
   if(this.rail?.active)return null
+  const watch=this.wings.probe()
+  if(watch)return {owner:this.wings,...watch}
   const candidates=[]
   const spec=this.trip?.probe()
   if(spec){
@@ -164,6 +168,7 @@ export class Play{
   this.marker.style.transform='translate('+Math.round((p.x+1)*innerWidth*.5)+'px,'+Math.round((1-p.y)*innerHeight*.5)+'px)'
  }
  tick(dt){
+  if(this.wings.openNow){this.wings.tick(dt);return true}
   if(this.trip.openNow||this.navigation?.openNow||this.table.openNow)return true
   if(!this.foot.active||this.foot.pending)return false
   const d=this.drive
@@ -199,6 +204,7 @@ export class Play{
    if(this.navigation.bearing.point)this.navigation.bearing.set(null)
   }
   if(this.navigator?.state)this.navigation.stop()
+  this.wings.close()
   this.table.reset()
   this.walkers.reset()
   this.traffic.clear()

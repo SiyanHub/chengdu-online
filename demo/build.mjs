@@ -94,7 +94,7 @@ const result=await build({entryPoints:['demo/main.mjs'],bundle:true,minify:true,
 // Avoid pulling the city camera catalogue, parking routes or tile list
 // into the browser runtime when modules are reused between editions.
 const output=result.outputFiles[0]
-for(const s of ['-25930,31331','7247,-3169','-15795,','-3097.705','-3094.7','-586.876','-22410,','-44819,25735','-1732.16','gates-5_1','drive.bin','context.bin']){
+for(const s of ['-25930,31331','7247,-3169','-15795,','-3097.705','-3094.7','-586.876','-22410,','-44819,25735','-1732.16','gates-5_1','drive.bin','context.bin','7519.756,2312','5095,-875','-16645.531','-16788.973','7520,2300']){
  assert(!output.text.includes(s),'Unexpected city catalogue data in arcade '+s)
 }
 out(v+'app.js',output.contents)

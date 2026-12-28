@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {Batch,rng,amber,windowGold,windowPearl} from './kit.mjs'
+import {pavement,signs} from './pavement.mjs'
+import {backdrop} from './backdrop.mjs'
 import levels from './plinths.json'
 import starts from './starts.json'
 
@@ -11,6 +13,9 @@ const districts={
  home:{title:'空中花园',street:'林荫路',code:31,box:[-207,207,-111,90],eye:[-2,12,396,32,30,42,52],roadY:0},
  daci:{title:'寺里寺外',street:'青石路',code:98,box:[-239,199,-249,235],eye:[-9,25,538,16,41,3,51],roadY:2},
  kuanzhai:{title:'宽巷慢行',street:'槐花街',code:73,box:[-217,277,-182,224],eye:[46,-1,415,28,44,4,50],roadY:3},
+ resblockflamenco:{title:'红瓦小院',street:'紫藤路',code:81,box:[-238,243,-232,204],eye:[-6,13,455,-24,42,25,52],roadY:0},
+ resblock24:{title:'廊下人家',street:'茶花巷',code:24,box:[-194,163,-123,162],eye:[-9,-15,397,33,48,34,53],roadY:0},
+ nature:{title:'穿山入馆',street:'银杏路',code:85,box:[-162,141,-181,126],eye:[9,18,329,-143,47,13,49],roadY:0},
  town:{title:'客家老街',street:'青瓦路',code:40,box:[-468,455,-314,284],eye:[112,14,862,5,47,9,51],roadY:10}
 }
 function plinth(id){
@@ -44,7 +49,7 @@ function linkNames(stage){
  }
  return {edges,ready:Promise.resolve(),records:[],locate:()=>Promise.resolve(),closest,near:(x,n)=>closest(x,n,0,14)}
 }
-function makeGround(stage,{land,decor}){
+function makeGround(stage,{land,decor,plants}){
  const [l,r,b,t]=stage.box,[x0,z0]=levels[stage.id]
  const surface=new Batch('街坊铺地'),park=new Batch('林地')
  const step=8,lower=(p,edge)=>p+floor((edge-p)/step)*step
@@ -53,31 +58,19 @@ function makeGround(stage,{land,decor}){
   for(let z=lower(z0,b-220);z<t+220;z+=step){
    const inside=x>l-10&&x<r+8&&z>b-10&&z<t+9
    const k=inside?surface:park,a=k.p.length/3
-   const tone=inside?(stage.id==='town'?0xb6b4a1:0xd6d3c6):0x94ab78
+   const tone=inside?(stage.id==='town'?0xb7b6ab:0xc6c2b9):0x8ba276
    for(const [i,j] of [[0,0],[0,1],[1,1],[1,0]]){
     const u=x+i*step,v=z+j*step
-    k.vertex(u,stage.floor(u,-v)-.055,v,u/4,v/4,tone,0)
+    k.vertex(u,stage.floor(u,-v)-.055,v,u/4,v/4,tone,inside?3:0)
    }
    k.i.push(a,a+1,a+3,a+3,a+1,a+2)
   }
  }
- surface.mesh(land,'walk',false)
+ surface.mesh(land,'city',false)
  // Join the two local surfaces in a single collision group. No large
  // additional geometry is needed beyond the playable block.
- park.mesh(land,'field',false)
- const hill=new Batch('远处山色'),random=rng(stage.code+36)
- for(let i=0;i<52;i++){
-  const a=i*(2*PI/52),x=cos(a)*(max(-l,r)+274+random()*130),z=sin(a)*(max(-b,t)+249+random()*110)
-  const top=stage.id==='town'?84+random()*77:23+random()*41
-  const size=102+random()*143
-  const shade=stage.id==='town'?0x71876c:0x607a6b
-  const ring=(j,s,h)=>[x+cos(j*PI/7)*s,h,z+sin(j*PI/7)*s]
-  for(let j=0;j<14;j++){
-   hill.quad(ring(j,size,-55),ring(j,size*.39,top*.8),ring(j+1,size*.39,top*.8),ring(j+1,size,-55),shade)
-   hill.quad(ring(j,size*.39,top*.8),[x+16,top,z],[x+16,top,z],ring(j+1,size*.39,top*.8),shade)
-  }
- }
- hill.mesh(decor,'field',false)
+ park.mesh(land,'plain',false)
+ backdrop(stage,decor,plants)
 }
 function scenery(stage,{strips,blocks,plants,pools,decor,groups}){
  const rng1=rng(stage.code),pick=colors=>colors[floor(rng1()*colors.length)]
@@ -85,7 +78,8 @@ function scenery(stage,{strips,blocks,plants,pools,decor,groups}){
  const roadHeight=(x,z)=>stage.floor(x,-z)+.10
  const item=(x,z,angle,k,seed=.35,a=1,s=6)=>props.push(x,roadHeight(x,z),z,angle,k,seed,a,s)
  const plant=(x,z,h)=>plants.push([x,-z,stage.floor(x,-z)-.18,h,2.61+rng1()*1.7,floor(rng1()*3),floor(rng1()*256)])
- const width=5.8
+ const width=5.8,labels=[]
+ pavement(stage,{decor},width)
  for(const {angle,at,d} of stage.roads.edges){
   const access=angle===0,mid=d*.5
   const m=ceil((d+2*width)/3.8),cross=6
@@ -95,7 +89,7 @@ function scenery(stage,{strips,blocks,plants,pools,decor,groups}){
    for(let i=0;i<=cross;i++){
     const w=-width+width*(2*i/cross)
     const [x,z]=at(s,w)
-    road.vertex(x,roadHeight(x,z)+(abs(sin(angle))>.8?.006:0),z,s+1000,w,0xa4aaad,0)
+    road.vertex(x,roadHeight(x,z)+(abs(sin(angle))>.8?.006:0),z,s+1000,w,0xdbdddf,0)
     carriage.push(6,2,46,110)
     if(i<cross&&j){
      const k=base+(j-1)*(cross+1)+i
@@ -162,10 +156,20 @@ function scenery(stage,{strips,blocks,plants,pools,decor,groups}){
    add(fronts,0,sill+1.39,.069,span-.31,3.04,.18,0x334348,6,windowGold)
    add(fronts,0,sill+3.06,.32,span+.27,.673,.731,tone,4)
    add(fronts,0,sill+2.735,.46,span+.156,.069,.71,0xffce86,0,amber)
+   const plaque=(u,y)=>{const [x,z]=at(ox+u,width+16-.727);return [x,sill+y,z]}
+   const half=1.56
+   labels.push([plaque(half,2.732),plaque(-half,2.732),plaque(-half,3.396),plaque(half,3.396)])
+   add(fronts,0,sill+2.56,.92,span-.22,.07,1.52,tone,4)
+   add(fronts,0,sill+2.51,1.65,span-.24,.093,.07,0xeadfc5,0,amber)
    const bays=max(3,round(span/3.76)),step=span/bays
    for(let j=0;j<bays;j++){
     const x=(j+.5)*step-.5*span
     add(fronts,x-step*.46,sill+1.38,.26,.19,3.05,.61,0x9b9485,1)
+    add(fronts,x,sill+1.29,.181,.075,2.49,.12,tone,4)
+    add(fronts,x,sill+2.11,.181,step,.075,.13,tone,4)
+    add(fronts,x,sill+.35,.183,step,.12,.109,tone,4)
+    if(j!==Math.floor(bays/2))add(fronts,x,sill+.15,.193,step-.1,.27,.21,0x8c887e,1)
+    else for(const s of [-1,1])add(fronts,x+s*.109,sill+1.07,.267,.044,.57,.05,0xe4ca85,5)
     for(let i=0;i<rise;i++){
      const y=top-1.57-i*3.1
      if(y<sill+3.93)break
@@ -185,6 +189,7 @@ function scenery(stage,{strips,blocks,plants,pools,decor,groups}){
  }
  marks.mesh(strips,'plain',false)
  strips.userData.props=new Float32Array(props)
+ signs(stage,decor,labels)
  walls.mesh(blocks)
  fronts.mesh(decor)
 }

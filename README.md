@@ -10,15 +10,23 @@
 
 下载 Release 里的 `win-x64.zip`，完整解压后双击 **成都 Online.exe**。需要 Windows x64、WebView2 和 WebGL 2。程序只在本机启动服务，场景、字体、材质和光照均随包提供。
 
-按 **B** 切换街区，从六张明信片选一处出发。你可以从洛带的客家民居上二楼，去森林花园中庭找茶台，穿过宽巷子的院门，在大慈寺与太古里间漫步，或在成都东站完成检票和登车。左下角的「地点集」有 41 个视角。
+按 **B** 切换街区，从九张明信片选一处出发。你可以从洛带的客家民居上二楼，去森林花园中庭找茶台，穿过宽巷子的院门，在大慈寺与太古里间漫步，或在成都东站完成检票和登车。左下角的「地点集」有 56 个视角。
 
-从当前源码构建的六街区版还可以按 **N** 打开[街区地图](research/district_map.md)，点击路面选择步行或直接驾车。
+按 **N** 打开[街区地图](research/district_map.md)，点击路面选择步行或直接驾车。
 
-![六个街区选择页](docs/districts.jpg)
+新增的住宅街区可以走到[二十四城的 8 栋门厅](research/resblock.md)，也可以在[弗莱明戈的红瓦茶廊](research/resblock_flamenco.md)喝茶。
+
+![九个街区选择页](docs/districts.jpg)
 
 按 **M** 打开游记。先来一杯盖碗茶、投进三分球、在候车亭歇脚，天黑了再点亮一盏灯，或去桥边取景。驾驶有三条练习路线，顺着箭头到车位里停稳，就能记下成绩。
 
-茶席喝完茶按 **T**，用三手牌练习听牌。选一张打出，看有哪些牌可以和，再比比哪种选择能和的张数最多。试试[听牌挑战](research/tea.md)和[东站乘车](research/station.md)的两枚特别章。
+茶席喝完茶按 **T**，用三手牌练习听牌。选一张打出，看有哪些牌可以和，再比比哪种选择能和的张数最多。试试[听牌挑战](research/tea.md)和[东站乘车](research/station.md)。
+
+在游记里选 **观翼手记**，从[成都自然博物馆](research/nature.md)地形沙盘前出发。按 **F** 举起望远镜，右键转向或按方向键观察，滚轮调焦，瞄准翼龙身体后再按 **F**。照片可以收进手册并导出整页。
+
+| 中庭 · 取景 | 六只翼龙 · 游戏内实拍 |
+| --- | --- |
+| ![望远镜实拍](checks/nature/wing-city-pc-1264-focus0.jpg) | ![六张观翼手记](checks/nature/wing-city-pc-1264-book.jpg) |
 
 | 喝茶与听牌（市域版） | 驾车过路口 |
 | --- | --- |
@@ -51,11 +59,11 @@ rustup target add wasm32-unknown-unknown
 ./scripts/release_demo.ps1
 ```
 
-脚本会生成 `dist/Chengdu-Online-Roam-*-win-x64.zip` 和 SHA-256 校验值。使用 Python 3.14 或以上版本打包可将七个模型放入按需读取的压缩库。构建后可用 `python scripts/verify_arcade.py` 在新的目录中验证文件、压缩库和 Windows 启动。更完整的操作提示见[随包说明](demo/README.md)。
+脚本会生成 `dist/Chengdu-Online-Roam-*-win-x64.zip` 和 SHA-256 校验值。使用 Python 3.14 或以上版本打包可将十个模型放入按需读取的压缩库。构建后可用 `python scripts/verify_arcade.py` 在新的目录中验证文件、压缩库和 Windows 启动。更完整的操作提示见[随包说明](demo/README.md)。
 
 ## 市域工程与比例
 
-试玩版将七个精细模型放进六个独立场景，一次只载入当前街区。街区之间通过选择页切换。外围道路、相对位置与活动设计适合短程游玩，不能按现实路网导航。
+试玩版将十个精细模型放进九个独立场景，一次只载入当前街区。街区之间通过选择页切换。外围道路、相对位置与活动设计适合短程游玩，不能按现实路网导航。
 
 完整市域工程的 Rust 核心、Windows 桌面端、WebAssembly 接口、渲染器和数据处理脚本也在仓库内。**市域地图、遥感底图与楼栋数据库单独存放**，全城模式需要匹配的 `city/` 数据。持有数据的开发者可以在根目录继续运行以下命令。
 
@@ -68,7 +76,7 @@ Copy-Item target/release/chengdu.exe '成都 Online.exe'
 
 市域版可以按 **N** 直接在道路上选择起点或目的地，步行或驾车前往。按 **M** 选[玉林的士](research/cab.md)，可在玉林东路、玉林街、倪家桥路和一环路之间接送四位乘客。此任务需要本地全城路网。
 
-参见[路线与操作](research/guide.md)、[住宅近景](research/dwellings.md)、[高层位置与修正](research/skyline.md)、[天祥广场和锦城一中](research/skyline_more.md)和[街巷访客](research/visitors.md)。
+参见[路线与操作](research/guide.md)、[住宅近景](research/dwellings.md)、[高层位置与修正](research/skyline.md)、[天祥广场和锦城一中](research/skyline_more.md)、[街巷访客](research/visitors.md)和[交通灯与转弯](research/intersections.md)。
 
 模型以天府广场为原点，X 向东、Y 向上、Z 向南。每单位对应一米，地形块边长 4,096 米。建筑记录包含楼体分部，高度可能来自楼层换算或遥感估计。门窗、庭院、树木、车辆与人物含程序生成内容，不能据此判定真实门牌、居民、通行状况或工程尺寸。
 

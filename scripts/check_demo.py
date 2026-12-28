@@ -22,7 +22,8 @@ def isolated(folder,cmd):
   assert status['edition']=='jinli' and status['tiles']==1 and not status['georeferenced']
   if '--serve' in svc:
    info=json_at('engine/info')
-   assert info['tiles']==1 and info['name']=='成都 Online' and info['library']==(7 if (root/'city/library/places.zip').is_file() else 0)
+   expected=len(json.loads((ROOT/'demo/destinations.json').read_bytes()))+1
+   assert info['tiles']==1 and info['name']=='成都 Online' and info['library']==(expected if (root/'city/library/places.zip').is_file() else 0)
   out=ROOT/'checks/demo'
   out.mkdir(parents=True,exist_ok=True)
   runner=(ROOT/'scripts'/cmd[0]).resolve(strict=True)

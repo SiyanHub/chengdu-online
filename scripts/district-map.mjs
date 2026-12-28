@@ -1,3 +1,4 @@
+import {sceneIds,destinations} from './district-list.mjs'
 import {app,target,openBrowser,setup,pause} from './shots.mjs'
 import assert from 'node:assert/strict'
 import {writeFileSync} from 'node:fs'
@@ -6,7 +7,7 @@ const W=Number(process.env.W||(touch?390:1440)),H=Number(process.env.H||(touch?8
 const ids=process.argv.slice(2),tag=(touch?'tap-':'pc-')+W
 const browser=await openBrowser(),report=[]
 try{
- for(const district of (ids.length?ids:['jinli','home','town','daci','east','kuanzhai'])){
+ for(const district of (ids.length?ids:sceneIds)){
   const p=await setup(browser,W,H,{isMobile:touch,hasTouch:touch})
   const el=s=>p.locator(s).first(),tap=s=>touch?el(s).tap({timeout:6500}):el(s).click({timeout:6500})
   const wait=(f,t=32000)=>p.waitForFunction(f,null,{timeout:t})
@@ -29,6 +30,7 @@ try{
    const {guide,spots,district}=cityQA,{map}=guide
    return {district,selected:guide.choice.title,spots:spots.length,illustration:[map.paper.canvas.width,map.paper.canvas.height],sha:document.documentElement.dataset.engine}
   })
+  assert.equal(start.spots,destinations.find(s=>s.id===district).views)
   console.log(start.district,start.illustration,start.spots,start.sha)
   await grab('map')
   if(brief){await p.close();continue}
@@ -36,7 +38,7 @@ try{
   await wait(()=>cityQA.guide.map.scale>cityQA.guide.map.base*1.25)
   await tap('#stageHome')
   await wait(()=>cityQA.guide.map.scale===cityQA.guide.map.base)
-  const idx={jinli:2,east:2,home:3,town:6,daci:2,kuanzhai:4}[district]
+  const idx={jinli:2,east:2,home:3,town:6,daci:2,kuanzhai:4,nature:5,resblock24:2,resblockflamenco:2}[district]??1
   await tap('[data-stop="'+idx+'"]')
   await grab('place')
   await tap('#stageGo')

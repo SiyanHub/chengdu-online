@@ -90,5 +90,17 @@
   "kuanzhai.glb.br": {
     "size": 4431081,
     "sha256": "9f04fd7269780974c2500f1f2c76ed083429520c84225158e9069d1ba945077c"
+  },
+  "resblock24.glb.br": {
+    "size": 1809581,
+    "sha256": "a857d67224c2f302d8fea0ef7aac58a7742cef4d236ec4ab07640e6b8c7e586a"
+  },
+  "nature.glb.br": {
+    "size": 1418128,
+    "sha256": "76740d1fdd19aaca5b24bc853201f4c7934234bd4c4733aad5942f94c5e503f3"
+  },
+  "resblockflamenco.glb.br": {
+    "size": 2894871,
+    "sha256": "498d6eb12fc0edeae25643cbc8b1fb89fdbd4991f021d9b3b975859cd968c5c3"
   }
 }

@@ -12,6 +12,11 @@ SOURCE = ROOT / 'dist/jinli'
 BASE = 'Chengdu-Online-Roam'
 VERSION = re.search(r'^version\s*=\s*"([^"]+)"', (ROOT/'Cargo.toml').read_text(), re.M)[1]
 DEST = SOURCE.parent / f'{BASE}-{VERSION}-win-x64.zip'
+DISTRICTS = json.loads((ROOT / 'demo/destinations.json').read_bytes())
+IDS = {d['id'] for d in DISTRICTS}
+if len(IDS) != len(DISTRICTS) or 'jinli' not in IDS or not all(re.fullmatch(r'[a-z0-9]+', k) for k in IDS):
+    raise ValueError('Invalid district list')
+MODELS = (IDS - {'jinli'}) | {'wuhou', 'anshun'}
 
 
 def inventory():
@@ -23,23 +28,25 @@ def inventory():
             yield f.relative_to(ROOT).as_posix()
     for name in ('app.js', 'index.html', 'engine.wasm', 'seal.svg'):
         yield 'viewer/next/' + name
-    for name in 'drive eastRide flight journal life panels play stage teaTable ui walk'.split():
+    for name in 'drive eastRide flight journal life panels play stage teaTable ui walk wingWatch'.split():
         yield f'viewer/next/{name}.css'
     for name in ('geometry','summary','roadboards'):
         yield f'city/v2/{name}.json'
     assets = json.loads((ROOT/'demo/art/manifest.json').read_bytes())
     for name in sorted(assets):
-        if name in {k+'.glb.br' for k in ('wuhou','anshun','kuanzhai','daci','town','home','east')}:
+        if name in {k+'.glb.br' for k in MODELS}:
             yield 'city/v2/places/' + name[:-3]
         elif re.fullmatch(r'(?:material|sky)/[A-Za-z0-9_]+\.(?:hdr|jpg|json)', name):
             yield 'city/v2/' + name
         else:
             raise ValueError(name)
-    for i in range(10):
-        yield f'city/v2/thumb/{i}.jpg'
-    for key, count in dict(daci=6, kuanzhai=6, home=5, town=8, east=6).items():
-        for i in range(count):
-            yield f'city/v2/thumb/{key}/{i}.jpg'
+    for district in DISTRICTS:
+        key = district['id']
+        folder = '' if key == 'jinli' else key + '/'
+        if not 0 <= district['spot'] < district['views'] < 100:
+            raise ValueError('Invalid album ' + key)
+        for i in range(district['views']):
+            yield f'city/v2/thumb/{folder}{i}.jpg'
     for name in 'drive tea hoop lamp bench photo'.split():
         yield f'city/v2/journal/{name}.jpg'
 
@@ -59,8 +66,8 @@ def bundles(names):
     if not hasattr(zipfile, 'ZIP_ZSTANDARD'):
         return {}
     models = [n for n in names if n.startswith('city/v2/places/')]
-    if len(models) != 7:
-        raise ValueError('Expected seven district assets')
+    if set(models) != {f'city/v2/places/{key}.glb' for key in MODELS}:
+        raise ValueError('District assets do not match destinations')
     stream = io.BytesIO()
     with ZipFile(stream, 'w', allowZip64=False) as inner:
         for path in models:

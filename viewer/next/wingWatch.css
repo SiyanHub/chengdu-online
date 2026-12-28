@@ -1,0 +1,96 @@
+/* Camera and field notebook in the museum atrium */
+#wingScope{position:fixed;inset:0;padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:none;color:white;overflow:hidden}
+#wingScope::backdrop{background:transparent}
+body.inScope>:not(#space,#wingScope){visibility:hidden!important}
+#wingScope{--mint:#99efc1;--sea:#173e36;--white:#fffef7;font-family:var(--sans);text-align:left;color:var(--white);color-scheme:light;border-radius:0;box-shadow:none;backdrop-filter:none}
+#wingScope svg{width:21px;height:21px;stroke-width:1.8}
+#wingScope button{display:inline-flex;align-items:center;justify-content:center;font:600 14px var(--sans);color:inherit;cursor:pointer;gap:8px;padding:0;min-height:40px;min-width:40px;touch-action:manipulation}
+#wingScope button:focus-visible{outline:3px solid #e9a044;outline-offset:4px}
+#wingScope button:disabled{opacity:.42;cursor:default}
+.lensWorld,.lensTouch,.lensGlass,.lensFlash,.wingScrap{position:absolute;inset:0;overflow:hidden}
+.lensWorld{font-size:14px;--mid:min(100vw,100dvh);--lensBg:#0c1b1bd4}
+.lensTouch{touch-action:none;cursor:grab;outline:none!important}
+.lensTouch:active{cursor:grabbing}
+.lensGlass{pointer-events:none;background:radial-gradient(ellipse 62% 68% at center,#020b0a00 60%,#030a09ba 87%,#081110f5 100%),linear-gradient(#0915129e,#08120d00 24%,#08120d00 69%,#081612c9)}
+.lensGlass:after,.lensGlass:before,.lensAim,.lensCompass{content:"";position:absolute;inset:0;margin:auto;pointer-events:none;width:calc(var(--mid)*.63);height:calc(var(--mid)*.63);border-radius:50%}
+.lensGlass:after{border:1px solid #fff8e08c;outline:1px solid #11191035;outline-offset:3px}
+.lensGlass:before{background:repeating-conic-gradient(#fff8e096 0 .22deg,transparent .33deg 5deg);mask:radial-gradient(closest-side,#0000 96%,#000 97%,#000 99%,#0000 100%)}
+.lensTop,.lensFoot{display:flex;align-items:center;position:absolute;gap:12px;left:max(22px,3vw);right:max(22px,3vw);text-shadow:0 2px 10px #0612109c;pointer-events:none}
+.lensTop{top:max(24px,env(safe-area-inset-top))}
+.lensTop div{display:flex;align-items:baseline;gap:14px;margin-right:auto}
+.lensTop div b{font:700 25px/1.26 var(--serif);letter-spacing:.095em}
+.lensTop div span{font-size:12px;letter-spacing:.09em}
+.lensTop button,.lensControls,.lensFoot [data-guide]{background:var(--lensBg);border-radius:40px;border:1px solid #eefff52b;backdrop-filter:blur(12px);pointer-events:auto}
+#wingScope [data-album],#wingScope [data-guide]{padding:0 16px;height:43px;font-variant-numeric:tabular-nums}
+#wingScope [data-album] svg{color:#f3d794}
+.lensFoot{bottom:max(25px,calc(env(safe-area-inset-bottom) + 12px));justify-content:center;gap:30px}
+.lensControls{display:flex;align-items:center;gap:4px}
+.lensControls output{min-width:46px;font-size:13px;text-align:center;letter-spacing:.045em;font-variant-numeric:tabular-nums}
+#wingScope [data-shot]{pointer-events:auto;background:var(--white);color:var(--sea);height:62px;width:62px;border-radius:50%;border:1px solid #102d2559;outline:2px solid var(--white);outline-offset:4px;box-shadow:0 0 0 5px #09211cbf,0 3px 19px #0a1414ba;transition:background .15s,transform .15s}
+#wingScope [data-shot] svg{width:29px;height:29px}
+#wingScope [data-shot]:active{transform:scale(.93)}
+#wingScope [data-guide]{min-width:134px}
+#wingScope.hasFocus [data-shot]{background:var(--mint);outline-color:var(--mint)}
+.lensCompass{width:calc(var(--mid)*.57);height:calc(var(--mid)*.57);display:grid;justify-content:center;align-content:start}
+.lensCompass div{color:#ffdd93;background:#14241fcd;width:33px;height:33px;display:grid;place-items:center;border-radius:50%;border:1px solid #f6d281b5}
+.lensAim{width:calc(var(--mid)*.117);height:calc(var(--mid)*.117);border:1px solid #fffdf6c7;box-shadow:inset 0 0 3px #1f221c99,0 0 3px #1f221c77}
+.lensAim i,.lensAim:before,.lensAim:after{position:absolute;inset:0;margin:auto;background:#fffcf2;box-shadow:0 0 2px #0a1719a3}
+.lensAim i{border-radius:50%;width:4px;height:4px}
+.lensAim:before,.lensAim:after{content:"";width:16px;height:1px}
+.lensAim:after{transform:rotate(90deg)}
+.hasFocus .lensAim{border:2px solid var(--mint)}
+.lensFocus,.lensMessage{position:absolute;left:50%;transform:translateX(-50%);text-align:center;border-radius:100px;background:var(--lensBg);color:white;padding:7px 15px;pointer-events:none;white-space:nowrap;max-width:95vw;font-size:13px;font-weight:550}
+.lensFocus{top:calc(50% + var(--mid)*.09);color:#fee09b}
+.lensFocus:empty{display:none}
+.hasFocus .lensFocus{color:var(--mint)}
+.lensMessage{top:max(11.5dvh,82px);font-size:13px;background:#fcf9eb;color:#173e36;box-shadow:0 2px 10px #12211a21}
+.lensFlash{opacity:0;background:white;pointer-events:none}
+.wingScrap{background:#102523b8;backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:17px}
+.wingPaper{background:#f4f1e7;color:#193c34;width:min(882px,95vw,124dvh);min-width:min(660px,95vw);max-height:94dvh;overflow:auto;border-radius:18px;padding:22px 25px 17px;scrollbar-width:thin}
+.wingTitle,.wingBottom{display:flex;align-items:center;gap:15px}
+.wingTitle{margin-bottom:18px}
+.wingTitle div:first-child{display:grid;gap:4px}
+.wingTitle h2{font:740 25px/1.36 var(--serif);letter-spacing:.12em;margin:0}
+.wingTitle small{color:#68756e;font:550 11px/1.28 var(--sans);letter-spacing:.08em}
+.wingTitle .wingMark{border:2px solid #ba4a2c;border-radius:8px;outline:1px solid #ba4a2c;outline-offset:-5px;width:46px;height:46px;text-align:center;font:720 25px/42px var(--serif);transform:rotate(-9deg);color:#ba4a2c}
+.wingMark.faded{opacity:.25}
+.wingTitle button{margin-left:auto;background:#e2e6db;border-radius:50%}
+.wingGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wingGrid figure{margin:0;padding:6px 6px 8px;background:#fffef8;box-shadow:0 1px 6px #1d342117;display:grid}
+.wingGrid img,.wingGrid figure>div{width:100%;display:grid;place-items:center;aspect-ratio:420/314;background:#d7ded5;color:#829a89}
+.wingGrid figcaption{padding:8px 6px 1px;display:flex;align-items:center;justify-content:space-between;font:660 15px/1.2 var(--serif)}
+.wingGrid figcaption b{font:600 12px/1.1 var(--sans);color:#59655e}
+.wingBottom{margin-top:19px;gap:10px}
+.wingBottom p{margin-right:auto;font-size:14px;font-weight:620}
+#wingScope .wingBottom button{padding:0 16px;border-radius:24px;background:#dce4da}
+#wingScope .wingBottom [data-back]{background:#1e5145;color:white}
+.wingWarn{font-size:11px;color:#864432}
+@media(max-width:670px){
+ .lensTop,.lensFoot{left:14px;right:14px}
+ .lensTop div{display:grid;gap:4px}
+ .lensTop div b{font-size:21px}
+ .lensTop div span{font-size:10px}
+ .lensFoot{gap:21px;bottom:max(42px,calc(env(safe-area-inset-bottom) + 21px))}
+ #wingScope [data-guide]{min-width:91px;padding:0 10px;font-size:12px;gap:4px}
+ #wingScope .lensControls button{min-width:32px}
+ .lensControls,.lensTop{gap:3px}
+ .lensTop{gap:8px}
+ .lensControls output{min-width:33px;font-size:12px}
+ .lensMessage{top:20%}
+ .wingGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .wingGrid figcaption{font-size:13px;padding:6px 2px 0}
+ .wingGrid figcaption b{font-size:10px}
+ .wingTitle,.wingBottom{flex-wrap:wrap;gap:8px}
+ .wingTitle{margin-bottom:10px}
+ .wingPaper{padding:14px}
+ .wingBottom p{flex-basis:100%;text-align:center}
+ .wingBottom{justify-content:center;margin-top:12px}
+}
+@media(max-height:504px){
+ .lensTop{top:10px}
+ .lensFoot{bottom:12px;gap:24px}
+ .lensMessage{top:15dvh;font-size:11px}
+ #wingScope [data-shot]{width:46px;height:46px}
+ .lensGlass:before,.lensGlass:after{width:53vmin;height:53vmin}
+ .lensCompass{width:49vmin;height:49vmin}
+}

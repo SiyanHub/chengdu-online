@@ -1,13 +1,6 @@
 // Scene switches use the local game URL. Each new scene owns its renderer,
 // collision lists and vehicle fleet. The album survives across the scenes.
-const titles=[
- ['jinli','灯下锦里','锦里、武侯祠、安顺廊桥','逛灯市 · 驾车挑战',0,'灯'],
- ['town','客家老街','洛带古镇','进院登楼 · 灯笼夜景',4,'院'],
- ['home','空中花园','新都 · 七一城市森林花园','空中庭院 · 茶台听牌',2,'林'],
- ['kuanzhai','宽巷慢行','宽窄巷子','穿过院门 · 逛展喝茶',0,'巷'],
- ['daci','寺里寺外','大慈寺与太古里','古寺庭院 · 石巷街铺',0,'寺'],
- ['east','东站发车','成都东站','检票登车 · 车窗夜景',3,'旅']
-]
+import titles from './destinations.json'
 export const thumbnail=(key,n)=>{
  const file=key==='jinli'?n+'.jpg':key+'/'+n+'.jpg'
  return STAGE_THUMBS.includes(file)?'url("/city/v2/thumb/'+file+'")':'none'
@@ -19,7 +12,7 @@ export function mountTrips({host,id,title,visit}){
  let seen=new Set()
  try{
   const old=JSON.parse(localStorage.getItem(storage))
-  if(Array.isArray(old))seen=new Set(old.filter(s=>titles.some(t=>t[0]===s)))
+  if(Array.isArray(old))seen=new Set(old.filter(s=>titles.some(t=>t.id===s)))
   seen.add(id)
   localStorage.setItem(storage,JSON.stringify([...seen]))
  }catch{seen.add(id)}
@@ -40,16 +33,17 @@ export function mountTrips({host,id,title,visit}){
  modal.setAttribute('aria-labelledby','travelTitle')
  modal.innerHTML='<div class="travelHead"><div><h2 id="travelTitle">这回去哪儿</h2><p>已到访 '+seen.size+' / '+titles.length+' 处</p></div><button class="closeTrips" title="关闭" aria-label="关闭街区选择">'+icon('x')+'</button></div><div class="travelList"></div>'
  const grid=modal.querySelector('.travelList')
- for(const [key,name,place,action,n,mark]of titles){
+ for(const {id:key,title:name,place,story:action,spot:n,stamp:mark}of titles){
   const b=document.createElement('a')
-  b.href=link(key,key==='east'?{play:'rail'}:key==='home'?{spot:2}:{})
+  const first=key==='home'||key==='resblock24'?n:0
+  b.href=link(key,key==='east'?{play:'rail'}:first?{spot:first}:{})
   b.className='postcard'
   b.dataset.districtTo=key
   if(key===id)b.setAttribute('aria-current','location')
   const picture=thumbnail(key,n)
   b.innerHTML='<div class="travelArt"><b>'+mark+'</b>'+(seen.has(key)?'<span>'+(id===key?'当前位置':'已到访')+'</span>':'')+'</div><div class="travelCaption"><small>'+place+'</small><strong>'+name+'</strong><span>'+action+'</span>'+icon('arrow')+'</div>'
   b.querySelector('.travelArt').style.backgroundImage=picture
-  if(key===id)b.onclick=e=>{e.preventDefault();modal.close();visit(key==='home'?2:0)}
+  if(key===id)b.onclick=e=>{e.preventDefault();modal.close();visit(first)}
   grid.append(b)
  }
  document.body.append(modal)
@@ -62,9 +56,9 @@ export function mountTrips({host,id,title,visit}){
  modal.addEventListener('close',()=>{host.keys.clear();host.wake();button.blur()})
  host.dispatchJourney=(task,route)=>{
   if(task==='table'&&host.teaCorner)return false
-  const dest=task==='rail'?'east':'jinli'
+  const dest=task==='rail'?'east':task==='wings'?'nature':'jinli'
   if(id===dest)return false
-  if(!['drive','tea','bench','lamp','hoop','photo','rail','table'].includes(task))return false
+  if(!['drive','tea','bench','lamp','hoop','photo','rail','table','wings'].includes(task))return false
   location.assign(link(dest,{play:task,route:([0,1,2].includes(+route)?Number(route):0)}))
   return true
  }
@@ -80,6 +74,7 @@ export function mountTrips({host,id,title,visit}){
    d.sound.stop(false)
   }
   modal.showModal()
+  modal.scrollTop=0
   modal.querySelector('.closeTrips').focus({preventScroll:true})
  }
  document.addEventListener('keydown',e=>{

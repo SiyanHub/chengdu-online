@@ -175,6 +175,7 @@ async function main(){
    foot.start([x,n,yaw,4,undefined,67])
   }}
  stage?.attach?.(host)
+ if(setId==='nature')host.wingPose=spots[5][4]
  host.railJourney??={id:'rail',remote:true}
  const corner=spots.find(s=>s[0].includes('茶'))
  if(corner)host.teaCorner={place:corner[0],pose:corner[4],hour:corner[2]}
@@ -312,14 +313,14 @@ async function main(){
   guide.finish()
   drop.render();play.project()
   light(aim,d,$('shadows').checked)
-  scene.fog.density=Math.max(scene.fog.density,(setId==='jinli'?(lightName==='night'?.00206:.00239):setId==='home'?.00118:.00154)*Math.min(1,875/furthest))
+  scene.fog.density=Math.max(scene.fog.density,(setId==='jinli'?(lightName==='night'?.00206:.00239):setId==='east'?.00154:setId==='town'?.00114:.00097)*Math.min(1,875/furthest))
   const moving=prev.distanceToSquared(camera.position)>1e-6||1-Math.abs(q.dot(camera.quaternion))>1e-9
   if(moving&&t0>10&&(foot.active||ctr.engaged))after=t+125
   prev.copy(camera.position);q.copy(camera.quaternion)
   if(preview.finished){
    river?.update(aim,d,aim.x>0||d>90)
-   draw((t<after||play.traffic.moving||play.rail?.moving||play.visitors.moving)&&!play.trip.nextShot&&!document.body.classList.contains('clean'))
-   play.trip.captureFrame()
+   draw((t<after||play.traffic.moving||play.rail?.moving||play.visitors.moving)&&!play.trip.nextShot&&!play.wings.nextShot&&!document.body.classList.contains('clean'))
+   play.trip.captureFrame();play.wings.captureFrame()
   }else preview.paint()
   $('north').children[0].style.transform='rotate('+ctr.bearing+'rad)'
   $('pitch').textContent=ctr.slope>1.3?'3D':'2D'
