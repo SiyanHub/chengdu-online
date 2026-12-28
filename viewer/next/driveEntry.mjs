@@ -1,12 +1,11 @@
 // Pick a start in the same east / north frame as the 3D world. Use the
 // detailed street mesh for the final pose and actual car collision tests.
-import {DriveWorld} from './driveWorld.mjs'
+import {boardAtRoad} from './streetCar.mjs'
 import {groundLevel} from './navigator.mjs'
-import {roadCar} from './driveFleet.mjs'
 import {landings} from './landings.mjs'
 import {metres} from './driveMap.mjs'
 
-const {min,max,hypot,sin,cos,atan2,PI,abs}=Math
+const {min,max,hypot,sin,cos,atan2,PI}=Math
 const clamp=(v,a,b)=>min(b,max(a,v))
 const deg=180/PI
 const forward=(road,heading)=>road.heading+(!(road.flags&16)&&cos(heading-road.heading)<0?PI:0)
@@ -124,54 +123,6 @@ export class DriveEntry{
   if(foot.pending||!foot.active)return
   this.pending=null
   if(drive.active||play.life.active||play.rail?.active||play.trip.active)return
-  const prefer=task.road
-  const world=new DriveWorld(h)
-  const {x,z}=foot.eye,y=foot.floor
-  const start=groundLevel(h,prefer.x,prefer.n)+prefer.deck
-  const edge=hypot(prefer.x-x,prefer.n+z)
-  if(edge>12||abs(start-y)>2){
-   h.flash('落点与道路之间有遮挡，已移到空地。可到路边按 V 叫车',3800)
-   return
-  }
-  world.refresh(x,z,y,true)
-  const road=world.roadAt(prefer.x,-prefer.n,start)
-  const seed=.74231
-  if(road){
-   const {half,a,b,one,lanes}=road
-   const dir=one||((a*sin(foot.yaw)-b*cos(foot.yaw))>=0?1:-1)
-   const w=(2*half-.47)/lanes
-   // Right-hand traffic. Choose the lane with the least conflict, verify
-   // wheel support, body clearance and at least one usable door.
-   for(const s of one?[one]:[dir,-dir]){
-    const inner=one?(lanes%2?0:-.5*w):lanes<=1?0:lanes%2?w:.5*w
-    const outer=lanes<=1?0:half-.235-w*.5
-    for(const shift of new Set([inner,outer])){
-     const lateral=s*clamp(shift,1.3-half,half-1.3)
-     for(const step of [0,3,-3,6,-6,9,-9,12,-12]){
-      const px=road.x+a*s*step-b*lateral,pz=road.z+b*s*step+a*lateral
-      const car=roadCar('street-start',px,groundLevel(h,px,-pz)+prefer.deck,pz,atan2(b*s,a*s),seed)
-      if(hypot(px-x,pz-z)>15||!world.settle(car,true)||car.ground!==5)continue
-      const door=world.door(car)
-      if(!door)continue
-      drive.garage.park(car)
-      h.streets.refreshCars(h.aim,h.camera)
-      foot.eye.set(door.x,foot.eye.y-foot.floor+door.y,door.z)
-      foot.floor=door.y
-      foot.yaw=atan2(car.x-door.x,door.z-car.z)
-      foot.build(door.x,door.z);foot.face()
-      if(drive.use({key:car.key})){
-       play.update()
-       return
-      }
-      // If the final live check fails, leave a usable parked car and feet.
-      h.flash('车辆已停在路边，走到车门附近按 F 上车')
-      return
-     }
-    }
-   }
-  }
-  if(drive.call()&&drive.use()){play.update();return}
-  h.flash('此处车道被占用。已在街道落地，靠近路边可按 V 叫车',3600)
-  play.update()
+  boardAtRoad(play,task.road,(x,n)=>groundLevel(h,x,n))
  }
 }

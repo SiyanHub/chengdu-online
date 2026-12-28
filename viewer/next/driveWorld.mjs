@@ -151,7 +151,7 @@ export class DriveWorld{
  }
  // For a delivery, align the car with the local road ribbon when there is
  // one. UV.x is chainage in metres. It also works on roads without a name.
- roadAt(x,z,y){
+ roadAt(x,z,y,axis){
   let best=Infinity,road=null
   for(const [mesh,type] of this.grid.meshes){
    if(type!==5||!mesh.geometry.attributes.lane)continue
@@ -176,7 +176,10 @@ export class DriveWorld{
     const along=clamp(-cx*a-cz*b,increasing?0:-length,increasing?length:0)
     const px=cx+a*along,pz=cz+b*along,dist=hypot(px,pz)
     const half=lane[4*j+2]*.125,flags=lane[4*j+1]
-    const cost=max(0,dist-half)**2+.053*dist*dist+2.2*dy*dy
+    // The map can specify which of two overlapping ribbons was selected.
+    // Keep opposite headings equivalent. A more distant street must still lose.
+    const tie=Number.isFinite(axis)?.4*(1-abs(a*sin(axis)-b*cos(axis))):0
+    const cost=max(0,dist-half)**2+.053*dist*dist+2.2*dy*dy+tie
     if(cost>=best||half<1.47)continue
     road={x:x+px,z:z+pz,a,b,half,lanes:max(1,flags&15),one:flags&16?(flags&64?-1:1):0}
     best=cost

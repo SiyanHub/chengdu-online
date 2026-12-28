@@ -29,9 +29,10 @@ function linkNames(stage){
   const d=hypot(u-x,v-z),a=(u-x)/d,b=(v-z)/d,angle=atan2(b,a)
   return {name,d,a,b,angle,x,z,at:(s,v)=>[x+a*s-b*v,z+b*s+a*v]}
  })
- function closest(x,n,yaw=0,maxD=88){
+ function closest(x,n,yaw=0,maxD=88,street){
   let cost=maxD,result
   for(const e of edges){
+   if(street&&e.name!==street)continue
    const s=clamp((x-e.x)*e.a+(-n-e.z)*e.b,0,e.d),[a,z]=e.at(s,0)
    const d=hypot(x-a,n+z)
    if(d>=cost)continue

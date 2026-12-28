@@ -44,9 +44,10 @@ export const roads=[
  ['锦堤',261,0,0,1,-194,190],
  ['文昌路',-250,0,0,1,-192,192]
 ]
-export function nearest(x,n,angle=0,limit=24){
+export function nearest(x,n,angle=0,limit=24,street){
  let top=Infinity,result
  for(const [name,e,b,dx,dn,start,end] of roads){
+  if(street&&name!==street)continue
   const d=Math.min(end,Math.max(start,(x-e)*dx+(n-b)*dn))
   const px=e+d*dx,pn=b+d*dn,r=Math.hypot(x-px,n-pn)
   if(r>=top||r>limit)continue
@@ -56,4 +57,4 @@ export function nearest(x,n,angle=0,limit=24){
  }
  return result
 }
-export const wayfinding={ready:Promise.resolve(),records:[],locate:()=>Promise.resolve(),closest:nearest,near:(x,n)=>nearest(x,n,0,19)}
+export const wayfinding={edges:roads.map(([name,x,n,a,b,l,r])=>({name,x:x+a*l,z:-n-b*l,a,b:-b,d:r-l})),ready:Promise.resolve(),records:[],locate:()=>Promise.resolve(),closest:nearest,near:(x,n)=>nearest(x,n,0,19)}

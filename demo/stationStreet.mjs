@@ -17,21 +17,25 @@ const links=[
  name,x,y,a,b,d,at:(s,r)=>[x+s*a+r*b,y+s*b-r*a],
  yaw:angle-Math.atan2(b,a)
 }))
-function near(x,n,yaw=0,r=24){
+function near(x,n,yaw=0,r=24,street){
  const [a,b]=local(x,-n)
  let road
  for(const e of links){
+  if(street&&e.name!==street)continue
   const t=clamp((a-e.x)*e.a+(b-e.y)*e.b,0,e.d),[u,v]=e.at(t,0)
   const d=hypot(a-u,b-v)
   if(d>=r)continue
   const axis=e.yaw+PI*.5,p=place(u,v,0)
-  road={x:p.x,n:-p.z,axis:axis+(cos(yaw-axis)<0?PI:0),width:14.4,
+  road={x:p.x,n:-p.z,axis:axis+(cos(yaw-axis)<0?PI:0),width:14.4,deck:streetY(u,v,e.a===1),
    name:e.name,item:{name:e.name,rank:6},distance:d}
   r=d
  }
  return road
 }
-export const roads={ready:Promise.resolve(),records:[],locate:()=>Promise.resolve(),
+export const roads={edges:links.map(e=>{
+ const a=place(e.x,e.y,0),b=place(...e.at(e.d,0),0)
+ return {name:e.name,x:a.x,z:a.z,d:e.d,a:(b.x-a.x)/e.d,b:(b.z-a.z)/e.d}
+}),ready:Promise.resolve(),records:[],locate:()=>Promise.resolve(),
  closest:near,near:(x,n)=>near(x,n,0,15)}
 
 export function grade(x,y){

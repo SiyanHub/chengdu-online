@@ -17,6 +17,7 @@ import {base,street,basketball,waterAt} from './roads.mjs'
 import {neighborhood} from './streetscape.mjs'
 import {station} from './station.mjs'
 import {district} from './districts.mjs'
+import {StageMap} from './districtMap.mjs'
 import {mountTrips,thumbnail} from './trips.mjs'
 const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s))
 const rad=Math.PI/180,clamp=T.MathUtils.clamp
@@ -180,6 +181,7 @@ async function main(){
  const trips=mountTrips({host,id:setId,title,visit,stage})
  play=new Play(host)
  trips.bind(play)
+ const guide=new StageMap({host,play,title,spots,pose:()=>fromSpot?pose:-1,visit,bounds:[minX,maxX,minZ,maxZ],land,blocks,strips,groups,sports})
  function sample(x,y){
   ctr.cast(x,y)
   return tiles.intersect(ctr.ray,false,{extra:strips.children.concat(sports.children)})
@@ -279,6 +281,7 @@ async function main(){
  if(params.has('clean'))clean(true)
  const v=params.has('walk')?params.get('walk').split(',').map(Number):null
  if(params.get('play')==='book')play.trip.open()
+ else if(params.get('play')==='map')guide.open()
  else if(params.get('play')==='travel')trips.open()
  else if(params.has('play'))play.trip.start(params.get('play'),params.get('route'))
  else if(v){
@@ -290,7 +293,7 @@ async function main(){
  const update=t=>{
   requestAnimationFrame(update)
   const dt=clamp((t-t0)/1000,.0001,.09);t0=t
-  if(trips.visible)keys.clear()
+  if(trips.visible||guide.visible)keys.clear()
   else if(foot.active){if(!play.tick(dt))foot.tick(dt)}
   else{
    ctr.tick(dt)
@@ -306,6 +309,7 @@ async function main(){
   streets.update(aim,d,camera,true,false)
   canopy.update([],aim,d,true,camera.position,false,places)
   if(foot.pending)foot.ready()
+  guide.finish()
   drop.render();play.project()
   light(aim,d,$('shadows').checked)
   scene.fog.density=Math.max(scene.fog.density,(setId==='jinli'?(lightName==='night'?.00206:.00239):setId==='home'?.00118:.00154)*Math.min(1,875/furthest))
@@ -326,7 +330,7 @@ async function main(){
  warm.then(()=>{preview.finish();wake()})
  if(params.has('qa')){
   window.cityCore=usage
-  window.cityQA={tiles,camera,foot,renderer,scene,play,pass,wake,visit,ctr,go,streets,places,landing:drop,atlasUI:{setTime:setHour},edition:'jinli',district:setId,spots,trips,
+  window.cityQA={tiles,camera,foot,renderer,scene,play,pass,wake,visit,ctr,go,streets,places,landing:drop,atlasUI:{setTime:setHour},edition:'jinli',district:setId,spots,trips,guide,
    get ready(){return preview.finished&&!dirty&&!first&&!streets.busy&&!canopy.pending&&!foot.pending&&!ctr.engaged&&pass.settled},
    get report(){return {errors:tiles.errors,triangles:renderer.info.render.triangles,draws:renderer.info.render.calls,feet:foot.active?foot.coords:null,trees:canopy.total,places:places.groups.size,engine:runtime()}}
   }

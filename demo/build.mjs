@@ -44,7 +44,7 @@ for(const name of ['THREE','LUCIDE']){
  out(path,read(path))
 }
 for(const file of readdirSync(v).filter(n=>n.endsWith('.css')&&!['driveGuide.css','cabJob.css'].includes(n)||n==='seal.svg'))out(v+file,read(v+file))
-out(v+'stage.css',read('demo/stage.css'))
+out(v+'stage.css',utf('demo/stage.css')+'\n'+utf('demo/districtMap.css'))
 const page=utf(v+'index.html').replaceAll('\r','')
 function section(a,b){
  const x=page.indexOf(a),y=page.indexOf(b,x+1)
@@ -72,7 +72,7 @@ const html=pref+
  '</div><p class="note">自由步行时出现行人和车辆。驾车挑战与游记拍照时暂停街头活动。</p></aside>\n'+
  widgets+'<footer><a id="credit" href="/SOURCES.md" target="_blank" rel="noopener">独立游戏场景 · © OpenStreetMap 贡献者 · 资料</a></footer>\n'+
  section('<button class="glass" id="returnUI"',' <h2>成都三维城市模型')+
- '<h2>蓉城漫游</h2><p>按 B 换街区，按 M 打开游记，挑个挑战。每个场景保留建筑的米制尺寸，街区之间独立布景，外围道路和街坊按游戏编排。</p>\n'+
+ '<h2>蓉城漫游</h2><p>按 B 换街区，按 N 打开街区地图，点选步行落点或附近上车点。按 M 打开游记，挑个挑战。每个场景保留建筑的米制尺寸，街区之间独立布景，外围道路和街坊按游戏编排。</p>\n'+
  section(' <h3>自由飞行',' <p>也可输入').replace('<span>聚焦建筑</span><b>选中后 F / 双击</b>','<span>聚焦</span><b>双击目标</b>')+
  section('<h3>成都游记','<h3>查找楼栋').replace(/<p class="guideHelp">.*?<\/p>/,'')+
  '<a href="/SOURCES.md" target="_blank" rel="noopener">资料与署名 <i data-icon="arrow"></i></a>\n'+
