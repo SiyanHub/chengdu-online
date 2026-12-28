@@ -1,0 +1,4 @@
+{
+ "sha256": "763c683e3d259ed62e8082a3e5c32831bed78bd6bb9bae48cccf1678cdc65947",
+ "holdout": "(x + 2*y) modulo 5 equals 0"
+}

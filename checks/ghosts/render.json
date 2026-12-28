@@ -1,0 +1,122 @@
+{
+ "c672276": {
+  "blocked": 28,
+  "scans": 8,
+  "triangles": 44,
+  "sourcePick": true,
+  "targetPick": true,
+  "guardedLookup": true,
+  "allOtherIndicesUnchanged": true,
+  "restorations": 5,
+  "msPerSynchronise": 0.02,
+  "gpu": {
+   "court": {
+    "changed": 1241,
+    "hash": 549089930,
+    "bytes": 7252,
+    "textures": 39
+   },
+   "ambient": {
+    "changed": 940,
+    "hash": 1663534514,
+    "bytes": 4256,
+    "textures": 39
+   },
+   "undo": true,
+   "redo": true,
+   "textureChange": 0
+  },
+  "crossingMetres": 5.29,
+  "landingAdjustment": 0
+ },
+ "c504413": {
+  "blocked": 28,
+  "scans": 8,
+  "triangles": 20,
+  "sourcePick": true,
+  "targetPick": true,
+  "guardedLookup": true,
+  "allOtherIndicesUnchanged": true,
+  "restorations": 5,
+  "msPerSynchronise": 0.01,
+  "gpu": {
+   "court": {
+    "changed": 544,
+    "hash": 4037254154,
+    "bytes": 3784,
+    "textures": 39
+   },
+   "ambient": {
+    "changed": 2466,
+    "hash": 3195284181,
+    "bytes": 12012,
+    "textures": 39
+   },
+   "undo": true,
+   "redo": true,
+   "textureChange": 0
+  },
+  "crossingMetres": 5.29,
+  "landingAdjustment": 0
+ },
+ "c1614184": {
+  "blocked": 28,
+  "scans": 8,
+  "triangles": 12,
+  "sourcePick": true,
+  "targetPick": true,
+  "guardedLookup": true,
+  "allOtherIndicesUnchanged": true,
+  "restorations": 5,
+  "msPerSynchronise": 0.009,
+  "gpu": {
+   "court": {
+    "changed": 569,
+    "hash": 820545070,
+    "bytes": 3312,
+    "textures": 37
+   },
+   "ambient": {
+    "changed": 2278,
+    "hash": 1307747100,
+    "bytes": 9424,
+    "textures": 37
+   },
+   "undo": true,
+   "redo": true,
+   "textureChange": 0
+  },
+  "crossingMetres": 5.26,
+  "landingAdjustment": 0
+ },
+ "c3450687": {
+  "blocked": 28,
+  "scans": 8,
+  "triangles": 12,
+  "sourcePick": true,
+  "targetPick": true,
+  "guardedLookup": true,
+  "allOtherIndicesUnchanged": true,
+  "restorations": 5,
+  "msPerSynchronise": 0.005,
+  "gpu": {
+   "court": {
+    "changed": 414,
+    "hash": 733873305,
+    "bytes": 3536,
+    "textures": 35
+   },
+   "ambient": {
+    "changed": 539,
+    "hash": 230335169,
+    "bytes": 3240,
+    "textures": 35
+   },
+   "undo": true,
+   "redo": true,
+   "textureChange": 0
+  },
+  "crossingMetres": 5.29,
+  "landingAdjustment": 0
+ }
+}

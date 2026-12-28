@@ -800,9 +800,14 @@ async function main(){
    if(tiles.errors.length)$('status').textContent='有 '+tiles.errors.length+' 个分块载入异常'
   }
   places.update(aim,d,camera.position);precincts.update();
-  if(pendingFocus&&!anim&&!places.busy){
+  if(pendingFocus&&(!anim||places.ghosts.has(pendingFocus.id))&&!places.busy){
    const it=pendingFocus,face=lookupObject(it.id,it.key,tiles,places);
-   if(face){inspect(face);framed=true;frame()}
+   if(face?.retained){
+    // Consume the old request before the asynchronous view search. The
+    // usual focusSerial guard cancels it on another search or manual input.
+    pendingFocus=null
+    followPlace(face.retained,Math.max(245,anim?anim.start+anim.duration-performance.now():0))
+   }else if(face){inspect(face);framed=true;frame()}
    else if(!tiles.busy&&!tiles.jobs.length){pendingFocus=null;flash('已定位到轮廓中心')}
   }
   sport.update(aim,camera.position,d,$('yards').checked&&tiles.on&&mode==='normal',anim);

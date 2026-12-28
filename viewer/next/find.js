@@ -54,6 +54,8 @@ export class Gazetteer {
  }
 }
 export function lookupObject(id,key,tiles,places){
+ const retained=places.ghosts?.get(id)
+ id=retained??id
  const buf=[];places.hit(buf)
  for(const m of buf)if(m.userData.rows[0]?.[1]===id||m.userData.place?.oid===id)return {object:m,faceIndex:0}
  if(places.replaced.has(id)){
@@ -63,8 +65,16 @@ export function lookupObject(id,key,tiles,places){
  }
  const raw=tiles.tiles.get(key)?.blocks?.children?.[0],rows=raw?.userData.rows
  if(!rows)return
- let i=rows.findIndex(r=>r[1]===id)
- return i>=0?{object:raw,faceIndex:i?rows[i-1][0]:0}:undefined
+ const i=rows.findIndex(r=>r[1]===id)
+ if(i<0)return
+ const face={object:raw,faceIndex:i?rows[i-1][0]:0}
+ if(retained){
+  // Only the loaded, validated pair may redirect the camera. Keep the
+  // original address database available to the source and housing views.
+  const r=rows[i]
+  face.retained={id,key,title:r[2]||'OSM '+id,x:r[10],n:r[11],h:r[3],r:Math.sqrt(r[8])}
+ }
+ return face
 }
 export function refLinks(ref,el){
  if(!ref)return;

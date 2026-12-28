@@ -1,0 +1,96 @@
+{
+ "sha256": "763c683e3d259ed62e8082a3e5c32831bed78bd6bb9bae48cccf1678cdc65947",
+ "holdout": "(x + 2*y) modulo 5 equals 0",
+ "summary": {
+  "tiles": 918,
+  "active": 1913575,
+  "source": 716177,
+  "target": 39123,
+  "adjacent": 39591,
+  "support": 158,
+  "evaluated": 166013,
+  "shapePairs": 17079,
+  "shapeIDs": 16323,
+  "workingSets": 68
+ },
+ "train": {
+  "tiles": 736,
+  "workingSets": 56,
+  "eligibleEvidence": 128,
+  "shapePairs": 14601,
+  "firstDecision": {
+   "scale": 1448,
+   "protected": 11537,
+   "shape": 728,
+   "sparse": 54,
+   "priorConflict": 146,
+   "land": 286,
+   "zone": 159,
+   "usage": 225,
+   "proposed": 4,
+   "noRoadAnchor": 1,
+   "projection": 4,
+   "ambiguous": 5,
+   "weakControls": 4
+  },
+  "previousAndStanding": {
+   "historical": 85,
+   "recovered": 45,
+   "historicalAliases": 226,
+   "wrongHistorical": 0,
+   "standingPairs": 326,
+   "standingGeometry": 14,
+   "standingSite": 0,
+   "standingAccepted": 0
+  },
+  "stress": {
+   "injected": 1150,
+   "recovered": 1139,
+   "falseTargets": 3996,
+   "wrong": 0,
+   "aliased": 1150,
+   "aliasAccepted": 0
+  }
+ },
+ "test": {
+  "tiles": 182,
+  "workingSets": 12,
+  "eligibleEvidence": 30,
+  "shapePairs": 2478,
+  "firstDecision": {
+   "protected": 1973,
+   "scale": 233,
+   "land": 55,
+   "usage": 48,
+   "shape": 112,
+   "priorConflict": 32,
+   "zone": 21,
+   "sparse": 4
+  },
+  "previousAndStanding": {
+   "historical": 13,
+   "recovered": 8,
+   "historicalAliases": 31,
+   "wrongHistorical": 0,
+   "standingPairs": 53,
+   "standingGeometry": 2,
+   "standingSite": 0,
+   "standingAccepted": 0
+  },
+  "stress": {
+   "injected": 272,
+   "recovered": 268,
+   "falseTargets": 758,
+   "wrong": 0,
+   "aliased": 272,
+   "aliasAccepted": 0
+  }
+ },
+ "unique": 4,
+ "conflicts": 0,
+ "basis": {
+  "cohort": 2,
+  "road": 2
+ },
+ "proposedArea": 3638.97
+}

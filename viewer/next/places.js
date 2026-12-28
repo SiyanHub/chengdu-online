@@ -1,4 +1,5 @@
 import {poolUniforms,poolGLSL} from './pools.js';
+import {ghostPairs} from './ghosts.mjs';
 import * as T from 'three';
 import {readGLB,dispose} from './render.js';
 import {env,envGLSL} from './atmosphere.js';
@@ -349,7 +350,7 @@ export class Places{
  constructor(tiles,linked=Promise.resolve()){ 
   this.linked=linked;
   this.tiles=tiles;tiles.places=this;this.groups=new Map;this.waiting=new Set;this.failed=new Set;
-  this.active=new Set;this.replaced=new Set;this.key='';
+  this.active=new Set;this.replaced=new Set;this.ghosts=new Map;this.key='';
  }
  maskPanel(obj){
   const panel=obj.userData.panel;
@@ -363,7 +364,8 @@ export class Places{
  }
  synchronise(){
   const next=[...this.groups].filter(([k,g])=>g.visible).map(([k,g])=>k).sort();
-  const token=next.join('.');
+  const pairs=typeof CHENGDU_ARCADE!=='undefined'&&CHENGDU_ARCADE?[]:ghostPairs(this.tiles,this.enabled!==false);
+  const token=next.join('.')+(pairs.length?'|'+pairs.map(([id])=>id).join('.'):'');
   if(this.key!==token){
    this.active=new Set(next);this.key=token;this.replaced.clear();
    for(const k of next){
@@ -371,6 +373,10 @@ export class Places{
      const meta=obj.userData.place;
      for(const r of meta.replaces||[])this.replaced.add(r)
     }
+   }
+   this.ghosts.clear();
+   for(const [id,keep]of pairs)if(!this.replaced.has(id)&&!this.replaced.has(keep)){
+    this.replaced.add(id);this.ghosts.set(id,keep)
    }
   }
   for(const [k,t] of this.tiles.tiles){
